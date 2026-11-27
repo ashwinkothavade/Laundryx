@@ -1,4 +1,4 @@
-import { Box, Button, Flex, HStack, Stack, Text } from '@chakra-ui/react';
+import { Box, Button, Flex, HStack, Text } from '@chakra-ui/react';
 import React from 'react';
 import PropTypes from 'prop-types';
 import { Helmet } from 'react-helmet-async';
@@ -62,16 +62,14 @@ function DashboardShell({ title, tabs, banner }) {
           >
             {title}
           </Text>
-          {/* Scrolls sideways on a phone instead of crushing every label. */}
-          <Stack
+          {/* Wraps on a phone rather than scrolling sideways. A section that
+              sits off the edge of the screen, with nothing to say it is
+              there, is a section nobody finds. */}
+          <Flex
             direction={{ base: 'row', md: 'column' }}
+            wrap={{ base: 'wrap', md: 'nowrap' }}
+            align={{ base: 'center', md: 'stretch' }}
             gap={{ base: 2, md: 1 }}
-            overflowX={{ base: 'auto', md: 'visible' }}
-            pb={{ base: '0.25rem', md: 0 }}
-            sx={{
-              '&::-webkit-scrollbar': { height: '3px' },
-              '&::-webkit-scrollbar-thumb': { background: '#e2e2e2' },
-            }}
           >
             {tabs.map((t, index) => {
               const isActive = index === current;
@@ -81,9 +79,9 @@ function DashboardShell({ title, tabs, banner }) {
                   onClick={() => navigate(`/dashboard/${t.key}`)}
                   aria-current={isActive ? 'page' : undefined}
                   flexShrink={0}
+                  size={{ base: 'sm', md: 'md' }}
                   justifyContent="flex-start"
                   variant="ghost"
-                  size="md"
                   borderRadius="0.5rem"
                   fontWeight={isActive ? 600 : 500}
                   color={isActive ? 'white' : 'gray.600'}
@@ -100,7 +98,7 @@ function DashboardShell({ title, tabs, banner }) {
                 </Button>
               );
             })}
-          </Stack>
+          </Flex>
         </Box>
 
         <Box

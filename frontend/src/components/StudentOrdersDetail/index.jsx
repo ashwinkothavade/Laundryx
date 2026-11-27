@@ -1,4 +1,5 @@
 import {
+  Wrap,
   Accordion,
   AccordionButton,
   AccordionIcon,
@@ -13,7 +14,7 @@ import {
   Flex,
   Grid,
   GridItem,
-  HStack,
+  Stack,
   IconButton,
   Modal,
   ModalBody,
@@ -311,22 +312,108 @@ function OrderDetail() {
     });
   }
 
+  // The same controls serve the desktop table and the phone cards, so a new
+  // action cannot appear in one layout and be missing from the other.
+  const orderActions = (order) => (
+    <>
+      <Button size="sm" color="#ce1567" onClick={() => handleCardClick(order)}>
+        View Details
+      </Button>
+      <Button
+        size="sm"
+        variant="outline"
+        color="#584BAC"
+        borderColor="#584BAC"
+        onClick={() => {
+          setOrderForInvoice(order);
+          invoice.onOpen();
+        }}
+      >
+        Receipt
+      </Button>
+      <Button
+        size="sm"
+        color="#ffffff"
+        bgColor="green.500"
+        isDisabled={order.paid || busy}
+        display={
+          !order.acceptedStatus || !order.pickUpStatus ? 'none' : 'block'
+        }
+        _hover={{ bgColor: 'green.600' }}
+        isLoading={isPending(`pay-${order._id}`)}
+        loadingText="Opening"
+        onClick={() => run(`pay-${order._id}`, () => handlePayment(order))}
+      >
+        Pay
+      </Button>
+      <Button
+        size="sm"
+        color="#ffffff"
+        bgColor="#F6AD55"
+        _hover={{ bgColor: '#dd9540' }}
+        display={
+          order.deliveredStatus && !reviewedIds.includes(order._id)
+            ? 'block'
+            : 'none'
+        }
+        onClick={() => {
+          setOrderToRate(order);
+          rate.onOpen();
+        }}
+      >
+        Rate
+      </Button>
+      <Button
+        size="sm"
+        variant="outline"
+        colorScheme="purple"
+        display={!order.pickUpStatus ? 'block' : 'none'}
+        onClick={() => {
+          setOrderToReschedule(order);
+          reschedule.onOpen();
+        }}
+      >
+        Reschedule
+      </Button>
+      <Button
+        size="sm"
+        variant="outline"
+        colorScheme="orange"
+        display={order.acceptedStatus && !order.pickUpStatus ? 'block' : 'none'}
+        isLoading={isPending(`cancel-${order._id}`)}
+        isDisabled={busy}
+        onClick={() =>
+          run(`cancel-${order._id}`, () => handleCancelOrder(order._id))
+        }
+      >
+        Cancel
+      </Button>
+      <IconButton
+        size="sm"
+        colorScheme="red"
+        aria-label="Delete Order"
+        icon={<MdDelete size={20} />}
+        // button should be abled either when the order is not accepted, or when the order is paid and delivered.
+        isDisabled={
+          order.acceptedStatus && (!order.paid || !order.deliveredStatus)
+        }
+        onClick={() => {
+          setOrderToDelete(order);
+          confirmDelete.onOpen();
+        }}
+      />
+    </>
+  );
+
   return (
     <VStack align="start" gap={{ base: 8, md: 14 }} w="100%" minW={0}>
       <Text fontSize={{ base: '1.5rem', md: '2rem' }} fontWeight="bold">
         Your Orders
       </Text>
       <CheckboxGroup>
-        <HStack
-          gap={8}
-          overflowX="scroll"
-          css={{
-            '&::-webkit-scrollbar': {
-              display: 'none',
-            },
-            'scrollbar-width': 'none',
-          }}
-        >
+        {/* Wraps rather than scrolling sideways: a filter that runs off the
+            edge of a phone is a filter nobody knows exists. */}
+        <Wrap spacing={{ base: 4, md: 8 }} shouldWrapChildren>
           <Checkbox
             isChecked={selectedFilters.includes('all')}
             onChange={() => handleFilterChange('all')}
@@ -357,9 +444,17 @@ function OrderDetail() {
           >
             Paid
           </Checkbox>
-        </HStack>
+        </Wrap>
       </CheckboxGroup>
-      <Box w="100%" maxW="100%" overflowX="auto">
+      {/* A seven-column table cannot fit a phone. Below md the same orders
+          render as cards, so Status, Payment and every action stay reachable —
+          on the table they were simply off-screen. */}
+      <Box
+        w="100%"
+        maxW="100%"
+        overflowX="auto"
+        display={{ base: 'none', md: 'block' }}
+      >
         <Box maxH="70vh" overflowY="auto">
           <Table variant="simple">
             <Thead>
@@ -401,114 +496,65 @@ function OrderDetail() {
                   </Td>
                   <Td textAlign="right" whiteSpace="nowrap">
                     <Flex gap={2} justify="flex-end" align="center">
-                      <Button
-                        size="sm"
-                        color="#ce1567"
-                        onClick={() => handleCardClick(order)}
-                      >
-                        View Details
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        color="#584BAC"
-                        borderColor="#584BAC"
-                        onClick={() => {
-                          setOrderForInvoice(order);
-                          invoice.onOpen();
-                        }}
-                      >
-                        Receipt
-                      </Button>
-                      <Button
-                        size="sm"
-                        color="#ffffff"
-                        bgColor="green.500"
-                        isDisabled={order.paid || busy}
-                        display={
-                          !order.acceptedStatus || !order.pickUpStatus
-                            ? 'none'
-                            : 'block'
-                        }
-                        _hover={{ bgColor: 'green.600' }}
-                        isLoading={isPending(`pay-${order._id}`)}
-                        loadingText="Opening"
-                        onClick={() =>
-                          run(`pay-${order._id}`, () => handlePayment(order))
-                        }
-                      >
-                        Pay
-                      </Button>
-                      <Button
-                        size="sm"
-                        color="#ffffff"
-                        bgColor="#F6AD55"
-                        _hover={{ bgColor: '#dd9540' }}
-                        display={
-                          order.deliveredStatus &&
-                          !reviewedIds.includes(order._id)
-                            ? 'block'
-                            : 'none'
-                        }
-                        onClick={() => {
-                          setOrderToRate(order);
-                          rate.onOpen();
-                        }}
-                      >
-                        Rate
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        colorScheme="purple"
-                        display={!order.pickUpStatus ? 'block' : 'none'}
-                        onClick={() => {
-                          setOrderToReschedule(order);
-                          reschedule.onOpen();
-                        }}
-                      >
-                        Reschedule
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        colorScheme="orange"
-                        display={
-                          order.acceptedStatus && !order.pickUpStatus
-                            ? 'block'
-                            : 'none'
-                        }
-                        isLoading={isPending(`cancel-${order._id}`)}
-                        isDisabled={busy}
-                        onClick={() =>
-                          run(`cancel-${order._id}`, () =>
-                            handleCancelOrder(order._id)
-                          )
-                        }
-                      >
-                        Cancel
-                      </Button>
-                      <IconButton
-                        size="sm"
-                        colorScheme="red"
-                        aria-label="Delete Order"
-                        icon={<MdDelete size={20} />}
-                        // button should be abled either when the order is not accepted, or when the order is paid and delivered.
-                        isDisabled={
-                          order.acceptedStatus &&
-                          (!order.paid || !order.deliveredStatus)
-                        }
-                        onClick={() => {
-                          setOrderToDelete(order);
-                          confirmDelete.onOpen();
-                        }}
-                      />
+                      {orderActions(order)}
                     </Flex>
                   </Td>
                 </Tr>
               ))}
             </Tbody>
           </Table>
+        </Box>
+      </Box>
+
+      <Stack
+        display={{ base: 'flex', md: 'none' }}
+        w="100%"
+        gap={3}
+        align="stretch"
+      >
+        {filteredOrders.map((order) => (
+          <Box
+            key={order._id}
+            border="1px solid"
+            borderColor="gray.200"
+            borderRadius="0.75rem"
+            p="1rem"
+            bg="white"
+            boxShadow="0px 2px 6px rgba(0,0,0,0.04)"
+          >
+            <Flex justify="space-between" align="center" gap={2} mb="0.5rem">
+              <Text fontFamily="mono" fontSize="sm" color="gray.600">
+                {shortOrderRef(order._id)}
+              </Text>
+              <Text fontWeight={700} fontSize="1.05rem">
+                {formatCurrency(order.orderTotal)}
+              </Text>
+            </Flex>
+            <Wrap spacing={2} mb="0.6rem" shouldWrapChildren>
+              <Tag size="sm" colorScheme={orderStatus(order).scheme}>
+                {orderStatus(order).label}
+              </Tag>
+              <Tag size="sm" colorScheme={paidStatus(order).scheme}>
+                {paidStatus(order).label}
+              </Tag>
+            </Wrap>
+            <Text fontSize="sm" color="gray.500" mb="0.75rem">
+              Pickup {formatDate(order.pickupDate)} ·{' '}
+              {getTotalQuantity(order.items)} item
+              {getTotalQuantity(order.items) === 1 ? '' : 's'}
+            </Text>
+            {/* A plain wrapping flex, not Wrap+shouldWrapChildren: the
+                actions come back as a fragment, which Wrap would treat as a
+                single item and leave on one unwrappable row. */}
+            <Flex gap={2} wrap="wrap">
+              {orderActions(order)}
+            </Flex>
+          </Box>
+        ))}
+      </Stack>
+
+      <Box w="100%">
+        <Box>
           {orders.length === 0 && (
             <EmptyState
               title="No orders yet"

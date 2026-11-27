@@ -1,4 +1,7 @@
 import {
+  Flex,
+  Stack,
+  Wrap,
   Accordion,
   AccordionButton,
   AccordionIcon,
@@ -14,7 +17,6 @@ import {
   Divider,
   Grid,
   GridItem,
-  HStack,
   Modal,
   ModalBody,
   ModalCloseButton,
@@ -248,16 +250,9 @@ function LaundererOrdersDetail() {
         </Alert>
       )}
       <CheckboxGroup>
-        <HStack
-          gap={8}
-          overflowX="scroll"
-          css={{
-            '&::-webkit-scrollbar': {
-              display: 'none',
-            },
-            'scrollbar-width': 'none',
-          }}
-        >
+        {/* Wraps instead of scrolling sideways — a filter off the edge of
+            a phone is a filter nobody knows is there. */}
+        <Wrap spacing={{ base: 4, md: 8 }} shouldWrapChildren>
           <Checkbox
             isChecked={selectedFilters.includes('all')}
             onChange={() => handleFilterChange('all')}
@@ -288,9 +283,16 @@ function LaundererOrdersDetail() {
           >
             Paid
           </Checkbox>
-        </HStack>
+        </Wrap>
       </CheckboxGroup>
-      <Box w="100%" maxW="100%" overflowX="auto">
+      {/* Eight columns will not fit a phone, so below md the same orders
+          render as cards. */}
+      <Box
+        w="100%"
+        maxW="100%"
+        overflowX="auto"
+        display={{ base: 'none', md: 'block' }}
+      >
         <Box maxH="70vh" overflowY="auto">
           <Table variant="simple">
             <Thead>
@@ -343,6 +345,61 @@ function LaundererOrdersDetail() {
               ))}
             </Tbody>
           </Table>
+        </Box>
+      </Box>
+
+      <Stack
+        display={{ base: 'flex', md: 'none' }}
+        w="100%"
+        gap={3}
+        align="stretch"
+      >
+        {filteredOrders.map((order) => (
+          <Box
+            key={order._id}
+            border="1px solid"
+            borderColor="gray.200"
+            borderRadius="0.75rem"
+            p="1rem"
+            bg="white"
+            boxShadow="0px 2px 6px rgba(0,0,0,0.04)"
+          >
+            <Flex justify="space-between" align="center" gap={2} mb="0.5rem">
+              <Text fontFamily="mono" fontSize="sm" color="gray.600">
+                {shortOrderRef(order._id)}
+              </Text>
+              <Text fontWeight={700} fontSize="1.05rem">
+                {formatCurrency(order.orderTotal)}
+              </Text>
+            </Flex>
+            <Text fontSize="sm" color="gray.700" mb="0.35rem">
+              {order.user?.username}
+              {order.user?.hostel ? ` · ${order.user.hostel}` : ''}
+            </Text>
+            <Wrap spacing={2} mb="0.6rem" shouldWrapChildren>
+              <Tag size="sm" colorScheme={orderStatus(order).scheme}>
+                {orderStatus(order).label}
+              </Tag>
+              <Tag size="sm" colorScheme={paidStatus(order).scheme}>
+                {paidStatus(order).label}
+              </Tag>
+            </Wrap>
+            <Text fontSize="sm" color="gray.500" mb="0.75rem">
+              Deliver by {formatDate(order.deliveryDate)}
+            </Text>
+            <Button
+              w="100%"
+              color="#ce1567"
+              onClick={() => handleCardClick(order)}
+            >
+              View Details
+            </Button>
+          </Box>
+        ))}
+      </Stack>
+
+      <Box w="100%">
+        <Box>
           {orders.length === 0 && (
             <EmptyState
               title="No orders yet"
