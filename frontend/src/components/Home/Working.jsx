@@ -87,10 +87,13 @@ function Working(props) {
         </Text>
       </motion.div>
       <motion.div variants={cardVariant} animate="animate" initial="initial">
+        {/* No height clamp. These descriptions run to three lines once the
+            column is narrow, and a 2rem cap did not shorten the text — it
+            let it spill out of its own box and land on the section below. */}
         <Text
           color="#00000099"
           maxWidth="15rem"
-          maxHeight="2rem"
+          px="1rem"
           textAlign="center"
           fontWeight="semibold"
         >
