@@ -459,10 +459,15 @@ function OrderDetail() {
           <Table variant="simple">
             <Thead>
               <Tr>
-                <Th>Order</Th>
-                <Th isNumeric>Total</Th>
+                {/* No order reference column. It is the tail of a database
+                    id — useful on a receipt or in a support conversation,
+                    and noise in a list a student is scanning. It stays in
+                    View Details, on the receipt, and on the delete
+                    confirmation, where identifying the exact order is the
+                    whole point. */}
                 <Th>Pickup</Th>
                 <Th isNumeric>Items</Th>
+                <Th isNumeric>Total</Th>
                 <Th>Status</Th>
                 <Th>Payment</Th>
                 <Th textAlign="right">Actions</Th>
@@ -471,19 +476,11 @@ function OrderDetail() {
             <Tbody>
               {filteredOrders.map((order) => (
                 <Tr key={order._id}>
-                  <Td
-                    fontFamily="mono"
-                    fontSize="sm"
-                    title={order._id}
-                    whiteSpace="nowrap"
-                  >
-                    {shortOrderRef(order._id)}
-                  </Td>
+                  <Td whiteSpace="nowrap">{formatDate(order.pickupDate)}</Td>
+                  <Td isNumeric>{getTotalQuantity(order.items)}</Td>
                   <Td isNumeric whiteSpace="nowrap">
                     {formatCurrency(order.orderTotal)}
                   </Td>
-                  <Td whiteSpace="nowrap">{formatDate(order.pickupDate)}</Td>
-                  <Td isNumeric>{getTotalQuantity(order.items)}</Td>
                   <Td>
                     <Tag size="sm" colorScheme={orderStatus(order).scheme}>
                       {orderStatus(order).label}
@@ -522,9 +519,9 @@ function OrderDetail() {
             bg="white"
             boxShadow="0px 2px 6px rgba(0,0,0,0.04)"
           >
-            <Flex justify="space-between" align="center" gap={2} mb="0.5rem">
-              <Text fontFamily="mono" fontSize="sm" color="gray.600">
-                {shortOrderRef(order._id)}
+            <Flex justify="space-between" align="baseline" gap={2} mb="0.5rem">
+              <Text fontWeight={600} color="gray.700">
+                Pickup {formatDate(order.pickupDate)}
               </Text>
               <Text fontWeight={700} fontSize="1.05rem">
                 {formatCurrency(order.orderTotal)}
@@ -539,7 +536,6 @@ function OrderDetail() {
               </Tag>
             </Wrap>
             <Text fontSize="sm" color="gray.500" mb="0.75rem">
-              Pickup {formatDate(order.pickupDate)} ·{' '}
               {getTotalQuantity(order.items)} item
               {getTotalQuantity(order.items) === 1 ? '' : 's'}
             </Text>
@@ -581,8 +577,8 @@ function OrderDetail() {
             <ModalHeader />
             <ModalCloseButton />
             <ModalBody>
-              <Text fontSize="xl" fontWeight="bold">
-                Order ID: {selectedOrder._id}
+              <Text fontSize="xl" fontWeight="bold" title={selectedOrder._id}>
+                Order {shortOrderRef(selectedOrder._id)}
               </Text>
               <Divider my={2} />
               <OrderTimeline order={selectedOrder} />
