@@ -1,7 +1,6 @@
 import {
   Box,
   Button,
-  Divider,
   Flex,
   Grid,
   Modal,
@@ -369,8 +368,7 @@ function OrderDetailModal({
           </Grid>
         </ModalBody>
 
-        <Divider />
-        <ModalFooter bg="white" gap={2}>
+        <ModalFooter bg="white">
           <Button
             bg={BRAND}
             color="white"

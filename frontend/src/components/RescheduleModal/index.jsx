@@ -11,12 +11,14 @@ import {
   ModalOverlay,
   Select,
   Stack,
+  Text,
   useToast,
 } from '@chakra-ui/react';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { getSettings, rescheduleOrder } from '../../utils/apis';
+import { formatDate } from '../../utils/format';
 
 function RescheduleModal({ isOpen, onClose, order, onRescheduled }) {
   const [timeSlots, setTimeSlots] = useState([]);
@@ -38,9 +40,24 @@ function RescheduleModal({ isOpen, onClose, order, onRescheduled }) {
     }
   }, [isOpen, order]);
 
-  const dateOptions = [0, 1, 2].map((d) =>
-    moment().add(d, 'days').format('ddd, D MMM YYYY')
-  );
+  // The order's current date is always offered. If it is a day that has
+  // already started to slip out of the next-three-days window, the select had
+  // no matching option and showed up blank — as if no date were chosen.
+  const dateOptions = [
+    ...new Set([
+      ...(order?.pickupDate ? [order.pickupDate] : []),
+      ...[0, 1, 2].map((d) =>
+        moment().add(d, 'days').format('ddd, D MMM YYYY')
+      ),
+    ]),
+  ];
+
+  const unchanged =
+    !!order &&
+    pickupDate === (order.pickupDate || '') &&
+    pickupTime === (order.pickupTime || '') &&
+    deliveryTime === (order.deliveryTime || '');
+  const incomplete = !pickupDate || !pickupTime || !deliveryTime;
 
   const submit = async () => {
     setSaving(true);
@@ -72,10 +89,18 @@ function RescheduleModal({ isOpen, onClose, order, onRescheduled }) {
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} isCentered>
+    <Modal isOpen={isOpen} onClose={onClose} isCentered size="md">
       <ModalOverlay />
-      <ModalContent maxWidth={{ base: '90vw', md: '420px' }}>
-        <ModalHeader>Reschedule order</ModalHeader>
+      <ModalContent mx={{ base: 3, md: 0 }}>
+        <ModalHeader>
+          Reschedule order
+          {order && (
+            <Text fontSize="sm" fontWeight={400} color="gray.500">
+              Currently {formatDate(order.pickupDate)}, {order.pickupTime}{' '}
+              pickup · {order.deliveryTime} delivery
+            </Text>
+          )}
+        </ModalHeader>
         <ModalCloseButton />
         <ModalBody>
           <Stack gap={4}>
@@ -126,7 +151,7 @@ function RescheduleModal({ isOpen, onClose, order, onRescheduled }) {
           </Stack>
         </ModalBody>
         <ModalFooter>
-          <Button variant="ghost" mr={3} onClick={onClose}>
+          <Button variant="ghost" onClick={onClose}>
             Cancel
           </Button>
           <Button
@@ -134,9 +159,10 @@ function RescheduleModal({ isOpen, onClose, order, onRescheduled }) {
             color="white"
             _hover={{ bg: '#bf0055' }}
             isLoading={saving}
+            isDisabled={unchanged || incomplete}
             onClick={submit}
           >
-            Save
+            Save changes
           </Button>
         </ModalFooter>
       </ModalContent>

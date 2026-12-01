@@ -20,6 +20,7 @@ import {
 } from '@chakra-ui/react';
 import React from 'react';
 import PropTypes from 'prop-types';
+import { formatDate, shortOrderRef } from '../../utils/format';
 
 const money = (n) => `₹${Number(n || 0).toFixed(2)}`;
 
@@ -79,21 +80,48 @@ function InvoiceModal({ isOpen, onClose, order }) {
   );
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} isCentered scrollBehavior="inside">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      isCentered
+      size="lg"
+      scrollBehavior="inside"
+    >
       <ModalOverlay />
-      <ModalContent maxWidth={{ base: '92vw', md: '560px' }}>
-        <ModalHeader color="#584BAC">Receipt</ModalHeader>
+      <ModalContent mx={{ base: 3, md: 0 }}>
+        <ModalHeader color="#584BAC">
+          Receipt
+          <Text fontSize="sm" fontWeight={400} color="gray.500">
+            Order {shortOrderRef(order._id)}
+            {order.createdAt ? ` · ${formatDate(order.createdAt)}` : ''}
+          </Text>
+        </ModalHeader>
         <ModalCloseButton />
         <ModalBody>
-          <Text fontSize="sm" color="gray.500">
-            Order {order._id}
-          </Text>
-          <Text fontSize="sm" color="gray.500">
-            Launderer: {order.launderer?.username} ·{' '}
-            {order.fulfilmentMode === 'self_dropoff'
-              ? 'Self drop-off'
-              : 'Home pickup'}
-          </Text>
+          <Flex
+            gap={6}
+            wrap="wrap"
+            bg="gray.50"
+            borderRadius="0.6rem"
+            p="0.75rem 1rem"
+          >
+            <Box>
+              <Text fontSize="xs" color="gray.500">
+                Launderer
+              </Text>
+              <Text fontWeight={600}>{order.launderer?.username || '—'}</Text>
+            </Box>
+            <Box>
+              <Text fontSize="xs" color="gray.500">
+                Handover
+              </Text>
+              <Text fontWeight={600}>
+                {order.fulfilmentMode === 'self_dropoff'
+                  ? 'Self drop-off'
+                  : 'Home pickup'}
+              </Text>
+            </Box>
+          </Flex>
           <Box overflowX="auto" my={3}>
             <Table size="sm" variant="simple" minW="24rem">
               <Thead>
@@ -130,13 +158,18 @@ function InvoiceModal({ isOpen, onClose, order }) {
             : null}
           {order.tax ? row('Tax', money(order.tax)) : null}
           <Divider my={2} />
-          <Flex justify="space-between" fontWeight={700} fontSize="1.1rem">
+          <Flex
+            justify="space-between"
+            fontWeight={700}
+            fontSize="1.2rem"
+            color="#584BAC"
+          >
             <Text>Total</Text>
             <Text>{money(order.orderTotal)}</Text>
           </Flex>
         </ModalBody>
         <ModalFooter>
-          <Button variant="ghost" mr={3} onClick={onClose}>
+          <Button variant="ghost" onClick={onClose}>
             Close
           </Button>
           <Button
@@ -158,7 +191,8 @@ InvoiceModal.propTypes = {
   onClose: PropTypes.func.isRequired,
   order: PropTypes.shape({
     _id: PropTypes.string,
-    launderer: PropTypes.string,
+    createdAt: PropTypes.string,
+    launderer: PropTypes.shape({ username: PropTypes.string }),
     fulfilmentMode: PropTypes.string,
     items: PropTypes.arrayOf(
       PropTypes.shape({

@@ -1,6 +1,7 @@
 import {
+  Box,
   Button,
-  HStack,
+  Flex,
   Modal,
   ModalBody,
   ModalCloseButton,
@@ -12,10 +13,13 @@ import {
   Textarea,
   useToast,
 } from '@chakra-ui/react';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { AiFillStar } from 'react-icons/ai';
 import { createReview } from '../../utils/apis';
+
+const BRAND = '#584BAC';
+const LABELS = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
 
 function RateOrderModal({ isOpen, onClose, order, onRated }) {
   const [rating, setRating] = useState(0);
@@ -23,6 +27,18 @@ function RateOrderModal({ isOpen, onClose, order, onRated }) {
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const toast = useToast();
+
+  // Start blank every time: the modal stays mounted between orders, so
+  // without this the previous order's stars and comment were still showing.
+  useEffect(() => {
+    if (isOpen) {
+      setRating(0);
+      setHover(0);
+      setComment('');
+    }
+  }, [isOpen, order?._id]);
+
+  const shown = hover || rating;
 
   const submit = async () => {
     if (rating < 1) {
@@ -59,38 +75,68 @@ function RateOrderModal({ isOpen, onClose, order, onRated }) {
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} isCentered>
+    <Modal isOpen={isOpen} onClose={onClose} isCentered size="md">
       <ModalOverlay />
-      <ModalContent maxWidth={{ base: '90vw', md: '440px' }}>
-        <ModalHeader>Rate {order?.launderer?.username}</ModalHeader>
+      <ModalContent mx={{ base: 3, md: 0 }}>
+        <ModalHeader>
+          Rate your order
+          <Text fontSize="sm" fontWeight={400} color="gray.500">
+            How was {order?.launderer?.username || 'the launderer'}?
+          </Text>
+        </ModalHeader>
         <ModalCloseButton />
         <ModalBody>
-          <HStack justify="center" mb="1rem">
-            {[1, 2, 3, 4, 5].map((star) => (
-              <AiFillStar
-                key={star}
-                size={34}
-                cursor="pointer"
-                color={(hover || rating) >= star ? '#F6AD55' : '#E2E8F0'}
-                onMouseEnter={() => setHover(star)}
-                onMouseLeave={() => setHover(0)}
-                onClick={() => setRating(star)}
-              />
-            ))}
-          </HStack>
-          <Text mb="0.5rem" fontSize="sm" color="gray.600">
-            Leave a comment (optional)
+          <Flex direction="column" align="center" mb="1.25rem">
+            <Flex gap={1} onMouseLeave={() => setHover(0)}>
+              {[1, 2, 3, 4, 5].map((star) => (
+                <Box
+                  key={star}
+                  as="button"
+                  type="button"
+                  aria-label={`${star} star${star === 1 ? '' : 's'}`}
+                  aria-pressed={rating === star}
+                  p="0.15rem"
+                  borderRadius="md"
+                  _focusVisible={{ boxShadow: `0 0 0 3px ${BRAND}55` }}
+                  onMouseEnter={() => setHover(star)}
+                  onClick={() => setRating(star)}
+                >
+                  <AiFillStar
+                    size={40}
+                    color={shown >= star ? '#F6AD55' : '#E2E8F0'}
+                  />
+                </Box>
+              ))}
+            </Flex>
+            <Text
+              mt="0.4rem"
+              h="1.4rem"
+              fontWeight={600}
+              color={shown ? BRAND : 'gray.400'}
+            >
+              {LABELS[shown] || 'Tap a star'}
+            </Text>
+          </Flex>
+          <Text mb="0.4rem" fontSize="sm" fontWeight={500} color="gray.600">
+            Add a comment{' '}
+            <Text as="span" color="gray.400">
+              (optional)
+            </Text>
           </Text>
           <Textarea
             value={comment}
             maxLength={500}
-            focusBorderColor="#584BAC"
+            rows={4}
+            focusBorderColor={BRAND}
             placeholder="How was the service?"
             onChange={(e) => setComment(e.target.value)}
           />
+          <Text fontSize="xs" color="gray.400" textAlign="right" mt="0.25rem">
+            {comment.length}/500
+          </Text>
         </ModalBody>
         <ModalFooter>
-          <Button variant="ghost" mr={3} onClick={onClose}>
+          <Button variant="ghost" onClick={onClose}>
             Cancel
           </Button>
           <Button
@@ -98,9 +144,10 @@ function RateOrderModal({ isOpen, onClose, order, onRated }) {
             color="white"
             _hover={{ bg: '#bf0055' }}
             isLoading={submitting}
+            isDisabled={rating < 1}
             onClick={submit}
           >
-            Submit
+            Submit review
           </Button>
         </ModalFooter>
       </ModalContent>

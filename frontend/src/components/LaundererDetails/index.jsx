@@ -227,99 +227,95 @@ function LaundererDetails() {
         )}
       </Box>
 
-      <Modal isOpen={isOpen} onClose={onClose} isCentered>
+      <Modal
+        isOpen={isOpen}
+        onClose={onClose}
+        isCentered
+        size="md"
+        scrollBehavior="inside"
+      >
         <ModalOverlay />
-        <ModalContent maxWidth={{ base: '90vw', md: '500px' }}>
-          <ModalHeader textAlign="center">User Details</ModalHeader>
+        <ModalContent mx={{ base: 3, md: 0 }}>
+          <ModalHeader>
+            User Details
+            <Text fontSize="sm" fontWeight={400} color="gray.500">
+              Your contact details, as customers see them.
+            </Text>
+          </ModalHeader>
           <ModalCloseButton />
           <ModalBody>
-            <Flex
-              direction="column"
-              border="2px solid #292929"
-              w="full"
-              px={['1rem', '2rem']}
-              py={['1rem', '2rem']}
-              borderRadius="1.2rem"
-              shadow="md"
-              bg="white"
-            >
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  run('save-profile', () => handleSubmit(e));
-                }}
-              >
-                <Stack spacing={4}>
-                  <FormControl id="username" isRequired>
-                    <FormLabel>Username</FormLabel>
-                    <Input
-                      type="text"
-                      name="username"
-                      ref={usernameRef}
-                      isDisabled={!isEditMode}
-                    />
-                  </FormControl>
-
-                  <FormControl id="phone" isRequired>
-                    <FormLabel>Phone</FormLabel>
-                    <Input
-                      type="tel"
-                      name="phone_number"
-                      ref={phoneRef}
-                      isDisabled={!isEditMode}
-                    />
-                  </FormControl>
-                  <FormControl id="email" isRequired>
-                    <FormLabel>Email</FormLabel>
-                    <Input
-                      type="email"
-                      name="email"
-                      ref={emailRef}
-                      isDisabled={!isEditMode}
-                    />
-                  </FormControl>
-                </Stack>
-                {isEditMode && (
-                  <Button
-                    type="submit"
-                    isLoading={isPending('save-profile')}
-                    loadingText="Saving"
-                    isDisabled={busy}
-                    width="full"
-                    mt="2rem"
-                    bgColor="#ce1567"
-                    color="#ffffff"
-                    _hover={{
-                      bgColor: '#b50055',
-                    }}
-                  >
-                    Save
-                  </Button>
-                )}
-              </form>
-            </Flex>
-          </ModalBody>
-
-          <ModalFooter justifyContent="flex-end">
-            <Button
-              color="#ffffff"
-              bgColor="red"
-              _hover={{ bgColor: 'red' }}
-              onClick={onClose}
-              mr={3}
-            >
-              Close
-            </Button>
-            <Button
-              onClick={() => setIsEditMode(!isEditMode)}
-              bgColor={isEditMode ? 'red' : '#ce1567'}
-              color="#ffffff"
-              _hover={{
-                bgColor: `${isEditMode ? 'red' : '#b50055'}`,
+            <form
+              id="launderer-profile-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                run('save-profile', () => handleSubmit(e));
               }}
             >
-              {isEditMode ? 'Cancel' : 'Edit Details'}
+              <Stack spacing={4}>
+                <FormControl id="username" isRequired>
+                  <FormLabel>Username</FormLabel>
+                  <Input
+                    type="text"
+                    name="username"
+                    ref={usernameRef}
+                    isDisabled={!isEditMode}
+                  />
+                </FormControl>
+
+                <FormControl id="phone" isRequired>
+                  <FormLabel>Phone</FormLabel>
+                  <Input
+                    type="tel"
+                    name="phone_number"
+                    ref={phoneRef}
+                    isDisabled={!isEditMode}
+                  />
+                </FormControl>
+                <FormControl id="email" isRequired>
+                  <FormLabel>Email</FormLabel>
+                  <Input
+                    type="email"
+                    name="email"
+                    ref={emailRef}
+                    isDisabled={!isEditMode}
+                  />
+                </FormControl>
+              </Stack>
+            </form>
+          </ModalBody>
+
+          <ModalFooter>
+            <Button variant="ghost" onClick={onClose}>
+              Close
             </Button>
+            {isEditMode ? (
+              <>
+                <Button variant="outline" onClick={() => setIsEditMode(false)}>
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  form="launderer-profile-form"
+                  bg="#CE1567"
+                  color="white"
+                  _hover={{ bg: '#b50055' }}
+                  isLoading={isPending('save-profile')}
+                  loadingText="Saving"
+                  isDisabled={busy}
+                >
+                  Save changes
+                </Button>
+              </>
+            ) : (
+              <Button
+                bg="#CE1567"
+                color="white"
+                _hover={{ bg: '#b50055' }}
+                onClick={() => setIsEditMode(true)}
+              >
+                Edit details
+              </Button>
+            )}
           </ModalFooter>
         </ModalContent>
       </Modal>

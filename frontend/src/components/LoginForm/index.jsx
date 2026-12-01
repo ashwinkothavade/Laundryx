@@ -31,6 +31,7 @@ import { getApiErrorMessage } from '../../utils/errors';
 
 export default function LoginForm() {
   const [loading, setLoading] = useState(false);
+  const [sendingReset, setSendingReset] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const { isOpen, onOpen, onClose } = useDisclosure();
   const initialRef = useRef();
@@ -88,25 +89,33 @@ export default function LoginForm() {
   };
 
   // Method to handle forgot password
-  const handleForgotPassword = (e) => {
+  const handleForgotPassword = async (e) => {
     e.preventDefault();
-    const email = initialRef.current.value;
-    try {
-      if (email) {
-        // eslint-disable-next-line
-        const response = forgotPassword(email);
-        handleToast(
-          'Success',
-          'Password reset link is sent to your email',
-          'success'
-        );
-      } else {
-        throw new Error('Please enter your email');
-      }
-    } catch (error) {
-      handleToast('Error', error.message, 'error');
+    const email = (initialRef.current?.value || '').trim();
+    if (!email) {
+      handleToast('Enter your email', 'We need it to send the link', 'error');
+      return;
     }
-    onClose();
+    setSendingReset(true);
+    try {
+      // Awaited: this used to fire the request and announce success straight
+      // away, so a failed request still told the user a link was on its way.
+      await forgotPassword(email);
+      handleToast(
+        'Check your inbox',
+        'If that email has an account, a reset link is on its way',
+        'success'
+      );
+      onClose();
+    } catch (error) {
+      handleToast(
+        'Could not send the link',
+        getApiErrorMessage(error),
+        'error'
+      );
+    } finally {
+      setSendingReset(false);
+    }
   };
 
   return (
@@ -186,30 +195,41 @@ export default function LoginForm() {
               initialFocusRef={initialRef}
             >
               <ModalOverlay />
-              <ModalContent border="2px solid #ce1567" borderRadius="1rem">
-                <ModalHeader>Forgot Password?</ModalHeader>
+              <ModalContent mx={{ base: 3, md: 0 }}>
+                <ModalHeader>
+                  Forgot password?
+                  <Text fontSize="sm" fontWeight={400} color="gray.500">
+                    We’ll email you a link to choose a new one.
+                  </Text>
+                </ModalHeader>
                 <ModalCloseButton />
                 <ModalBody>
-                  <FormControl>
-                    <FormLabel fontSize="1.1rem">Email Address:</FormLabel>
-                    <Input
-                      type="email"
-                      placeholder="Enter your email"
-                      ref={initialRef}
-                    />
-                  </FormControl>
+                  <form id="forgot-form" onSubmit={handleForgotPassword}>
+                    <FormControl>
+                      <FormLabel fontSize="sm">Email address</FormLabel>
+                      <Input
+                        type="email"
+                        placeholder="you@example.com"
+                        ref={initialRef}
+                        focusBorderColor="#584BAC"
+                      />
+                    </FormControl>
+                  </form>
                 </ModalBody>
-
-                <ModalFooter justifyContent="center">
+                <ModalFooter>
+                  <Button variant="ghost" onClick={onClose}>
+                    Cancel
+                  </Button>
                   <Button
+                    type="submit"
+                    form="forgot-form"
                     bg="#CE1567"
                     color="#FFFFFF"
-                    _hover={{
-                      bg: '',
-                    }}
-                    onClick={(e) => handleForgotPassword(e)}
+                    _hover={{ bg: '#b50055' }}
+                    isLoading={sendingReset}
+                    loadingText="Sending"
                   >
-                    Send Request
+                    Send reset link
                   </Button>
                 </ModalFooter>
               </ModalContent>
