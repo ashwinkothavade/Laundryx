@@ -23,6 +23,7 @@ const settingRoutes = require('./routes/settingRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
 const couponRoutes = require('./routes/couponRoutes');
+const feedbackRoutes = require('./routes/feedbackRoutes');
 
 const app = express();
 // Behind Vercel's (or any) reverse proxy the client IP arrives in the
@@ -194,6 +195,7 @@ app.use(settingRoutes);
 app.use(adminRoutes);
 app.use(reviewRoutes);
 app.use(couponRoutes);
+app.use(feedbackRoutes);
 
 // Centralized error handler — logs every error that reaches Express with
 // request context, and returns a consistent JSON shape to the client.

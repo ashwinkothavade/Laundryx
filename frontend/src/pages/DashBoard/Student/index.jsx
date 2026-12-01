@@ -1,7 +1,8 @@
 import React from 'react';
-import { FiBox, FiShoppingBag } from 'react-icons/fi';
+import { FiBox, FiMessageSquare, FiShoppingBag } from 'react-icons/fi';
 import { RiAccountBoxLine } from 'react-icons/ri';
 import DashboardShell from '../../../components/DashboardShell';
+import StudentFeedback from '../../../components/StudentFeedback';
 import OrderCard from '../../../components/OrderCard';
 import StudentDetails from '../../../components/StudentDetails';
 import OrderDetail from '../../../components/StudentOrdersDetail';
@@ -22,6 +23,12 @@ const TABS = [
     label: 'My orders',
     icon: FiBox,
     render: () => <OrderDetail />,
+  },
+  {
+    key: 'feedback',
+    label: 'Feedback',
+    icon: FiMessageSquare,
+    render: () => <StudentFeedback />,
   },
   {
     key: 'profile',

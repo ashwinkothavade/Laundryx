@@ -56,10 +56,12 @@ const requireRole = (role) => (req, resp, next) => {
 
 const verifyLaunderer = requireRole('launderer');
 const verifyAdmin = requireRole('admin');
+const verifyCustomer = requireRole('customer');
 
 module.exports = {
   verifyUser,
   verifyStudentDetails,
   verifyLaunderer,
   verifyAdmin,
+  verifyCustomer,
 };

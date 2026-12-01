@@ -58,6 +58,7 @@ import {
   MdRefresh,
 } from 'react-icons/md';
 import Navbar from '../../../components/Navbar';
+import AdminFeedback from '../../../components/AdminFeedback';
 import Pager from '../../../components/Pager';
 import HBar, {
   CATEGORY_COLORS,
@@ -81,6 +82,9 @@ import {
   upsertSetting,
 } from '../../../utils/apis';
 import { useAsyncAction } from '../../../hooks/useAsyncAction';
+
+// Lists the launderers maintain; the admin may look but not touch.
+const LAUNDERER_OWNED = ['locations', 'timeSlots'];
 
 const ROLE_COLORS = { admin: 'purple', launderer: 'pink', customer: 'blue' };
 
@@ -459,6 +463,7 @@ function AdminDashboard() {
             <Tab>Orders</Tab>
             <Tab>Catalog</Tab>
             <Tab>Coupons</Tab>
+            <Tab>Feedback</Tab>
             <Tab>Settings</Tab>
           </TabList>
           <TabPanels>
@@ -1009,11 +1014,16 @@ function AdminDashboard() {
               )}
             </TabPanel>
 
+            {/* Feedback */}
+            <TabPanel px={0}>
+              <AdminFeedback />
+            </TabPanel>
+
             {/* Settings */}
             <TabPanel px={0}>
               <Text color="gray.600" mb="1rem">
-                These lists drive the app dynamically (pickup/delivery
-                locations, time slots, etc.). Nothing here is hardcoded.
+                These lists drive the app dynamically. Venues and time slots are
+                set by the launderers, so they are view-only here.
               </Text>
               {Object.entries(settings).map(([key, values]) => (
                 <Box
@@ -1031,14 +1041,16 @@ function AdminDashboard() {
                       <WrapItem key={v}>
                         <Tag colorScheme="purple" borderRadius="full">
                           <TagLabel>{v}</TagLabel>
-                          <TagCloseButton
-                            isDisabled={busy}
-                            onClick={() =>
-                              run(`remove-${key}-${v}`, () =>
-                                removeValue(key, v)
-                              )
-                            }
-                          />
+                          {!LAUNDERER_OWNED.includes(key) && (
+                            <TagCloseButton
+                              isDisabled={busy}
+                              onClick={() =>
+                                run(`remove-${key}-${v}`, () =>
+                                  removeValue(key, v)
+                                )
+                              }
+                            />
+                          )}
                         </Tag>
                       </WrapItem>
                     ))}
@@ -1048,29 +1060,35 @@ function AdminDashboard() {
                       </Text>
                     )}
                   </Wrap>
-                  <HStack maxW="24rem">
-                    <Input
-                      size="sm"
-                      placeholder={`Add to ${key}`}
-                      value={newValue[key] || ''}
-                      onChange={(e) =>
-                        setNewValue((prev) => ({
-                          ...prev,
-                          [key]: e.target.value,
-                        }))
-                      }
-                      onKeyDown={(e) => e.key === 'Enter' && addValue(key)}
-                    />
-                    <Button
-                      size="sm"
-                      colorScheme="purple"
-                      isLoading={isPending(`add-${key}`)}
-                      isDisabled={busy}
-                      onClick={() => run(`add-${key}`, () => addValue(key))}
-                    >
-                      Add
-                    </Button>
-                  </HStack>
+                  {LAUNDERER_OWNED.includes(key) ? (
+                    <Text fontSize="xs" color="gray.500">
+                      View only — managed by launderers.
+                    </Text>
+                  ) : (
+                    <HStack maxW="24rem">
+                      <Input
+                        size="sm"
+                        placeholder={`Add to ${key}`}
+                        value={newValue[key] || ''}
+                        onChange={(e) =>
+                          setNewValue((prev) => ({
+                            ...prev,
+                            [key]: e.target.value,
+                          }))
+                        }
+                        onKeyDown={(e) => e.key === 'Enter' && addValue(key)}
+                      />
+                      <Button
+                        size="sm"
+                        colorScheme="purple"
+                        isLoading={isPending(`add-${key}`)}
+                        isDisabled={busy}
+                        onClick={() => run(`add-${key}`, () => addValue(key))}
+                      >
+                        Add
+                      </Button>
+                    </HStack>
+                  )}
                 </Box>
               ))}
               <Flex gap={2} maxW="24rem" mt="1rem">

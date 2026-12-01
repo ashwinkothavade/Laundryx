@@ -26,6 +26,16 @@ const lastDays = (n, now = new Date()) => {
   return days;
 };
 
+// Launderers own the venue and time-slot lists: whatever one declares is added
+// to the shared list, so students can see it and other launderers can reuse it.
+const MAX_LABEL = 60;
+const addToList = (key, values) =>
+  Setting.updateOne(
+    { key },
+    { $addToSet: { values: { $each: values } } },
+    { upsert: true }
+  );
+
 const money = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 
 // Totals for an arbitrary subset of orders.
@@ -215,14 +225,12 @@ const setServiceAreas = async (req, resp) => {
       ...new Set(areas.map((a) => String(a).trim()).filter(Boolean)),
     ];
 
-    const setting = await Setting.findOne({ key: 'locations' });
-    const known = setting ? setting.values : [];
-    const unknown = cleaned.filter((a) => !known.includes(a));
-    if (known.length && unknown.length) {
-      return resp.status(400).json({
-        message: `Not a serviceable location: ${unknown.join(', ')}`,
-      });
+    // The launderer is the authority on where they work, so a new venue is
+    // accepted and joins the shared list students pick their hostel from.
+    if (cleaned.some((a) => a.length > MAX_LABEL)) {
+      return resp.status(400).json({ message: 'Area names are too long' });
     }
+    if (cleaned.length) await addToList('locations', cleaned);
 
     const user = await User.findByIdAndUpdate(
       req.user.user_id,
@@ -291,6 +299,10 @@ const setAvailability = async (req, resp) => {
     const cleaned = [
       ...new Set(timeSlots.map((t) => String(t).trim()).filter(Boolean)),
     ];
+    if (cleaned.some((t) => t.length > MAX_LABEL)) {
+      return resp.status(400).json({ message: 'Time slots are too long' });
+    }
+    if (cleaned.length) await addToList('timeSlots', cleaned);
     const user = await User.findByIdAndUpdate(
       req.user.user_id,
       { availableTimeSlots: cleaned },

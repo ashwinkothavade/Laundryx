@@ -110,7 +110,7 @@ other route returns **503** with a pointer to `/ready`.
 |---|---|:---:|---|
 | GET | `/settings` | 🔒 | `{ settings: { key: values[] } }` |
 | GET | `/settings/:key` | 🔒 | `{ key, values }` |
-| PUT | `/settings/:key` | 🛠️ | `{ values: [] }` — replace the whole list |
+| PUT | `/settings/:key` | 🛠️ | `{ values: [] }` — replace the whole list. **403 for `locations` and `timeSlots`**: launderers own those (they join the list via `PUT /launderer/areas` and `/launderer/availability`); admins have view-only access |
 | POST | `/settings/:key` | 🛠️ | `{ value }` — append one |
 | DELETE | `/settings/:key/:value` | 🛠️ | Remove one |
 
@@ -163,3 +163,18 @@ All under `/admin` require an admin.
 - `404` — not found
 - `409` — conflict (duplicate catalog combo / duplicate review)
 - `500` — server error (also logged with a stack trace)
+
+
+## Feedback
+
+Private feedback from a student about a launderer they have ordered from. It
+is separate from a per-order review and goes to the admins only.
+
+| Method | Path | Auth | Notes |
+|---|---|---|---|
+| GET | `/feedback/mine` | 🔒 customer | `{ launderers: [{ username, orders }], feedback: [] }` — launderers this student has used, and feedback already sent |
+| POST | `/feedback` | 🔒 customer | `{ launderer, rating (1-5), message (≤1000) }` → 201; 403 if the student never ordered from that launderer. Also creates an admin notification |
+| GET | `/admin/feedback` | 🛠️ | Paginated (`page`, `limit`), newest first. Read-only |
+
+Admins receive feedback in `GET /notifications` (shared admin inbox) and can
+dismiss it with `DELETE /notifications/:id`.

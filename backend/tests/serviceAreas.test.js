@@ -33,14 +33,19 @@ describe('Launderer service areas', () => {
     expect(res.body.serviceAreas).toEqual(['H1', 'H3']);
   });
 
-  test('an area the admin does not serve is refused', async () => {
+  test('a new venue is accepted and joins the shared list', async () => {
     await seedSettings(); // locations: H1, H3, H4
     const launderer = await makeLaunderer({ approved: true });
+    const student = await makeStudent();
 
     const res = await setAreas(launderer.cookie, ['H1', 'Mars']);
 
-    expect(res.status).toBe(400);
-    expect(res.body.message).toMatch(/Mars/);
+    expect(res.status).toBe(200);
+    expect(res.body.serviceAreas).toEqual(['H1', 'Mars']);
+    const list = await request(app)
+      .get('/settings/locations')
+      .set('Cookie', student.cookie);
+    expect(list.body.values).toContain('Mars');
   });
 
   test('duplicates are collapsed and blanks dropped', async () => {

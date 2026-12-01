@@ -6,6 +6,7 @@ import {
   Center,
   Checkbox,
   Flex,
+  Input,
   SimpleGrid,
   Spinner,
   Stack,
@@ -22,14 +23,14 @@ const BRAND = '#584BAC';
 
 // Where this launderer is willing to collect from and deliver to.
 //
-// Areas are chosen from the admin's list rather than typed: an address the
-// admin does not serve could never match a student's hostel, so letting one be
-// entered would look like it worked and quietly do nothing.
+// Launderers own this list: pick the venues already known, or add a new one.
+// Admins can see it but not change it.
 function LaundererServiceAreas() {
   const [locations, setLocations] = useState([]);
   const [selected, setSelected] = useState([]);
   const [saved, setSaved] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [venue, setVenue] = useState('');
   const toast = useToast();
   const { run, isPending } = useAsyncAction();
 
@@ -62,11 +63,21 @@ function LaundererServiceAreas() {
         : [...prev, location]
     );
 
+  // A venue the list doesn't have yet. It is added to the shared list when
+  // saved, so students can choose it as their hostel afterwards.
+  const addVenue = () => {
+    const name = venue.trim();
+    if (!name || name.length > 60) return;
+    if (!locations.includes(name)) setLocations((prev) => [...prev, name]);
+    setSelected((prev) => (prev.includes(name) ? prev : [...prev, name]));
+    setVenue('');
+  };
+
   const save = () =>
     run('save', async () => {
       try {
-        // Keep the admin's ordering rather than click order, so the list reads
-        // the same here as everywhere else it is shown.
+        // Keep the list's ordering rather than click order, so it reads the
+        // same here as everywhere else it is shown.
         const ordered = locations.filter((l) => selected.includes(l));
         const res = await setLaundererAreas(ordered);
         const stored = res.data.serviceAreas || [];
@@ -123,13 +134,13 @@ function LaundererServiceAreas() {
         Students outside these areas won’t see you or be able to order.
       </Text>
 
-      {locations.length === 0 ? (
-        <Alert status="info" borderRadius="md" fontSize="sm">
+      {locations.length === 0 && (
+        <Alert status="info" borderRadius="md" fontSize="sm" mb={3}>
           <AlertIcon />
-          No pickup points have been set up yet. An admin adds these before
-          launderers can choose between them.
+          No venues yet. Add the first one below.
         </Alert>
-      ) : (
+      )}
+      {
         <Stack gap={4}>
           <SimpleGrid columns={{ base: 2, md: 3 }} spacing={3}>
             {locations.map((location) => (
@@ -153,6 +164,20 @@ function LaundererServiceAreas() {
             </Alert>
           )}
 
+          <Flex gap={2} maxW="22rem">
+            <Input
+              size="sm"
+              placeholder="Add a venue (e.g. Block C)"
+              value={venue}
+              maxLength={60}
+              onChange={(e) => setVenue(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && addVenue()}
+            />
+            <Button size="sm" variant="outline" onClick={addVenue}>
+              Add
+            </Button>
+          </Flex>
+
           <Flex align="center" gap={3}>
             <Button
               bg={BRAND}
@@ -172,7 +197,7 @@ function LaundererServiceAreas() {
             )}
           </Flex>
         </Stack>
-      )}
+      }
     </Box>
   );
 }

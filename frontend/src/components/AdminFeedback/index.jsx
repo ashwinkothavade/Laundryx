@@ -1,0 +1,89 @@
+import { Box, Center, Flex, Spinner, Stack, Tag, Text } from '@chakra-ui/react';
+import React, { useEffect, useState } from 'react';
+import { adminGetFeedback } from '../../utils/apis';
+import Pager from '../Pager';
+
+const LIMIT = 10;
+
+// Everything students have said about launderers. Read-only: the admin is the
+// audience for this, not an editor of it.
+function AdminFeedback() {
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState({ feedback: [], total: 0, pages: 1 });
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    setLoading(true);
+    adminGetFeedback({ page, limit: LIMIT })
+      .then((res) => {
+        if (live) {
+          setData(res.data);
+          setFailed(false);
+        }
+      })
+      .catch(() => live && setFailed(true))
+      .finally(() => live && setLoading(false));
+    return () => {
+      live = false;
+    };
+  }, [page]);
+
+  if (loading && data.feedback.length === 0) {
+    return (
+      <Center py="3rem">
+        <Spinner color="#584BAC" />
+      </Center>
+    );
+  }
+  if (failed) return <Text color="red.500">Could not load feedback.</Text>;
+
+  return (
+    <Stack gap={4}>
+      <Pager
+        page={page}
+        limit={LIMIT}
+        total={data.total}
+        totalPages={data.pages}
+        loading={loading}
+        noun="feedback"
+        onChange={setPage}
+      />
+      {data.feedback.length === 0 && (
+        <Text color="gray.500">No feedback yet.</Text>
+      )}
+      {data.feedback.map((f) => (
+        <Box
+          key={f._id}
+          border="1px solid #e2e2e2"
+          borderRadius="0.6rem"
+          p="0.9rem 1.1rem"
+          bg="white"
+        >
+          <Flex justify="space-between" gap={3} wrap="wrap" mb="0.25rem">
+            <Flex gap={2} align="center" wrap="wrap">
+              <Text fontWeight={600}>
+                {f.student?.username || 'Deleted user'}
+              </Text>
+              <Text color="gray.400">about</Text>
+              <Tag colorScheme="pink">
+                {f.launderer?.username || 'Deleted launderer'}
+              </Tag>
+            </Flex>
+            <Text fontSize="sm" color="gray.500">
+              {'★'.repeat(f.rating)}
+              {'☆'.repeat(5 - f.rating)} ·{' '}
+              {new Date(f.createdAt).toLocaleString()}
+            </Text>
+          </Flex>
+          <Text fontSize="sm" color="gray.700">
+            {f.message}
+          </Text>
+        </Box>
+      ))}
+    </Stack>
+  );
+}
+
+export default AdminFeedback;

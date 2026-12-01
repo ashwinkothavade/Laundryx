@@ -170,6 +170,12 @@ const getLaundererReviews = (username) =>
   axios.get(`${API_URL}/reviews/launderer/${username}`);
 const getReviewsSummary = () => axios.get(`${API_URL}/reviews/summary`);
 
+// ---- Feedback to admins ----
+const getMyFeedback = () => axios.get(`${API_URL}/feedback/mine`);
+const createFeedback = (body) => axios.post(`${API_URL}/feedback`, body);
+const adminGetFeedback = (params = {}) =>
+  axios.get(`${API_URL}/admin/feedback`, { params });
+
 // ---- Admin ----
 // Admin lists are paginated and filtered server-side; `params` carries
 // { page, limit, q, role, status, paid }.
@@ -228,6 +234,9 @@ export {
   adminListCoupons,
   adminDeleteCoupon,
   createReview,
+  getMyFeedback,
+  createFeedback,
+  adminGetFeedback,
   getLaundererReviews,
   getReviewsSummary,
   adminGetUsers,

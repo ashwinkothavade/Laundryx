@@ -17,6 +17,15 @@ const getNotifications = async (req, resp) => {
         unreadCount: notifications.filter((notification) => !notification.read)
           .length,
       });
+    } else if (decodedToken.role === 'admin') {
+      // Admins share one inbox: everything addressed to "the admins".
+      const notifications = await Notification.find({ forAdmin: true }).sort({
+        createdAt: -1,
+      });
+      resp.status(200).json({
+        notifications,
+        unreadCount: notifications.filter((n) => !n.read).length,
+      });
     } else {
       const notifications = await Notification.find({
         launderer: decodedToken.user_id,
@@ -127,10 +136,11 @@ const deleteNotification = async (req, resp) => {
     // A notification belongs to whoever it was addressed to. Without this,
     // any signed-in user could delete anyone's notifications by id.
     const { role } = req.user;
-    const mine =
-      role === 'customer'
-        ? String(notification.student) === req.user.user_id
-        : String(notification.launderer) === req.user.user_id;
+    let mine;
+    if (role === 'admin') mine = notification.forAdmin === true;
+    else if (role === 'customer')
+      mine = String(notification.student) === req.user.user_id;
+    else mine = String(notification.launderer) === req.user.user_id;
 
     if (!mine) {
       return resp
