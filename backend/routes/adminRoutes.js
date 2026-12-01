@@ -14,5 +14,6 @@ router.patch('/admin/users/:id/approval', adminController.setApproval);
 router.get('/admin/orders', adminController.getAllOrders);
 router.get('/admin/catalog', adminController.getAllCatalog);
 router.get('/admin/analytics', adminController.getAnalytics);
+router.get('/admin/integrity', adminController.getIntegrity);
 
 module.exports = router;

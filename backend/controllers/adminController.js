@@ -1,7 +1,10 @@
+const mongoose = require('mongoose');
 const User = require('../models/userModel');
 const Order = require('../models/orderModel');
 const CatalogItem = require('../models/catalogModel');
+const Notification = require('../models/notificationModel');
 const logger = require('../utils/logger');
+const { checkOrderRefs } = require('../utils/dataIntegrity');
 
 const ROLES = ['customer', 'launderer', 'admin'];
 
@@ -76,10 +79,38 @@ const deleteUser = async (req, resp) => {
         .status(400)
         .json({ message: 'You cannot delete your own admin account' });
     }
+    // Orders are payment and fulfilment history that other people rely on.
+    // Deleting either party left them pointing at nobody — they matched no
+    // list and showed up as an "unknown" launderer. Refuse, rather than
+    // silently destroying or orphaning the records.
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return resp.status(404).json({ message: 'User not found' });
+    }
+    const orderCount = await Order.countDocuments({
+      $or: [{ user: req.params.id }, { launderer: req.params.id }],
+    });
+    if (orderCount > 0) {
+      return resp.status(409).json({
+        message:
+          `This user has ${orderCount} order(s) on record and cannot be ` +
+          'deleted. Revoke their approval instead.',
+      });
+    }
     const user = await User.findByIdAndDelete(req.params.id);
     if (!user) {
       return resp.status(404).json({ message: 'User not found' });
     }
+    // With no orders left to protect, drop what only made sense with them.
+    await Promise.all([
+      CatalogItem.deleteMany({ launderer: user._id }),
+      Notification.deleteMany({
+        $or: [
+          { user: user._id },
+          { student: user._id },
+          { launderer: user._id },
+        ],
+      }),
+    ]);
     return resp
       .status(200)
       .json({ message: 'User deleted', id: req.params.id });
@@ -104,6 +135,16 @@ const updateUserRole = async (req, resp) => {
       return resp
         .status(400)
         .json({ message: 'You cannot change your own role' });
+    }
+    // Orders are placed *with* a launderer; demoting one would leave those
+    // orders assigned to an account that can no longer see or act on them.
+    if (role !== 'launderer') {
+      const assigned = await Order.countDocuments({ launderer: req.params.id });
+      if (assigned > 0) {
+        return resp.status(409).json({
+          message: `This launderer has ${assigned} order(s) assigned and cannot change role.`,
+        });
+      }
     }
     const user = await User.findByIdAndUpdate(
       req.params.id,
@@ -330,7 +371,22 @@ const getAnalytics = async (req, resp) => {
   }
 };
 
+// @desc    Audit order references (legacy username refs, orphans)
+// @route   GET /admin/integrity
+// @access  Private (admin)
+const getIntegrity = async (req, resp) => {
+  try {
+    return resp.status(200).json({ integrity: await checkOrderRefs() });
+  } catch (err) {
+    logger.error(`admin getIntegrity error: ${err.message}`, {
+      stack: err.stack,
+    });
+    return resp.status(500).json({ message: 'Error running integrity check' });
+  }
+};
+
 module.exports = {
+  getIntegrity,
   getAllUsers,
   deleteUser,
   updateUserRole,

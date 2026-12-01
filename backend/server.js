@@ -3,6 +3,7 @@ const dotenv = require('dotenv').config();
 const app = require('./app');
 const DB = require('./config/db');
 const logger = require('./utils/logger');
+const { checkOrderRefs } = require('./utils/dataIntegrity');
 
 const port = process.env.PORT || 4000;
 
@@ -18,9 +19,22 @@ if (missingEnv.length) {
 // Start connecting, but never block or crash boot on the result. The app stays
 // up and answers /health and /ready even while the database is unreachable, so
 // an outage is diagnosable instead of being an opaque 500 on every route.
-DB.connect().catch((err) => {
-  logger.error(`Initial database connection failed: ${err.message}`);
-});
+DB.connect()
+  .then(async (conn) => {
+    // Orders that no list can find are invisible, not loud — say so at boot.
+    if (!conn || process.env.NODE_ENV === 'test') return;
+    const report = await checkOrderRefs();
+    if (!report.ok) {
+      logger.warn(
+        `Order data integrity problems: ${JSON.stringify(report.problems)}. ${
+          report.fix
+        }`
+      );
+    }
+  })
+  .catch((err) => {
+    logger.error(`Initial database connection failed: ${err.message}`);
+  });
 
 // On Vercel's serverless runtime the app is imported and invoked per-request,
 // so we must export it. Only bind a port when running as a standalone process
