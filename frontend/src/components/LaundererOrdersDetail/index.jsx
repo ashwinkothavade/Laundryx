@@ -2,11 +2,6 @@ import {
   Flex,
   Stack,
   Wrap,
-  Accordion,
-  AccordionButton,
-  AccordionIcon,
-  AccordionItem,
-  AccordionPanel,
   Alert,
   AlertIcon,
   Box,
@@ -14,18 +9,7 @@ import {
   Center,
   Checkbox,
   CheckboxGroup,
-  Divider,
-  Grid,
-  GridItem,
-  Modal,
-  ModalBody,
-  ModalCloseButton,
-  ModalContent,
-  ModalFooter,
-  ModalHeader,
-  ModalOverlay,
   Spinner,
-  Switch,
   Table,
   Tag,
   Tbody,
@@ -57,7 +41,7 @@ import {
 } from '../../utils/format';
 import { getApiErrorMessage } from '../../utils/errors';
 import EmptyState from '../EmptyState';
-import ItemTracker from '../ItemTracker';
+import OrderDetailModal from '../OrderDetailModal';
 import { useAsyncAction } from '../../hooks/useAsyncAction';
 
 function LaundererOrdersDetail() {
@@ -415,287 +399,67 @@ function LaundererOrdersDetail() {
         </Box>
       </Box>
       {/* Order Details Modal */}
+      {/* Order Details Modal */}
       {selectedOrder && (
-        <Modal isOpen={isOpen} onClose={onClose}>
-          <ModalOverlay />
-          <ModalContent
-            width="90%"
-            border="2px solid #ce1567"
-            borderRadius="0.5rem"
-          >
-            <ModalHeader />
-            <ModalCloseButton />
-            <ModalBody>
-              <Text fontSize="xl" fontWeight="bold">
-                Order ID: {selectedOrder._id}
-              </Text>
-              <Divider my={2} />
-              <Text fontSize="lg" fontWeight="bold" color="purple.500">
-                Item tracking:
-              </Text>
-              <Text fontSize="sm" color="gray.500" mb={2}>
-                {selectedOrder.acceptedStatus
-                  ? 'What you set here is what the customer sees.'
-                  : 'Accept the order before tracking its items.'}
-              </Text>
-              <ItemTracker
-                items={selectedOrder.items}
-                editable
-                disabled={!selectedOrder.acceptedStatus || busy}
-                isPending={isPending}
-                onStageChange={changeItemStage}
-              />
-              <Divider my={2} />
-              <Text fontSize="lg" fontWeight="bold" color="purple.500">
-                Customer Details:
-              </Text>
-              <Divider my={2} />
-              <Grid
-                templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }}
-                gap={2}
-              >
-                <GridItem>
-                  <Text>
-                    <strong>Customer Username:</strong>{' '}
-                    {selectedOrder.user.username}
-                  </Text>
-                </GridItem>
-                <GridItem>
-                  <Text>
-                    <strong>Contact No.:</strong>{' '}
-                    {selectedOrder.user.phone_number}
-                  </Text>
-                </GridItem>
-                <GridItem>
-                  <Text>
-                    <strong>Hostel:</strong> {selectedOrder.user.hostel}
-                  </Text>
-                </GridItem>
-                <GridItem>
-                  <Text>
-                    <strong>Room No.:</strong> {selectedOrder.user.room_number}
-                  </Text>
-                </GridItem>
-              </Grid>
-              <Divider my={2} />
-              <Text fontSize="lg" fontWeight="bold" color="orange.500">
-                Order Details:
-              </Text>
-              <Divider my={2} />
-              <Grid
-                templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }}
-                gap={2}
-              >
-                <GridItem>
-                  <Text>
-                    <strong>Pickup Address:</strong>{' '}
-                    {selectedOrder.pickupAddress}
-                  </Text>
-                </GridItem>
-                <GridItem>
-                  <Text>
-                    <strong>Delivery Address:</strong>{' '}
-                    {selectedOrder.deliveryAddress}
-                  </Text>
-                </GridItem>
-                <GridItem>
-                  <Text>
-                    <strong>Pickup Date:</strong>{' '}
-                    {formatDate(selectedOrder.pickupDate)}
-                  </Text>
-                </GridItem>
-                <GridItem>
-                  <Text>
-                    <strong>Pickup Time:</strong> {selectedOrder.pickupTime}
-                  </Text>
-                </GridItem>
-                <GridItem>
-                  <Text>
-                    <strong>Delivery Date:</strong>{' '}
-                    {formatDate(selectedOrder.deliveryDate)}
-                  </Text>
-                </GridItem>
-                <GridItem>
-                  <Text>
-                    <strong>Delivery Time:</strong> {selectedOrder.deliveryTime}
-                  </Text>
-                </GridItem>
-                <GridItem>
-                  <Text>
-                    <strong>Handover:</strong>{' '}
-                    {selectedOrder.fulfilmentMode === 'self_dropoff'
-                      ? 'Self drop-off'
-                      : 'Home pickup'}
-                  </Text>
-                </GridItem>
-              </Grid>
-              <Divider my={2} />
-              <Grid
-                templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }}
-                gap={4}
-                my={4}
-              >
-                <GridItem>
-                  <Text>
-                    <strong>Accepted Status:</strong>
-                  </Text>
-                  <Tag
-                    size="lg"
-                    colorScheme={selectedOrder.acceptedStatus ? 'green' : 'red'}
-                  >
-                    {selectedOrder.acceptedStatus ? 'Accepted' : 'Not Accepted'}
-                  </Tag>
-                  <Switch
-                    size="md"
-                    ml={2}
+        <OrderDetailModal
+          isOpen={isOpen}
+          onClose={onClose}
+          order={selectedOrder}
+          partyTitle="Customer"
+          party={{
+            name: selectedOrder.user?.username,
+            phone: selectedOrder.user?.phone_number,
+            hostel: selectedOrder.user?.hostel,
+            room: selectedOrder.user?.room_number,
+          }}
+          trackerHint={
+            selectedOrder.acceptedStatus
+              ? 'What you set here is what the customer sees.'
+              : 'Accept the order before tracking its items.'
+          }
+          trackerProps={{
+            editable: true,
+            disabled: !selectedOrder.acceptedStatus || busy,
+            isPending,
+            onStageChange: changeItemStage,
+          }}
+          actions={
+            <>
+              {!selectedOrder.acceptedStatus && (
+                <Button
+                  size="sm"
+                  colorScheme="purple"
+                  isLoading={isPending('accept')}
+                  isDisabled={busy}
+                  onClick={() =>
+                    run('accept', () =>
+                      handleUpdateAcceptedStatus(selectedOrder._id)
+                    )
+                  }
+                >
+                  Accept order
+                </Button>
+              )}
+              {selectedOrder.acceptedStatus &&
+                selectedOrder.pickUpStatus &&
+                !selectedOrder.deliveredStatus && (
+                  <Button
+                    size="sm"
                     colorScheme="green"
-                    display={selectedOrder.acceptedStatus ? 'none' : ''}
+                    isLoading={isPending('deliver')}
                     isDisabled={busy}
-                    onChange={() =>
-                      run('accept', () =>
-                        handleUpdateAcceptedStatus(selectedOrder._id)
-                      )
-                    }
-                  />
-                  {isPending('accept') ? <Spinner size="sm" ml={2} /> : null}
-                </GridItem>
-                <GridItem>
-                  <Text>
-                    <strong>Delivery Status:</strong>
-                  </Text>
-                  <Tag
-                    size="lg"
-                    colorScheme={
-                      selectedOrder.deliveredStatus ? 'green' : 'red'
-                    }
-                  >
-                    {selectedOrder.deliveredStatus
-                      ? 'Delivered'
-                      : 'Not Delivered'}
-                  </Tag>
-                  <Switch
-                    size="md"
-                    ml={2}
-                    colorScheme="green"
-                    display={
-                      !selectedOrder.pickUpStatus ||
-                      !selectedOrder.acceptedStatus ||
-                      selectedOrder.deliveredStatus
-                        ? 'none'
-                        : ''
-                    }
-                    isDisabled={busy}
-                    onChange={() =>
+                    onClick={() =>
                       run('deliver', () =>
                         handleUpdateDeliveredStatus(selectedOrder._id)
                       )
                     }
-                  />
-                  {isPending('deliver') ? <Spinner size="sm" ml={2} /> : null}
-                </GridItem>
-                <GridItem>
-                  <Text>
-                    <strong>Pickup Status:</strong>
-                  </Text>
-                  <Tag
-                    size="lg"
-                    colorScheme={selectedOrder.pickUpStatus ? 'green' : 'red'}
                   >
-                    {selectedOrder.pickUpStatus ? 'Picked Up' : 'Not Picked Up'}
-                  </Tag>
-                </GridItem>
-                <GridItem>
-                  <Text>
-                    <strong>Payment Status:</strong>
-                  </Text>
-                  <Tag
-                    size="lg"
-                    colorScheme={selectedOrder.paid ? 'green' : 'red'}
-                  >
-                    {selectedOrder.paid ? 'Paid' : 'Pending'}
-                  </Tag>
-                </GridItem>
-              </Grid>
-              <Divider my={2} />
-              <Text fontSize="lg">
-                <strong>Order Total: </strong>₹{selectedOrder.orderTotal}
-              </Text>
-              <Divider my={2} />
-              <Text fontSize="lg" fontWeight="bold">
-                Items:
-              </Text>
-
-              <Accordion allowToggle>
-                {[
-                  ...new Set(selectedOrder.items.map((item) => item.washType)),
-                ].map((washType) => {
-                  const itemsByWashType = selectedOrder.items.filter(
-                    (item) => item.washType === washType
-                  );
-
-                  if (itemsByWashType.length === 0) {
-                    return null;
-                  }
-
-                  return (
-                    <AccordionItem key={washType}>
-                      <AccordionButton>
-                        <Box
-                          flex="1"
-                          textAlign="left"
-                          fontSize="lg"
-                          fontWeight="bold"
-                          color="purple.500"
-                        >
-                          {washType}
-                        </Box>
-                        <AccordionIcon />
-                      </AccordionButton>
-                      <AccordionPanel pb={4}>
-                        <Table
-                          variant="simple"
-                          sx={{
-                            th: { padding: '8px', textAlign: 'center' },
-                            td: { padding: '8px', textAlign: 'center' },
-                          }}
-                        >
-                          <Thead>
-                            <Tr>
-                              <Th>Name</Th>
-                              <Th>Quantity</Th>
-                              <Th>Price per Item</Th>
-                            </Tr>
-                          </Thead>
-                          <Tbody>
-                            {itemsByWashType.map((item, index) => (
-                              <Tr key={index}>
-                                <Td>{item.name}</Td>
-                                <Td>{item.quantity}</Td>
-                                <Td>${item.pricePerItem}</Td>
-                              </Tr>
-                            ))}
-                          </Tbody>
-                        </Table>
-                      </AccordionPanel>
-                    </AccordionItem>
-                  );
-                })}
-              </Accordion>
-              <Divider my={2} />
-            </ModalBody>
-            <ModalFooter>
-              <Button
-                bg="#ce1567"
-                color="#ffffff"
-                _hover={{ bg: '#bf0055' }}
-                mr={3}
-                onClick={onClose}
-              >
-                Close
-              </Button>
-            </ModalFooter>
-          </ModalContent>
-        </Modal>
+                    Mark delivered
+                  </Button>
+                )}
+            </>
+          }
+        />
       )}
     </VStack>
   );

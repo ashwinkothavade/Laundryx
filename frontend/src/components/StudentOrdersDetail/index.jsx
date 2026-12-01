@@ -1,30 +1,14 @@
 import {
   Wrap,
-  Accordion,
-  AccordionButton,
-  AccordionIcon,
-  AccordionItem,
-  AccordionPanel,
   Box,
   Button,
   Center,
   Checkbox,
   CheckboxGroup,
-  Divider,
   Flex,
-  Grid,
-  GridItem,
   Stack,
   IconButton,
-  Modal,
-  ModalBody,
-  ModalCloseButton,
-  ModalContent,
-  ModalFooter,
-  ModalHeader,
-  ModalOverlay,
   Spinner,
-  Switch,
   Table,
   Tag,
   Tbody,
@@ -68,8 +52,7 @@ import { useAsyncAction } from '../../hooks/useAsyncAction';
 import EmptyState from '../EmptyState';
 import RateOrderModal from '../RateOrderModal';
 import RescheduleModal from '../RescheduleModal';
-import OrderTimeline from '../OrderTimeline';
-import ItemTracker from '../ItemTracker';
+import OrderDetailModal from '../OrderDetailModal';
 import InvoiceModal from '../InvoiceModal';
 
 function OrderDetail() {
@@ -567,212 +550,33 @@ function OrderDetail() {
       </Box>
 
       {selectedOrder && (
-        <Modal isOpen={isOpen} onClose={onClose}>
-          <ModalOverlay />
-          <ModalContent
-            width="90%"
-            border="2px solid #ce1567"
-            borderRadius="0.5rem"
-          >
-            <ModalHeader />
-            <ModalCloseButton />
-            <ModalBody>
-              <Text fontSize="xl" fontWeight="bold" title={selectedOrder._id}>
-                Order {shortOrderRef(selectedOrder._id)}
-              </Text>
-              <Divider my={2} />
-              <OrderTimeline order={selectedOrder} />
-              <Divider my={2} />
-              {/* The timeline says where the order is; this says where each
-                  garment is, which is the thing students actually ask. */}
-              <Text fontSize="md" fontWeight="bold" mb={2}>
-                Your items
-              </Text>
-              <ItemTracker
-                items={selectedOrder.items}
-                emptyHint="This order has no items listed."
-              />
-              <Divider my={2} />
-              <Text fontSize="xl" fontWeight="bold">
-                <strong>Order Total:</strong>{' '}
-                {formatCurrency(selectedOrder.orderTotal)}
-              </Text>
-              <Divider my={2} />
-              <Grid
-                templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }}
-                gap={4}
+        <OrderDetailModal
+          isOpen={isOpen}
+          onClose={onClose}
+          order={selectedOrder}
+          partyTitle="Launderer"
+          party={{
+            name: selectedOrder.launderer?.username,
+            phone: selectedOrder.launderer?.phone_number,
+          }}
+          trackerHint="Where each garment is right now."
+          actions={
+            selectedOrder.acceptedStatus && !selectedOrder.pickUpStatus ? (
+              <Button
+                size="sm"
+                colorScheme="purple"
+                isLoading={isPending('pickup')}
+                onClick={() =>
+                  run('pickup', () =>
+                    handleUpdatePickupStatus(selectedOrder._id)
+                  )
+                }
               >
-                <GridItem>
-                  <Text>
-                    <strong>Pickup Address:</strong>{' '}
-                    {selectedOrder.pickupAddress}
-                  </Text>
-                </GridItem>
-                <GridItem>
-                  <Text>
-                    <strong>Delivery Address:</strong>{' '}
-                    {selectedOrder.deliveryAddress}
-                  </Text>
-                </GridItem>
-                <GridItem>
-                  <Text>
-                    <strong>Pickup Date:</strong>{' '}
-                    {formatDate(selectedOrder.pickupDate)}
-                  </Text>
-                </GridItem>
-                <GridItem>
-                  <Text>
-                    <strong>Pickup Time:</strong> {selectedOrder.pickupTime}
-                  </Text>
-                </GridItem>
-                <GridItem>
-                  <Text>
-                    <strong>Delivery Date:</strong>{' '}
-                    {formatDate(selectedOrder.deliveryDate)}
-                  </Text>
-                </GridItem>
-                <GridItem>
-                  <Text>
-                    <strong>Delivery Time:</strong> {selectedOrder.deliveryTime}
-                  </Text>
-                </GridItem>
-              </Grid>
-              <Divider my={2} />
-              <Grid
-                templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }}
-                gap={4}
-                my={4}
-              >
-                <GridItem>
-                  <Text>
-                    <strong>Accepted Status:</strong>
-                  </Text>
-                  <Tag
-                    size="lg"
-                    colorScheme={selectedOrder.acceptedStatus ? 'green' : 'red'}
-                  >
-                    {selectedOrder.acceptedStatus ? 'Accepted' : 'Not Accepted'}
-                  </Tag>
-                </GridItem>
-                <GridItem>
-                  <Text>
-                    <strong>Delivery Status:</strong>
-                  </Text>
-                  <Tag
-                    size="lg"
-                    colorScheme={
-                      selectedOrder.deliveredStatus ? 'green' : 'red'
-                    }
-                  >
-                    {selectedOrder.deliveredStatus
-                      ? 'Delivered'
-                      : 'Not Delivered'}
-                  </Tag>
-                </GridItem>
-                <GridItem>
-                  <Text>
-                    <strong>Pickup Status:</strong>
-                  </Text>
-                  <Tag
-                    size="lg"
-                    colorScheme={selectedOrder.pickUpStatus ? 'green' : 'red'}
-                  >
-                    {selectedOrder.pickUpStatus ? 'Picked Up' : 'Not Picked Up'}
-                  </Tag>
-                  <Switch
-                    size="md"
-                    ml={2}
-                    colorScheme="green"
-                    display={
-                      !selectedOrder.acceptedStatus ||
-                      selectedOrder.pickUpStatus
-                        ? 'none'
-                        : ''
-                    }
-                    onChange={() => handleUpdatePickupStatus(selectedOrder._id)}
-                  />
-                </GridItem>
-                <GridItem>
-                  <Text>
-                    <strong>Payment Status:</strong>
-                  </Text>
-                  <Tag
-                    size="lg"
-                    colorScheme={selectedOrder.paid ? 'green' : 'red'}
-                  >
-                    {selectedOrder.paid ? 'Paid' : 'Pending'}
-                  </Tag>
-                </GridItem>
-              </Grid>
-              <Divider my={2} />
-              <Text fontSize="xl" fontWeight="bold" mb={2}>
-                Items
-              </Text>
-              <Accordion allowToggle>
-                {[
-                  ...new Set(selectedOrder.items.map((item) => item.washType)),
-                ].map((washType) => {
-                  const itemsByWashType = selectedOrder.items.filter(
-                    (item) => item.washType === washType
-                  );
-
-                  if (itemsByWashType.length === 0) {
-                    return null;
-                  }
-
-                  return (
-                    <AccordionItem key={washType}>
-                      <AccordionButton>
-                        <Box
-                          flex="1"
-                          textAlign="left"
-                          fontSize="lg"
-                          fontWeight="bold"
-                          color="purple.500"
-                        >
-                          {washType}
-                        </Box>
-                        <AccordionIcon />
-                      </AccordionButton>
-                      <AccordionPanel pb={4}>
-                        <Table
-                          variant="simple"
-                          sx={{
-                            th: { padding: '8px', textAlign: 'center' },
-                            td: { padding: '8px', textAlign: 'center' },
-                          }}
-                        >
-                          <Thead>
-                            <Tr>
-                              <Th>Name</Th>
-                              <Th>Quantity</Th>
-                              <Th>Price per Item</Th>
-                            </Tr>
-                          </Thead>
-                          <Tbody>
-                            {itemsByWashType.map((item, index) => (
-                              <Tr key={index}>
-                                <Td>{item.name}</Td>
-                                <Td>{item.quantity}</Td>
-                                <Td>${item.pricePerItem}</Td>
-                              </Tr>
-                            ))}
-                          </Tbody>
-                        </Table>
-                      </AccordionPanel>
-                    </AccordionItem>
-                  );
-                })}
-              </Accordion>
-              <Divider my={2} />
-            </ModalBody>
-            <ModalFooter>
-              <Button colorScheme="blue" mr={3} onClick={onClose}>
-                Close
+                Confirm pickup
               </Button>
-            </ModalFooter>
-          </ModalContent>
-        </Modal>
+            ) : null
+          }
+        />
       )}
 
       <RateOrderModal
