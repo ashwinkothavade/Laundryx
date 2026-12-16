@@ -18,7 +18,7 @@ function Main() {
         fontSize="sm"
         color="lx.muted"
       >
-        LaundriX · laundry for campus communities
+        LaundriX, laundry for campus communities
       </Box>
     </Box>
   );

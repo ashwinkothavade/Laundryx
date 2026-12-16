@@ -180,16 +180,19 @@ function Navbar() {
       position="fixed"
       top="0%"
       h={['50px', '55px', '70px']}
-      boxShadow="0px 2px 3px lightgray"
+      boxShadow="none"
       pr={['15px', '30px']}
-      bgColor="white"
+      bgColor="lx.paper"
+      borderBottom="1px solid"
+      borderColor="lx.line"
       zIndex="1"
     >
       <Link to={isAuth ? '/dashboard' : '/'}>
         <Text
-          color="#0B5D57"
-          fontWeight="600"
-          fontSize={['1.5rem', '1.7rem', '2.3rem', '2.7rem']}
+          color="lx.ink"
+          fontFamily="heading"
+          fontWeight="400"
+          fontSize={['1.5rem', '1.7rem', '2rem', '2.2rem']}
           ml={['20px', '30px', '40px', '50px']}
         >
           LaundriX
@@ -202,7 +205,7 @@ function Navbar() {
             <Menu>
               <MenuButton
                 as={Button}
-                borderRadius="0.5rem"
+                borderRadius="0"
                 variant="ghost"
                 cursor="pointer"
                 position="relative"
@@ -210,9 +213,9 @@ function Navbar() {
                 <BiBell
                   className={unreadCount > 0 ? 'bell-icon' : ''}
                   size={28}
-                  color="#0B5D57"
+                  color="#1D3172"
                   _hover={{
-                    color: '#0B5D57',
+                    color: '#1D3172',
                   }}
                 />
                 {unreadCount > 0 && (
@@ -229,17 +232,13 @@ function Navbar() {
                   </Badge>
                 )}
               </MenuButton>
-              <MenuList
-                border="2px solid #0B5D57"
-                borderRadius="0.5rem"
-                p="1rem"
-              >
+              <MenuList border="2px solid #1D3172" borderRadius="0" p="1rem">
                 {userNotifications.length > 0 ? (
                   <List spacing={3}>
                     {userNotifications.map((notification, index) => (
                       <ListItem key={index}>
                         <Flex align="center">
-                          <ListIcon as={BiBell} color="#0B5D57" />
+                          <ListIcon as={BiBell} color="#1D3172" />
                           {notification.message}
                           <Button
                             size="md"
@@ -273,13 +272,13 @@ function Navbar() {
             </Flex>
             <Button
               colorScheme="gray"
-              borderRadius="0.5rem"
+              borderRadius="0"
               fontSize="1.1rem"
               px="2rem"
-              color="#0B5D57"
+              color="#1D3172"
               _hover={{
-                bg: '#dbdbdb',
-                color: '#0B5D57',
+                bg: '#ECE4D5',
+                color: '#1D3172',
               }}
               onClick={confirmLogout.onOpen}
             >
@@ -290,21 +289,21 @@ function Navbar() {
           <Flex>
             <Button
               variant="ghost"
-              borderRadius="0.5rem"
+              borderRadius="0"
               fontSize="1.1rem"
               px="2rem"
-              color="#0B5D57"
+              color="#1D3172"
               onClick={() => navigate('/login')}
             >
               Log In
             </Button>
             <Button
-              bg="#0B5D57"
+              bg="#1D3172"
               color="#ffffff"
               fontSize="1.1rem"
               px="2rem"
               ml="1.5rem"
-              _hover={{ bg: '#084A45' }}
+              _hover={{ bg: '#314A94' }}
               onClick={() => navigate('/signup')}
             >
               Sign Up
@@ -320,7 +319,7 @@ function Navbar() {
             as={IconButton}
             aria-label="Options"
             border="none"
-            icon={<GiHamburgerMenu size={30} color="#0B5D57" />}
+            icon={<GiHamburgerMenu size={30} color="#1D3172" />}
             variant="outline"
             bg="transparent"
           />
@@ -332,9 +331,9 @@ function Navbar() {
                     <BiBell
                       className={unreadCount > 0 ? 'bell-icon' : ''}
                       size={24}
-                      color="#0B5D57"
+                      color="#1D3172"
                       _hover={{
-                        color: '#0B5D57',
+                        color: '#1D3172',
                       }}
                     />
                     {unreadCount > 0 && (
@@ -367,7 +366,7 @@ function Navbar() {
                         {userNotifications.map((notification, index) => (
                           <ListItem key={index}>
                             <Flex align="center">
-                              <ListIcon as={BiBell} color="#0B5D57" />
+                              <ListIcon as={BiBell} color="#1D3172" />
                               {notification.message}
                               <Button
                                 size="md"
@@ -398,7 +397,7 @@ function Navbar() {
               </Drawer>
 
               <MenuItem
-                icon={<BiLogOut size={24} color="#0B5D57" />}
+                icon={<BiLogOut size={24} color="#1D3172" />}
                 onClick={confirmLogout.onOpen}
               >
                 Logout
@@ -407,13 +406,13 @@ function Navbar() {
           ) : (
             <MenuList>
               <MenuItem
-                icon={<BiUserCheck size={24} color="#0B5D57" />}
+                icon={<BiUserCheck size={24} color="#1D3172" />}
                 onClick={() => navigate('/login')}
               >
                 Log In
               </MenuItem>
               <MenuItem
-                icon={<BiUserPlus size={24} color="#0B5D57" />}
+                icon={<BiUserPlus size={24} color="#1D3172" />}
                 onClick={() => navigate('/signup')}
               >
                 Sign Up
@@ -446,7 +445,7 @@ function Navbar() {
                 Stay signed in
               </Button>
               <Button
-                bg="#0B5D57"
+                bg="#1D3172"
                 color="white"
                 _hover={{ bg: '#B3261E' }}
                 onClick={logOut}

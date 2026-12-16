@@ -86,19 +86,9 @@ function ContactSection() {
     >
       <Box>
         <Text
-          fontSize="xs"
-          fontWeight={700}
-          letterSpacing="0.12em"
-          textTransform="uppercase"
-          color="lx.brand"
-          mb="0.5rem"
-        >
-          Contact
-        </Text>
-        <Text
           as="h2"
           fontFamily="heading"
-          fontWeight={600}
+          fontWeight={400}
           fontSize={{ base: '2rem', md: '2.6rem' }}
           lineHeight={1.1}
           mb="1rem"

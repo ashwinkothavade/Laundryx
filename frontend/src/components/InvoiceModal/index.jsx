@@ -38,16 +38,16 @@ const printReceipt = (order) => {
   const html = `<!doctype html><html><head><title>Receipt ${order._id}</title>
     <style>
       body{font-family:Arial,Helvetica,sans-serif;color:#222;padding:24px;max-width:640px;margin:auto}
-      h1{color:#0B5D57;margin:0}
+      h1{color:#1D3172;margin:0}
       table{width:100%;border-collapse:collapse;margin:16px 0}
       th,td{border-bottom:1px solid #eee;padding:6px;text-align:left}
       .totals{margin-top:8px}
-      .total{font-weight:700;font-size:1.1rem;border-top:2px solid #0B5D57;padding-top:6px;margin-top:6px}
+      .total{font-weight:700;font-size:1.1rem;border-top:2px solid #1D3172;padding-top:6px;margin-top:6px}
       .muted{color:#777;font-size:0.9rem}
     </style></head><body>
     <h1>LaundriX</h1>
-    <p class="muted">Receipt · Order ${order._id}</p>
-    <p class="muted">Launderer: ${order.launderer?.username ?? ''} · Handover: ${
+    <p class="muted">Receipt, Order ${order._id}</p>
+    <p class="muted">Launderer: ${order.launderer?.username ?? ''}, Handover: ${
       order.fulfilmentMode === 'self_dropoff' ? 'Self drop-off' : 'Home pickup'
     }</p>
     <table><thead><tr><th>Item</th><th>Wash</th><th style="text-align:right">Qty</th><th style="text-align:right">Price</th><th style="text-align:right">Total</th></tr></thead>
@@ -89,11 +89,11 @@ function InvoiceModal({ isOpen, onClose, order }) {
     >
       <ModalOverlay />
       <ModalContent mx={{ base: 3, md: 0 }}>
-        <ModalHeader color="#0B5D57">
+        <ModalHeader color="#1D3172">
           Receipt
           <Text fontSize="sm" fontWeight={400} color="gray.500">
             Order {shortOrderRef(order._id)}
-            {order.createdAt ? ` · ${formatDate(order.createdAt)}` : ''}
+            {order.createdAt ? `, ${formatDate(order.createdAt)}` : ''}
           </Text>
         </ModalHeader>
         <ModalCloseButton />
@@ -102,7 +102,7 @@ function InvoiceModal({ isOpen, onClose, order }) {
             gap={6}
             wrap="wrap"
             bg="gray.50"
-            borderRadius="0.6rem"
+            borderRadius="0"
             p="0.75rem 1rem"
           >
             <Box>
@@ -162,7 +162,7 @@ function InvoiceModal({ isOpen, onClose, order }) {
             justify="space-between"
             fontWeight={700}
             fontSize="1.2rem"
-            color="#0B5D57"
+            color="#1D3172"
           >
             <Text>Total</Text>
             <Text>{money(order.orderTotal)}</Text>
@@ -173,9 +173,9 @@ function InvoiceModal({ isOpen, onClose, order }) {
             Close
           </Button>
           <Button
-            bg="#0B5D57"
+            bg="#1D3172"
             color="white"
-            _hover={{ bg: '#084A45' }}
+            _hover={{ bg: '#314A94' }}
             onClick={() => printReceipt(order)}
           >
             Print / Save PDF

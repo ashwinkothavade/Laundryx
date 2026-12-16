@@ -47,23 +47,23 @@ function OrderItemsAccordion() {
       <Stack
         px={{ base: '1rem', lg: '2rem' }}
         py="1rem"
-        borderRadius="1rem"
+        borderRadius="0"
         w={{ base: '22rem', lg: '25rem' }}
         border="2px solid gray"
-        boxShadow="0px 0px 20px 0px rgba(0, 0, 0, 0.20)"
+        boxShadow="none"
       >
         <Accordion allowToggle>
           {Object.keys(segregateItems).map((washType) => (
             <AccordionItem key={washType} border="none" my={5}>
               <AccordionButton
                 justifyContent="space-between"
-                color="#0B5D57"
+                color="#1D3172"
                 fontSize="1.2rem"
                 fontWeight={600}
-                borderRadius={25}
+                borderRadius="0"
                 p={0}
                 px={3}
-                _expanded={{ bg: '#E6E6E6' }}
+                _expanded={{ bg: '#CEC6B8' }}
               >
                 {/* Wash types are launderer-defined free text — show verbatim. */}
                 <span>{washType}</span>
@@ -79,8 +79,8 @@ function OrderItemsAccordion() {
                       {item.name}
                     </Text>
                     <HStack gap={0}>
-                      <LuIndianRupee color="#0B5D57" />
-                      <Text color="#0B5D57" fontWeight={600}>
+                      <LuIndianRupee color="#1D3172" />
+                      <Text color="#1D3172" fontWeight={600}>
                         {item.quantity * item.pricePerItem}
                       </Text>
                     </HStack>
@@ -93,15 +93,15 @@ function OrderItemsAccordion() {
         <HStack justify="space-between" fontWeight={600} fontSize="1.2rem">
           <Text>Total:</Text>
           <HStack gap={0}>
-            <LuIndianRupee color="#0B5D57" />
-            <Text color="#0B5D57">{order.orderTotal}</Text>
+            <LuIndianRupee color="#1D3172" />
+            <Text color="#1D3172">{order.orderTotal}</Text>
           </HStack>
         </HStack>
       </Stack>
       <Button
         color="#FFFFFF"
-        bg="#0B5D57"
-        _hover={{ bg: '#084A45' }}
+        bg="#1D3172"
+        _hover={{ bg: '#314A94' }}
         onClick={handleClear}
       >
         Clear Items

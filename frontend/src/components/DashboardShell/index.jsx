@@ -14,8 +14,8 @@ import { Helmet } from 'react-helmet-async';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import Navbar from '../Navbar';
 
-const BRAND = '#0B5D57';
-const ACCENT = '#0B5D57';
+const BRAND = '#1D3172';
+const ACCENT = '#1D3172';
 
 // The chrome every role's dashboard shares: the navbar, a section list, and
 // the panel for the selected section.
@@ -72,12 +72,11 @@ function DashboardShell({ title, tabs, banner }) {
           w={{ base: '100%', md: railW }}
           transition="width 0.18s ease"
           overflow="hidden"
-          bg="white"
+          bg="lx.paper"
+          borderRight={{ base: 0, md: '1px solid' }}
+          borderColor="lx.line"
           zIndex={1}
-          boxShadow={{
-            base: '0px 2px 3px lightgray',
-            md: '1px 0 3px lightgray',
-          }}
+          boxShadow="none"
           px={{ base: '0.75rem', md: collapsed ? '0.75rem' : '1.25rem' }}
           py={{ base: '0.5rem', md: '1.5rem' }}
           mt={{ base: '50px', xs: '55px', sm: '70px', md: 0 }}
@@ -92,8 +91,6 @@ function DashboardShell({ title, tabs, banner }) {
               <Text
                 fontWeight={700}
                 fontSize="0.75rem"
-                letterSpacing="0.08em"
-                textTransform="uppercase"
                 color="lx.muted"
                 noOfLines={1}
               >
@@ -145,12 +142,12 @@ function DashboardShell({ title, tabs, banner }) {
                     }}
                     aria-label={t.label}
                     variant="ghost"
-                    borderRadius="0.5rem"
+                    borderRadius="0"
                     fontWeight={isActive ? 600 : 500}
                     color={isActive ? 'white' : 'gray.600'}
                     bgColor={isActive ? ACCENT : 'transparent'}
                     _hover={{
-                      bgColor: isActive ? '#084A45' : 'gray.100',
+                      bgColor: isActive ? '#314A94' : 'gray.100',
                       color: isActive ? 'white' : BRAND,
                     }}
                   >

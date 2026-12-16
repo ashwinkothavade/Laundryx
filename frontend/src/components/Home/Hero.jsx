@@ -18,24 +18,18 @@ function OrderTicket() {
       bg="white"
       border="1px solid"
       borderColor="lx.ink"
-      borderRadius="md"
+      borderRadius="0"
       p="1.5rem"
       w="100%"
       maxW="26rem"
-      transform={{ base: 'none', lg: 'rotate(1.2deg)' }}
-      boxShadow="8px 8px 0 0 var(--chakra-colors-lx-brand)"
+      boxShadow="none"
     >
       <Flex justify="space-between" align="baseline" mb="1rem">
-        <Text fontFamily="heading" fontWeight={600} fontSize="1.3rem">
+        <Text fontWeight={500} fontSize="1.3rem">
           Order #4F2A1C
         </Text>
-        <Text
-          fontSize="xs"
-          fontWeight={700}
-          letterSpacing="0.1em"
-          color="lx.brand"
-        >
-          IN PROGRESS
+        <Text fontSize="xs" fontWeight={700} color="lx.brand">
+          In progress
         </Text>
       </Flex>
       {rows.map(([name, wash, price, stage]) => (
@@ -60,7 +54,7 @@ function OrderTicket() {
               fontWeight={700}
               px="0.5rem"
               py="2px"
-              borderRadius="sm"
+              borderRadius="0"
               bg={stage === 'Ready' ? 'lx.brand' : 'lx.paper'}
               color={stage === 'Ready' ? 'white' : 'lx.ink'}
             >
@@ -126,22 +120,12 @@ function Hero() {
     >
       <Box maxW="34rem">
         <Text
-          fontSize="xs"
-          fontWeight={700}
-          letterSpacing="0.12em"
-          textTransform="uppercase"
-          color="lx.brand"
-          mb="1rem"
-        >
-          Campus laundry, run properly
-        </Text>
-        <Text
           as="h1"
           fontFamily="heading"
-          fontWeight={600}
+          fontWeight={400}
           fontSize={{ base: '2.8rem', md: '4rem' }}
           lineHeight={1.02}
-          letterSpacing="-0.02em"
+          letterSpacing="-0.01em"
           mb="1.5rem"
         >
           Clothes collected.

@@ -178,7 +178,7 @@ function OrderDetail() {
           address: 'IIIT Jabalpur',
         },
         theme: {
-          color: '#0B5D57',
+          color: '#1D3172',
         },
       };
       const rzp1 = new window.Razorpay(options);
@@ -306,7 +306,7 @@ function OrderDetail() {
       <Button
         colorScheme="gray"
         size="sm"
-        color="#0B5D57"
+        color="#1D3172"
         onClick={() => handleCardClick(order)}
       >
         View Details
@@ -314,8 +314,8 @@ function OrderDetail() {
       <Button
         size="sm"
         variant="outline"
-        color="#0B5D57"
-        borderColor="#0B5D57"
+        color="#1D3172"
+        borderColor="#1D3172"
         onClick={() => {
           setOrderForInvoice(order);
           invoice.onOpen();
@@ -327,9 +327,13 @@ function OrderDetail() {
         size="sm"
         color="#ffffff"
         bgColor="green.500"
-        isDisabled={order.paid || busy}
+        isDisabled={busy}
+        // A paid order has nothing left to pay; a permanently greyed-out Pay
+        // button next to every settled order just looks broken.
         display={
-          !order.acceptedStatus || !order.pickUpStatus ? 'none' : 'block'
+          order.paid || !order.acceptedStatus || !order.pickUpStatus
+            ? 'none'
+            : 'block'
         }
         _hover={{ bgColor: 'green.600' }}
         isLoading={isPending(`pay-${order._id}`)}
@@ -341,8 +345,8 @@ function OrderDetail() {
       <Button
         size="sm"
         color="#ffffff"
-        bgColor="#F6AD55"
-        _hover={{ bgColor: '#dd9540' }}
+        bgColor="#1D3172"
+        _hover={{ bgColor: '#9A8F7E' }}
         display={
           order.deliveredStatus && !reviewedIds.includes(order._id)
             ? 'block'
@@ -506,10 +510,10 @@ function OrderDetail() {
             key={order._id}
             border="1px solid"
             borderColor="gray.200"
-            borderRadius="0.75rem"
+            borderRadius="0"
             p="1rem"
             bg="white"
-            boxShadow="0px 2px 6px rgba(0,0,0,0.04)"
+            boxShadow="none"
           >
             <Flex justify="space-between" align="baseline" gap={2} mb="0.5rem">
               <Text fontWeight={600} color="gray.700">

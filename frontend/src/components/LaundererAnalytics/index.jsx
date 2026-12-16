@@ -52,11 +52,11 @@ function StatTile({ label, value, delta, deltaLabel, help }) {
   const flat = delta === 0 || delta === null;
   return (
     <Box
-      border="1px solid #DDD7CC"
-      borderRadius="0.75rem"
+      border="1px solid #CEC6B8"
+      borderRadius="0"
       p="1rem"
       bg="white"
-      boxShadow="0px 2px 6px rgba(0,0,0,0.04)"
+      boxShadow="none"
     >
       <Text fontSize="xs" color="gray.500" noOfLines={1}>
         {label}
@@ -199,11 +199,11 @@ function LaundererAnalytics() {
 
       {/* The one number the dashboard leads with. */}
       <Box
-        border="1px solid #DDD7CC"
-        borderRadius="0.75rem"
+        border="1px solid #CEC6B8"
+        borderRadius="0"
         bg="white"
         p={{ base: '1.25rem', md: '1.5rem' }}
-        boxShadow="0px 2px 6px rgba(0,0,0,0.04)"
+        boxShadow="none"
       >
         <Text fontSize="sm" color="gray.500">
           Revenue collected
@@ -220,7 +220,7 @@ function LaundererAnalytics() {
           across {data.totalOrders} order{data.totalOrders === 1 ? '' : 's'}
           {data.outstanding > 0 && (
             <>
-              {' · '}
+              {', '}
               <Text as="span" color={ACCENT} fontWeight={600}>
                 {formatINR(data.outstanding)} still owed
               </Text>
@@ -376,7 +376,7 @@ function LaundererAnalytics() {
                   {
                     label: 'Student drops off',
                     value: data.fulfilment?.self_dropoff || 0,
-                    color: '#3F8E86',
+                    color: '#5568A8',
                   },
                 ]}
               />
@@ -416,7 +416,7 @@ function LaundererAnalytics() {
                       0,
                       (data.uniqueCustomers || 0) - (data.repeatCustomers || 0)
                     ),
-                    color: '#3F8E86',
+                    color: '#5568A8',
                   },
                 ]}
               />

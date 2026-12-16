@@ -37,7 +37,7 @@ import {
 import ItemTracker from '../ItemTracker';
 import OrderTimeline from '../OrderTimeline';
 
-const BRAND = '#0B5D57';
+const BRAND = '#1D3172';
 
 // A titled block. Every part of the modal is one of these, so the eye learns
 // the shape once instead of parsing a new layout per section.
@@ -46,17 +46,11 @@ function Section({ title, hint, children }) {
     <Box
       border="1px solid"
       borderColor="gray.200"
-      borderRadius="0.75rem"
+      borderRadius="0"
       p={{ base: '0.9rem', md: '1.1rem' }}
       bg="white"
     >
-      <Text
-        fontSize="0.7rem"
-        fontWeight={700}
-        letterSpacing="0.08em"
-        textTransform="uppercase"
-        color="gray.500"
-      >
+      <Text fontSize="0.7rem" fontWeight={700} color="gray.500">
         {title}
       </Text>
       {hint && (
@@ -97,7 +91,7 @@ function Leg({ icon, title, date, time, address }) {
   return (
     <Box
       bg="gray.50"
-      borderRadius="0.6rem"
+      borderRadius="0"
       p="0.85rem 1rem"
       border="1px solid"
       borderColor="gray.100"
@@ -236,7 +230,7 @@ function OrderDetailModal({
       <ModalOverlay bg="blackAlpha.600" backdropFilter="blur(2px)" />
       <ModalContent
         mx={{ base: 2, md: 0 }}
-        borderRadius="1rem"
+        borderRadius="0"
         overflow="hidden"
         bg="gray.50"
       >
@@ -279,7 +273,7 @@ function OrderDetailModal({
                 bg="purple.50"
                 border="1px solid"
                 borderColor="purple.100"
-                borderRadius="0.75rem"
+                borderRadius="0"
                 p="0.75rem 1rem"
               >
                 <Text fontSize="sm" fontWeight={600} color={BRAND}>
@@ -372,7 +366,7 @@ function OrderDetailModal({
           <Button
             bg={BRAND}
             color="white"
-            _hover={{ bg: '#084A45' }}
+            _hover={{ bg: '#314A94' }}
             onClick={onClose}
           >
             Close

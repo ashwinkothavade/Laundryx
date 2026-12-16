@@ -35,23 +35,13 @@ const STEPS = [
   ],
 ];
 
-function Heading({ kicker, children }) {
+function Heading({ children }) {
   return (
     <Box mb="2rem">
       <Text
-        fontSize="xs"
-        fontWeight={700}
-        letterSpacing="0.12em"
-        textTransform="uppercase"
-        color="lx.brand"
-        mb="0.5rem"
-      >
-        {kicker}
-      </Text>
-      <Text
         as="h2"
         fontFamily="heading"
-        fontWeight={600}
+        fontWeight={400}
         fontSize={{ base: '2rem', md: '2.6rem' }}
         lineHeight={1.1}
       >
@@ -62,7 +52,6 @@ function Heading({ kicker, children }) {
 }
 
 Heading.propTypes = {
-  kicker: PropTypes.string.isRequired,
   children: PropTypes.node.isRequired,
 };
 
@@ -75,7 +64,7 @@ export default function Offer() {
         px={{ base: '1.25rem', md: '2rem' }}
         py={{ base: '3rem', md: '4rem' }}
       >
-        <Heading kicker="Services">What you can book</Heading>
+        <Heading>What you can book</Heading>
         <Grid
           templateColumns={{ base: '1fr', md: 'repeat(3, 1fr)' }}
           borderTop="1px solid"
@@ -91,12 +80,7 @@ export default function Offer() {
               borderBottom={{ base: '1px solid', md: 'none' }}
               borderColor="lx.line"
             >
-              <Text
-                fontFamily="heading"
-                fontWeight={600}
-                fontSize="1.5rem"
-                mb="0.5rem"
-              >
+              <Text fontWeight={500} fontSize="1.5rem" mb="0.5rem">
                 {title}
               </Text>
               <Text color="lx.muted">{body}</Text>
@@ -108,7 +92,7 @@ export default function Offer() {
         </Text>
       </Box>
 
-      <Box id="how" bg="lx.ink" color="white">
+      <Box id="how" bg="lx.brand" color="lx.paper">
         <Box
           maxW="72rem"
           mx="auto"
@@ -117,19 +101,9 @@ export default function Offer() {
         >
           <Box mb="2.5rem">
             <Text
-              fontSize="xs"
-              fontWeight={700}
-              letterSpacing="0.12em"
-              textTransform="uppercase"
-              color="#7FC4BB"
-              mb="0.5rem"
-            >
-              How it works
-            </Text>
-            <Text
               as="h2"
               fontFamily="heading"
-              fontWeight={600}
+              fontWeight={400}
               fontSize={{ base: '2rem', md: '2.6rem' }}
               lineHeight={1.1}
             >
@@ -151,7 +125,7 @@ export default function Offer() {
                   fontFamily="heading"
                   fontSize="3rem"
                   lineHeight={1}
-                  color="#7FC4BB"
+                  color="lx.paper"
                   mb="0.75rem"
                 >
                   {n}
