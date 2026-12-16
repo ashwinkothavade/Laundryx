@@ -204,6 +204,11 @@ function Navbar() {
             <Menu>
               <MenuButton
                 as={Button}
+                aria-label={
+                  unreadCount > 0
+                    ? `Notifications, ${unreadCount} unread`
+                    : 'Notifications'
+                }
                 borderRadius="0.6rem"
                 variant="ghost"
                 cursor="pointer"
@@ -244,6 +249,7 @@ function Navbar() {
                           <ListIcon as={BiBell} color="#584BAC" />
                           {notification.message}
                           <Button
+                            aria-label="Dismiss notification"
                             size="md"
                             ml="auto"
                             onClick={() => deleteNotification(notification._id)}
@@ -372,6 +378,7 @@ function Navbar() {
                               <ListIcon as={BiBell} color="#584BAC" />
                               {notification.message}
                               <Button
+                                aria-label="Dismiss notification"
                                 size="md"
                                 ml="auto"
                                 onClick={() =>

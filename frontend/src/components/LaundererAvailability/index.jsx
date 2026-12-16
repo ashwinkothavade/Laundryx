@@ -76,10 +76,14 @@ function LaundererAvailability() {
   };
 
   const persist = async (next) => {
+    const previous = slots;
     setSlots(next);
     try {
       await setLaundererAvailability(next);
     } catch (err) {
+      // The chips are shown optimistically; put them back so the screen never
+      // claims a slot the server refused.
+      setSlots(previous);
       toast({
         position: 'top',
         title: 'Could not save availability',
@@ -172,6 +176,7 @@ function LaundererAvailability() {
         />
         <Button
           size="sm"
+          aria-label="Add time slot"
           colorScheme="purple"
           isLoading={isPending('add-slot')}
           isDisabled={busy}
