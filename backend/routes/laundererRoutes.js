@@ -5,13 +5,23 @@ const laundererOrderController = require('../controllers/laundererOrderControlle
 const {
   verifyUser,
   verifyLaunderer,
+  verifyLaundererSetup,
 } = require('../middlewares/authMiddleware');
 const { loadOrder } = require('../middlewares/orderAccess');
 
-// Every launderer route needs an authenticated, launderer-role caller...
+// Profile setup (slots, areas, express fee) is open to a launderer whose
+// approval is still pending; everything else below needs approval.
+router.use(
+  ['/launderer/availability', '/launderer/areas', '/launderer/express'],
+  verifyUser,
+  verifyLaundererSetup
+);
+
+// Every other launderer route needs an authenticated, approved launderer...
 router.use(
   [
-    '/launderer',
+    '/launderer/analytics',
+    '/launderer/orders',
     '/allorders',
     '/orders',
     '/acceptorder',

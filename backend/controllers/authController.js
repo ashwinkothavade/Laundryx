@@ -4,12 +4,21 @@ const nodemailer = require('nodemailer');
 const User = require('../models/userModel');
 const authUtils = require('../utils/authUtils');
 const logger = require('../utils/logger');
+const {
+  PASSWORD_PATTERN,
+  PASSWORD_MESSAGE,
+  isNonEmptyString,
+} = require('../utils/validators');
+
+// Roles a visitor may pick for themselves. Admins come only from seed:admin.
+const SIGNUP_ROLES = ['customer', 'launderer'];
 
 const maxAge = 86400; // 3 days in seconds
 
 // @desc    Get all launderers
 // @route   GET /launderers
-// For testing purposes
+// Public fields only: this is open to every signed-in user, so emails and
+// internal ids must not leak.
 // @access  Private
 const getAllLaunderers = async (req, resp) => {
   try {
@@ -17,10 +26,15 @@ const getAllLaunderers = async (req, resp) => {
     const launderers = await User.find({
       role: 'launderer',
       approved: true,
-    }).select('-password -__v');
+    }).select(
+      'username phone_number serviceAreas availableTimeSlots expressSurcharge -_id'
+    );
     resp.status(200).json(launderers);
   } catch (err) {
-    resp.status(500).json('UserModel error');
+    logger.error(`getAllLaunderers error: ${err.message}`, {
+      stack: err.stack,
+    });
+    resp.status(500).json({ message: 'Error fetching launderers' });
   }
 };
 // @desc    Directory of approved launderers with rating + price range + items
@@ -119,6 +133,14 @@ const getMe = async (req, resp) => {
 const createUser = async (req, resp) => {
   try {
     const { username, email, password, role, phone_number } = req.body;
+
+    // The schema enum includes 'admin' for seeded accounts, so the role must
+    // be restricted here or anyone could sign up as an admin.
+    if (!SIGNUP_ROLES.includes(role)) {
+      return resp.status(400).json({
+        errors: { role: 'Please enter a valid role: student or launderer' },
+      });
+    }
 
     const user = new User({
       username,
@@ -249,6 +271,10 @@ const updateUser = async (req, resp) => {
 const loginUser = async (req, resp) => {
   const { username, password } = req.body;
   try {
+    // Strings only: an object here would be read as a query operator.
+    if (!isNonEmptyString(username) || typeof password !== 'string') {
+      throw new Error('User not found');
+    }
     const user = await User.findOne({ username });
 
     if (user) {
@@ -310,49 +336,53 @@ const logoutUser = async (req, resp) => {
 // @access  Public
 const forgotPassword = async (req, resp) => {
   const { email } = req.body;
+  // Same answer whether or not the address has an account, so this endpoint
+  // cannot be used to discover who is registered.
+  const generic = {
+    message: 'If that email has an account, a reset link is on its way',
+  };
+  if (!isNonEmptyString(email)) {
+    return resp.status(400).json({ message: 'A valid email is required' });
+  }
   try {
     const user = await User.findOne({ email });
     if (!user) {
-      throw new Error('User not found');
-    } else {
-      const secret = process.env.JWT_SECRET + user.password;
-      const token = jwt.sign(
-        {
-          email: user.email,
-          username: user.username,
-          user_id: user._id,
-          role: user.role,
-          hostel: user.hostel,
-        },
-        secret,
-        { expiresIn: '5m' }
-      );
-      const backendUrl = process.env.BACKEND_URL || 'http://localhost:4000';
-      const url = `${backendUrl}/resetpassword/${user._id}/${token}`;
-
-      const transporter = await nodemailer.createTransport({
-        service: 'gmail',
-        host: 'smtp.gmail.com',
-        auth: {
-          user: process.env.GMAIL_ADDRESS,
-          pass: process.env.GMAIL_PASSWORD,
-        },
-      });
-
-      const info = await transporter.sendMail({
-        from: `"LaundriX" <${process.env.GMAIL_ADDRESS}>`,
-        to: email,
-        subject: 'Reset Password link from LaundriX',
-        text: `Click on this link to reset your password: ${url}`,
-        html: `<b>Click on this link to reset your password: <a href="${url}">Reset Password</a></b>`,
-      });
-      logger.info(`Password reset email sent: ${info.messageId}`);
-      resp.status(200).json(info);
+      return resp.status(200).json(generic);
     }
+    const secret = process.env.JWT_SECRET + user.password;
+    const token = jwt.sign(
+      {
+        email: user.email,
+        username: user.username,
+        user_id: user._id,
+        role: user.role,
+        hostel: user.hostel,
+      },
+      secret,
+      { expiresIn: '5m' }
+    );
+    const backendUrl = process.env.BACKEND_URL || 'http://localhost:4000';
+    const url = `${backendUrl}/resetpassword/${user._id}/${token}`;
+
+    const transporter = await nodemailer.createTransport({
+      service: 'gmail',
+      host: 'smtp.gmail.com',
+      auth: {
+        user: process.env.GMAIL_ADDRESS,
+        pass: process.env.GMAIL_PASSWORD,
+      },
+    });
+
+    const info = await transporter.sendMail({
+      from: `"LaundriX" <${process.env.GMAIL_ADDRESS}>`,
+      to: email,
+      subject: 'Reset Password link from LaundriX',
+      text: `Click on this link to reset your password: ${url}`,
+      html: `<b>Click on this link to reset your password: <a href="${url}">Reset Password</a></b>`,
+    });
+    logger.info(`Password reset email sent: ${info.messageId}`);
+    return resp.status(200).json(generic);
   } catch (err) {
-    if (err.message === 'User not found') {
-      return resp.status(404).json({ message: 'User not found' });
-    }
     logger.error(`forgotPassword error: ${err.message}`, { stack: err.stack });
     return resp
       .status(502)
@@ -402,13 +432,10 @@ const postResetPassword = async (req, resp) => {
         error: 'Password cannot be empty',
       });
     }
-    if (
-      !password.match(/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[^a-zA-Z0-9]).{8,}$/)
-    ) {
+    if (typeof password !== 'string' || !PASSWORD_PATTERN.test(password)) {
       return resp.status(401).render('index', {
         status: 'not verified',
-        error:
-          'Password must be at least 8 characters long and must contain at least one lowercase letter, one uppercase letter, one numeric digit, and one special character',
+        error: PASSWORD_MESSAGE,
       });
     }
 

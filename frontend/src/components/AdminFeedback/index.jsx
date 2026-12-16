@@ -1,6 +1,7 @@
 import { Box, Center, Flex, Spinner, Stack, Tag, Text } from '@chakra-ui/react';
 import React, { useEffect, useState } from 'react';
 import { adminGetFeedback } from '../../utils/apis';
+import EmptyState from '../EmptyState';
 import Pager from '../Pager';
 
 const LIMIT = 10;
@@ -12,6 +13,8 @@ function AdminFeedback() {
   const [data, setData] = useState({ feedback: [], total: 0, pages: 1 });
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  // Bumped by Retry to re-run the loader for the same page.
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let live = true;
@@ -28,7 +31,7 @@ function AdminFeedback() {
     return () => {
       live = false;
     };
-  }, [page]);
+  }, [page, attempt]);
 
   if (loading && data.feedback.length === 0) {
     return (
@@ -37,7 +40,16 @@ function AdminFeedback() {
       </Center>
     );
   }
-  if (failed) return <Text color="red.500">Could not load feedback.</Text>;
+  if (failed) {
+    return (
+      <EmptyState
+        title="Could not load feedback"
+        description="Check your connection and try again."
+        action="Retry"
+        onAction={() => setAttempt((n) => n + 1)}
+      />
+    );
+  }
 
   return (
     <Stack gap={4}>

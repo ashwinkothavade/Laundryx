@@ -104,7 +104,7 @@ function LaundererOrdersDetail() {
         setOrders(response.data.orders);
         setLoading(false);
       } catch (err) {
-        setError(err.message);
+        setError(getApiErrorMessage(err, 'Could not load your orders.'));
         setLoading(false);
       }
     };
@@ -117,6 +117,7 @@ function LaundererOrdersDetail() {
   };
 
   const handleFilterChange = (value) => {
+    setPage(1);
     if (value === 'all') {
       setSelectedFilters(['all']);
     } else {
@@ -140,11 +141,6 @@ function LaundererOrdersDetail() {
           student: '', // need to query the student username from the order_id
           orderId: order_id,
         };
-        const notifResponse = await postNotif(notification);
-
-        if (notifResponse.status !== 500) {
-          console.log(notifResponse);
-        }
         setOrders((prevOrders) => {
           return prevOrders.map((order) => {
             if (order._id === order_id) {
@@ -154,9 +150,16 @@ function LaundererOrdersDetail() {
           });
         });
         onClose();
+        // After the local update: a notification failure must not leave the
+        // order looking unchanged with the modal still open.
+        try {
+          await postNotif(notification);
+        } catch (err) {
+          // Best-effort: the status change is already saved.
+        }
       }
     } catch (err) {
-      handleToast('Some Error Occurred', err.message, 'error');
+      handleToast('Some Error Occurred', getApiErrorMessage(err), 'error');
     }
   };
 
@@ -171,11 +174,6 @@ function LaundererOrdersDetail() {
           student: '', // need to query the student username from the order_id
           orderId: order_id,
         };
-        const notifResponse = await postNotif(notification);
-
-        if (notifResponse.status !== 500) {
-          console.log(notifResponse);
-        }
         setOrders((prevOrders) => {
           return prevOrders.map((order) => {
             if (order._id === order_id) {
@@ -185,9 +183,16 @@ function LaundererOrdersDetail() {
           });
         });
         onClose();
+        // After the local update: a notification failure must not leave the
+        // order looking unchanged with the modal still open.
+        try {
+          await postNotif(notification);
+        } catch (err) {
+          // Best-effort: the status change is already saved.
+        }
       }
     } catch (err) {
-      handleToast('Some Error Occurred', err.message, 'error');
+      handleToast('Some Error Occurred', getApiErrorMessage(err), 'error');
     }
   };
 
@@ -223,7 +228,12 @@ function LaundererOrdersDetail() {
   }
 
   if (error) {
-    return handleToast('Error', 'Please Login again', 'error');
+    return (
+      <VStack align="start" gap={8} w="100%" minW={0}>
+        <PageTitle>Orders</PageTitle>
+        <EmptyState title="Could not load your orders" description={error} />
+      </VStack>
+    );
   }
 
   return (
@@ -410,7 +420,6 @@ function LaundererOrdersDetail() {
           )}
         </Box>
       </Box>
-      {/* Order Details Modal */}
       {/* Order Details Modal */}
       {selectedOrder && (
         <OrderDetailModal

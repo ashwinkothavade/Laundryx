@@ -13,7 +13,7 @@ import {
   Text,
   useToast,
 } from '@chakra-ui/react';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { MdLocationOn } from 'react-icons/md';
 import { getMe, getSettings, setLaundererAreas } from '../../utils/apis';
 import { getApiErrorMessage } from '../../utils/errors';
@@ -34,8 +34,14 @@ function LaundererServiceAreas() {
   const toast = useToast();
   const { run, isPending } = useAsyncAction();
 
-  useEffect(() => {
+  // With the saved areas unreadable, the empty defaults would look like "no
+  // restriction" and a save would wipe the real config. Block saving instead.
+  const [loadFailed, setLoadFailed] = useState(false);
+
+  const load = useCallback(() => {
     let live = true;
+    setLoading(true);
+    setLoadFailed(false);
     Promise.allSettled([getSettings(), getMe()])
       .then(([settings, me]) => {
         if (!live) return;
@@ -46,6 +52,8 @@ function LaundererServiceAreas() {
           const areas = me.value.data.serviceAreas || [];
           setSelected(areas);
           setSaved(areas);
+        } else {
+          setLoadFailed(true);
         }
       })
       .finally(() => {
@@ -55,6 +63,15 @@ function LaundererServiceAreas() {
       live = false;
     };
   }, []);
+
+  useEffect(() => load(), [load]);
+
+  // A saved area can be missing from the shared list (an admin removed the
+  // venue); dropping it silently would erase it on the next save.
+  const allLocations = [
+    ...locations,
+    ...selected.filter((l) => !locations.includes(l)),
+  ];
 
   const toggle = (location) =>
     setSelected((prev) =>
@@ -78,7 +95,7 @@ function LaundererServiceAreas() {
       try {
         // Keep the list's ordering rather than click order, so it reads the
         // same here as everywhere else it is shown.
-        const ordered = locations.filter((l) => selected.includes(l));
+        const ordered = allLocations.filter((l) => selected.includes(l));
         const res = await setLaundererAreas(ordered);
         const stored = res.data.serviceAreas || [];
         setSelected(stored);
@@ -133,75 +150,83 @@ function LaundererServiceAreas() {
         Students outside these areas won’t see you or be able to order.
       </Text>
 
-      {locations.length === 0 && (
+      {loadFailed && (
+        <Alert status="error" borderRadius="0.6rem" fontSize="sm" mb={3}>
+          <AlertIcon />
+          Could not load your saved service areas. Saving is disabled so nothing
+          is overwritten.
+          <Button size="xs" ml={3} variant="outline" onClick={load}>
+            Retry
+          </Button>
+        </Alert>
+      )}
+      {allLocations.length === 0 && (
         <Alert status="info" borderRadius="0.6rem" fontSize="sm" mb={3}>
           <AlertIcon />
           No venues yet. Add the first one below.
         </Alert>
       )}
-      {
-        <Stack gap={4}>
-          <SimpleGrid columns={{ base: 2, md: 3 }} spacing={3}>
-            {locations.map((location) => (
-              <Checkbox
-                key={location}
-                colorScheme="purple"
-                isChecked={selected.includes(location)}
-                onChange={() => toggle(location)}
-              >
-                <Text fontSize="0.95rem">{location}</Text>
-              </Checkbox>
-            ))}
-          </SimpleGrid>
+      <Stack gap={4}>
+        <SimpleGrid columns={{ base: 2, md: 3 }} spacing={3}>
+          {allLocations.map((location) => (
+            <Checkbox
+              key={location}
+              colorScheme="purple"
+              isChecked={selected.includes(location)}
+              onChange={() => toggle(location)}
+            >
+              <Text fontSize="0.95rem">{location}</Text>
+            </Checkbox>
+          ))}
+        </SimpleGrid>
 
-          {/* An empty selection is permissive, not restrictive — worth saying
+        {/* An empty selection is permissive, not restrictive — worth saying
               plainly, because the opposite is the natural assumption. */}
-          {selected.length === 0 && (
-            <Alert status="info" borderRadius="0.6rem" fontSize="sm">
-              <AlertIcon />
-              Nothing selected means you accept orders from every area.
-            </Alert>
+        {selected.length === 0 && (
+          <Alert status="info" borderRadius="0.6rem" fontSize="sm">
+            <AlertIcon />
+            Nothing selected means you accept orders from every area.
+          </Alert>
+        )}
+
+        <Flex gap={2} maxW="22rem">
+          <Input
+            size="sm"
+            placeholder="Add a venue (e.g. Block C)"
+            value={venue}
+            maxLength={60}
+            onChange={(e) => setVenue(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && addVenue()}
+          />
+          <Button
+            size="sm"
+            variant="outline"
+            aria-label="Add venue"
+            onClick={addVenue}
+          >
+            Add
+          </Button>
+        </Flex>
+
+        <Flex align="center" gap={3}>
+          <Button
+            bg={BRAND}
+            color="white"
+            _hover={{ bg: '#473A93' }}
+            onClick={save}
+            isLoading={isPending('save')}
+            loadingText="Saving"
+            isDisabled={!dirty || loadFailed}
+          >
+            Save areas
+          </Button>
+          {dirty && (
+            <Text fontSize="sm" color="gray.500">
+              Unsaved changes
+            </Text>
           )}
-
-          <Flex gap={2} maxW="22rem">
-            <Input
-              size="sm"
-              placeholder="Add a venue (e.g. Block C)"
-              value={venue}
-              maxLength={60}
-              onChange={(e) => setVenue(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && addVenue()}
-            />
-            <Button
-              size="sm"
-              variant="outline"
-              aria-label="Add venue"
-              onClick={addVenue}
-            >
-              Add
-            </Button>
-          </Flex>
-
-          <Flex align="center" gap={3}>
-            <Button
-              bg={BRAND}
-              color="white"
-              _hover={{ bg: '#473A93' }}
-              onClick={save}
-              isLoading={isPending('save')}
-              loadingText="Saving"
-              isDisabled={!dirty}
-            >
-              Save areas
-            </Button>
-            {dirty && (
-              <Text fontSize="sm" color="gray.500">
-                Unsaved changes
-              </Text>
-            )}
-          </Flex>
-        </Stack>
-      }
+        </Flex>
+      </Stack>
     </Box>
   );
 }

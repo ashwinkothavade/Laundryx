@@ -27,9 +27,8 @@ import {
   AlertDialogOverlay,
   useToast,
 } from '@chakra-ui/react';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { MdDelete } from 'react-icons/md';
-import { useNavigate } from 'react-router-dom';
 import PageTitle from '../PageTitle';
 import ClientPager, { paginate } from '../ClientPager';
 import useAuthStore from '../Store/AuthStore';
@@ -72,9 +71,11 @@ function OrderDetail() {
   const [reviewedIds, setReviewedIds] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  // Razorpay's open() returns immediately, so the async-action guard alone
+  // lets Pay be clicked again and stack a second checkout on the first.
+  const [payingOrderId, setPayingOrderId] = useState(null);
   const toast = useToast();
   const { run, isPending, busy } = useAsyncAction();
-  const navigate = useNavigate();
   const { userName, userHostel } = useAuthStore((state) => ({
     userName: state.userName,
     userHostel: state.userHostel,
@@ -90,19 +91,22 @@ function OrderDetail() {
     });
   };
 
-  useEffect(() => {
-    const getOrders = async () => {
-      try {
-        const response = await getStudentOrders();
-        setOrders(response.data.orders);
-        setLoading(false);
-      } catch (err) {
-        setError(err.message);
-        setLoading(false);
-      }
-    };
-    getOrders();
+  const loadOrders = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await getStudentOrders();
+      setOrders(response.data.orders);
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Could not load your orders.'));
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    loadOrders();
+  }, [loadOrders]);
 
   const handleCardClick = (order) => {
     setSelectedOrder(order);
@@ -114,6 +118,7 @@ function OrderDetail() {
   };
 
   const handleFilterChange = (value) => {
+    setPage(1);
     if (value === 'all') {
       setSelectedFilters(['all']);
     } else {
@@ -127,6 +132,7 @@ function OrderDetail() {
   };
 
   const handlePayment = async (order) => {
+    setPayingOrderId(order._id);
     try {
       // Send only which order is being paid for. The server reads the amount
       // from that order, so nothing here can change what is charged.
@@ -146,37 +152,47 @@ function OrderDetail() {
             // The server resolves which order this settles from the
             // signed razorpay_order_id; it does not take our word for it.
             await validatePayment(resp);
-            const notification = {
+          } catch (err) {
+            handleToast(
+              'Payment Validation Failed',
+              getApiErrorMessage(err),
+              'error'
+            );
+            setPayingOrderId(null);
+            return;
+          }
+          // The money has moved and the server has verified it; a failed
+          // notification must not make that look like a failed payment.
+          try {
+            await postNotif({
               student: userName,
               launderer: order.launderer?.username,
               message: `Order Total of order ${order._id} of ${userName} paid successfully.`,
               orderId: '',
-            };
-            const notifResponse = await postNotif(notification);
-            if (notifResponse.status !== 500) {
-              console.log(notifResponse);
-            }
-            handleToast(
-              'Payment Successfully Done and Verified',
-              '',
-              'success'
-            );
-
-            // set the paid field of this order to true in the filteredOrders state
-            setOrders((prevOrders) =>
-              prevOrders.map((prevOrder) => {
-                if (prevOrder._id === order._id) {
-                  return { ...prevOrder, paid: true };
-                }
-                return prevOrder;
-              })
-            );
+            });
           } catch (err) {
-            handleToast('Payment Validation Failed', err.message, 'error');
+            // Best-effort: the launderer sees the paid order either way.
           }
+          handleToast('Payment Successfully Done and Verified', '', 'success');
+          setOrders((prevOrders) =>
+            prevOrders.map((prevOrder) =>
+              prevOrder._id === order._id
+                ? { ...prevOrder, paid: true }
+                : prevOrder
+            )
+          );
+          // Refetch so the server's view wins over the optimistic flag; the
+          // webhook is the source of truth for paid.
+          try {
+            const fresh = await getStudentOrders();
+            setOrders(fresh.data.orders);
+          } catch (err) {
+            // Keep the optimistic flag; the next load corrects it.
+          }
+          setPayingOrderId(null);
         },
-        notes: {
-          address: 'IIIT Jabalpur',
+        modal: {
+          ondismiss: () => setPayingOrderId(null),
         },
         theme: {
           color: '#584BAC',
@@ -184,6 +200,7 @@ function OrderDetail() {
       };
       const rzp1 = new window.Razorpay(options);
       rzp1.on('payment.failed', (result) => {
+        setPayingOrderId(null);
         handleToast(
           'Payment Failed',
           result.error?.description || 'Please try again.',
@@ -192,7 +209,8 @@ function OrderDetail() {
       });
       rzp1.open();
     } catch (err) {
-      handleToast('Payment Failed', err.message, 'error');
+      setPayingOrderId(null);
+      handleToast('Payment Failed', getApiErrorMessage(err), 'error');
     }
   };
 
@@ -206,10 +224,6 @@ function OrderDetail() {
           message: `Order ${order_id} of ${userName} of ${userHostel} picked up successfully.`,
           orderId: '',
         };
-        const notifResponse = await postNotif(notification);
-        if (notifResponse.status !== 500) {
-          console.log(notifResponse);
-        }
         setOrders((prevOrders) => {
           return prevOrders.map((order) => {
             if (order._id === order_id) {
@@ -219,9 +233,18 @@ function OrderDetail() {
           });
         });
         onClose();
+        try {
+          await postNotif(notification);
+        } catch (err) {
+          // Best-effort: the pickup is already recorded.
+        }
       }
     } catch (err) {
-      handleToast('Error Updating Pickup Status', err.message, 'error');
+      handleToast(
+        'Error Updating Pickup Status',
+        getApiErrorMessage(err),
+        'error'
+      );
     }
   };
 
@@ -286,18 +309,20 @@ function OrderDetail() {
     );
   }
 
+  // A real auth failure is redirected by the 401 interceptor in utils/apis;
+  // anything else (network, 5xx) is retryable, so do not bounce to login.
   if (error) {
-    toast({
-      position: 'top',
-      title: 'Error',
-      description: 'Please login again',
-      status: 'error',
-      duration: 1000,
-      isClosable: true,
-      onCloseComplete: () => {
-        navigate('/login');
-      },
-    });
+    return (
+      <VStack align="start" gap={8} w="100%" minW={0}>
+        <PageTitle>Your orders</PageTitle>
+        <EmptyState
+          title="Could not load your orders"
+          description={error}
+          action="Retry"
+          onAction={loadOrders}
+        />
+      </VStack>
+    );
   }
 
   // The same controls serve the desktop table and the phone cards, so a new
@@ -328,7 +353,7 @@ function OrderDetail() {
         size="sm"
         color="#ffffff"
         bgColor="green.500"
-        isDisabled={busy}
+        isDisabled={busy || payingOrderId !== null}
         // A paid order has nothing left to pay; a permanently greyed-out Pay
         // button next to every settled order just looks broken.
         display={
@@ -337,7 +362,7 @@ function OrderDetail() {
             : 'block'
         }
         _hover={{ bgColor: 'green.600' }}
-        isLoading={isPending(`pay-${order._id}`)}
+        isLoading={isPending(`pay-${order._id}`) || payingOrderId === order._id}
         loadingText="Opening"
         onClick={() => run(`pay-${order._id}`, () => handlePayment(order))}
       >
@@ -390,10 +415,10 @@ function OrderDetail() {
         colorScheme="red"
         aria-label="Delete Order"
         icon={<MdDelete size={20} />}
-        // button should be abled either when the order is not accepted, or when the order is paid and delivered.
-        isDisabled={
-          order.acceptedStatus && (!order.paid || !order.deliveredStatus)
-        }
+        // Paid orders are financial records and are never deleted (the server
+        // refuses too); an accepted order is in the launderer's hands.
+        display={order.paid ? 'none' : 'inline-flex'}
+        isDisabled={order.acceptedStatus}
         onClick={() => {
           setOrderToDelete(order);
           confirmDelete.onOpen();

@@ -10,7 +10,7 @@ import {
   Text,
   useToast,
 } from '@chakra-ui/react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { BiHide, BiShow } from 'react-icons/bi';
 import { HiArrowLongRight } from 'react-icons/hi2';
 import { Link, useNavigate } from 'react-router-dom';
@@ -49,11 +49,6 @@ export default function SignupForm() {
       isClosable: true,
     });
   };
-  useEffect(() => {
-    // eslint-disable-next-line
-    if (loading) {
-    }
-  }, [loading]);
 
   const onSubmit = async (e) => {
     e.preventDefault();

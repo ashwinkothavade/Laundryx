@@ -29,6 +29,7 @@ const lastDays = (n, now = new Date()) => {
 // Launderers own the venue and time-slot lists: whatever one declares is added
 // to the shared list, so students can see it and other launderers can reuse it.
 const MAX_LABEL = 60;
+const MAX_EXPRESS = 10000;
 const addToList = (key, values) =>
   Setting.updateOne(
     { key },
@@ -322,8 +323,18 @@ const setAvailability = async (req, resp) => {
 // @access  Private (launderer)
 const setExpress = async (req, resp) => {
   try {
-    const surcharge = Number(req.body.expressSurcharge);
-    if (Number.isNaN(surcharge) || surcharge < 0) {
+    const raw = req.body.expressSurcharge;
+    // Number('Infinity') and 1e308 are not NaN, so the old check let them
+    // through into every express order total.
+    const surcharge =
+      typeof raw === 'number' || (typeof raw === 'string' && raw.trim() !== '')
+        ? Number(raw)
+        : NaN;
+    if (
+      !Number.isFinite(surcharge) ||
+      surcharge < 0 ||
+      surcharge > MAX_EXPRESS
+    ) {
       return resp.status(400).json({ message: 'Invalid express surcharge' });
     }
     const user = await User.findByIdAndUpdate(

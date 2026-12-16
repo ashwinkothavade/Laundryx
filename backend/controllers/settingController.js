@@ -1,6 +1,25 @@
 const Setting = require('../models/settingModel');
 const logger = require('../utils/logger');
 
+// Admins may create their own named lists from the UI, so keys cannot be a
+// fixed set; they are restricted to a plain identifier shape instead.
+const KEY_PATTERN = /^[A-Za-z][A-Za-z0-9_-]{0,39}$/;
+const MAX_VALUE_LENGTH = 100;
+
+// taxPercent feeds every order total, so one bad entry would break (or
+// zero-out) all new orders. It holds exactly one number from 0 to 100.
+const isTaxValue = (v) =>
+  typeof v === 'string' &&
+  v.trim() !== '' &&
+  Number.isFinite(Number(v)) &&
+  Number(v) >= 0 &&
+  Number(v) <= 100;
+
+const checkKey = (req, resp, next) =>
+  KEY_PATTERN.test(req.params.key)
+    ? next()
+    : resp.status(400).json({ message: 'Invalid setting key' });
+
 // @desc    Get all settings (key -> values map)
 // @route   GET /settings
 // @access  Private (any authenticated user)
@@ -46,6 +65,17 @@ const upsertSetting = async (req, resp) => {
     const cleaned = [
       ...new Set(values.map((v) => String(v).trim()).filter(Boolean)),
     ];
+    if (cleaned.some((v) => v.length > MAX_VALUE_LENGTH)) {
+      return resp.status(400).json({ message: 'A value is too long' });
+    }
+    if (
+      req.params.key === 'taxPercent' &&
+      !(cleaned.length === 1 && isTaxValue(cleaned[0]))
+    ) {
+      return resp
+        .status(400)
+        .json({ message: 'taxPercent must be a single number from 0 to 100' });
+    }
     const setting = await Setting.findOneAndUpdate(
       { key: req.params.key },
       { values: cleaned },
@@ -67,9 +97,19 @@ const addSettingValue = async (req, resp) => {
     if (!value) {
       return resp.status(400).json({ message: 'value is required' });
     }
+    if (value.length > MAX_VALUE_LENGTH) {
+      return resp.status(400).json({ message: 'value is too long' });
+    }
+    const isTax = req.params.key === 'taxPercent';
+    if (isTax && !isTaxValue(value)) {
+      return resp
+        .status(400)
+        .json({ message: 'taxPercent must be a number from 0 to 100' });
+    }
+    // Tax is single-valued (only the first entry is read), so adding replaces.
     const setting = await Setting.findOneAndUpdate(
       { key: req.params.key },
-      { $addToSet: { values: value } },
+      isTax ? { $set: { values: [value] } } : { $addToSet: { values: value } },
       { new: true, upsert: true, setDefaultsOnInsert: true }
     );
     return resp.status(200).json({ key: setting.key, values: setting.values });
@@ -84,7 +124,9 @@ const addSettingValue = async (req, resp) => {
 // @access  Private (admin)
 const removeSettingValue = async (req, resp) => {
   try {
-    const value = decodeURIComponent(req.params.value);
+    // Express has already decoded the param; decoding again threw a URIError
+    // (a 500) for any value that legitimately contains a '%'.
+    const { value } = req.params;
     const setting = await Setting.findOneAndUpdate(
       { key: req.params.key },
       { $pull: { values: value } },
@@ -103,6 +145,7 @@ const removeSettingValue = async (req, resp) => {
 };
 
 module.exports = {
+  checkKey,
   getAllSettings,
   getSetting,
   upsertSetting,

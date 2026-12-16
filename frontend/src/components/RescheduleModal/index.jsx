@@ -16,7 +16,12 @@ import {
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
-import { getSettings, rescheduleOrder } from '../../utils/apis';
+import {
+  getLaundererCatalog,
+  getSettings,
+  rescheduleOrder,
+} from '../../utils/apis';
+import { getApiErrorMessage } from '../../utils/errors';
 import { formatDate } from '../../utils/format';
 import Dropdown from '../Dropdown';
 
@@ -29,15 +34,38 @@ function RescheduleModal({ isOpen, onClose, order, onRescheduled }) {
   const toast = useToast();
 
   useEffect(() => {
-    if (!isOpen) return;
-    getSettings()
-      .then((res) => setTimeSlots(res.data.settings?.timeSlots || []))
-      .catch(() => setTimeSlots([]));
+    if (!isOpen) return undefined;
+    // The server only accepts times the launderer offers, so show those; the
+    // platform list is the fallback when they have not set any.
+    let live = true;
+    const username = order?.launderer?.username;
+    Promise.allSettled([
+      getSettings(),
+      username ? getLaundererCatalog(username) : Promise.reject(),
+    ]).then(([settings, catalog]) => {
+      if (!live) return;
+      const own =
+        catalog.status === 'fulfilled'
+          ? catalog.value.data.availableTimeSlots
+          : null;
+      if (own?.length) {
+        setTimeSlots(own);
+      } else {
+        setTimeSlots(
+          settings.status === 'fulfilled'
+            ? settings.value.data.settings?.timeSlots || []
+            : []
+        );
+      }
+    });
     if (order) {
       setPickupDate(order.pickupDate || '');
       setPickupTime(order.pickupTime || '');
       setDeliveryTime(order.deliveryTime || '');
     }
+    return () => {
+      live = false;
+    };
   }, [isOpen, order]);
 
   // The order's current date is always offered. If it is a day that has
@@ -62,11 +90,16 @@ function RescheduleModal({ isOpen, onClose, order, onRescheduled }) {
   const submit = async () => {
     setSaving(true);
     try {
-      const res = await rescheduleOrder(order._id, {
-        pickupDate,
-        pickupTime,
-        deliveryTime,
-      });
+      const body = { pickupDate, pickupTime, deliveryTime };
+      // Delivery is two days after pickup (the rule used when the order was
+      // placed); leaving the old date would deliver before the new pickup.
+      if (pickupDate !== order.pickupDate) {
+        const pickup = moment(pickupDate, 'ddd, D MMM YYYY');
+        if (pickup.isValid()) {
+          body.deliveryDate = pickup.add(2, 'days').format('ddd, D MMM YYYY');
+        }
+      }
+      const res = await rescheduleOrder(order._id, body);
       toast({
         position: 'top',
         title: 'Order rescheduled',
@@ -79,7 +112,7 @@ function RescheduleModal({ isOpen, onClose, order, onRescheduled }) {
       toast({
         position: 'top',
         title: 'Could not reschedule',
-        description: err.response?.data?.message || '',
+        description: getApiErrorMessage(err),
         status: 'error',
         duration: 2500,
       });
@@ -157,6 +190,7 @@ RescheduleModal.propTypes = {
   onClose: PropTypes.func.isRequired,
   order: PropTypes.shape({
     _id: PropTypes.string,
+    launderer: PropTypes.shape({ username: PropTypes.string }),
     pickupDate: PropTypes.string,
     pickupTime: PropTypes.string,
     deliveryTime: PropTypes.string,

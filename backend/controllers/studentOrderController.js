@@ -4,6 +4,32 @@ const CatalogItem = require('../models/catalogModel');
 const Setting = require('../models/settingModel');
 const logger = require('../utils/logger');
 const { validateCouponFor } = require('./couponController');
+const { isNonEmptyString } = require('../utils/validators');
+
+// A paid, picked-up or delivered order is a financial/fulfilment record
+// (rule 15): it may no longer be deleted, cancelled or rescheduled.
+const isLockedOrder = (order) =>
+  Boolean(order.paid || order.pickUpStatus || order.deliveredStatus);
+
+// The launderer's own slots win; the global admin list is the fallback.
+const slotsFor = (laundererUser, timeSetting) =>
+  laundererUser.availableTimeSlots && laundererUser.availableTimeSlots.length
+    ? laundererUser.availableTimeSlots
+    : (timeSetting && timeSetting.values) || [];
+
+// Tax is read from an admin-edited setting. A corrupt value must not turn
+// every order total into NaN (and every order into a 500), so fall back to 0.
+const readTaxPercent = (taxSetting) => {
+  if (!taxSetting || !taxSetting.values.length) return 0;
+  const percent = Number(taxSetting.values[0]);
+  if (!Number.isFinite(percent) || percent < 0 || percent > 100) {
+    logger.error(
+      `Ignoring invalid taxPercent setting: ${taxSetting.values[0]}`
+    );
+    return 0;
+  }
+  return percent;
+};
 // @desc    Get all orders of a student
 // @route   GET /student/orders
 // @access  Private
@@ -19,8 +45,8 @@ const getStudentOrders = async (req, resp) => {
     });
   } catch (err) {
     logger.error(err.message, { stack: err.stack });
-    resp.status(401).json({
-      message: 'Unauthorized',
+    resp.status(500).json({
+      message: 'Error fetching the orders',
     });
   }
 };
@@ -78,6 +104,21 @@ const createStudentOrder = async (req, resp) => {
         message: `Missing required field: ${missingField}`,
       });
     }
+    // Strings only: these reach Mongo filters and string fields, where an
+    // object such as {"$ne": ""} would be read as an operator.
+    const textFields = [
+      deliveryDate,
+      deliveryTime,
+      pickupDate,
+      pickupTime,
+      launderer,
+      ...(isHomePickup ? [pickupAddress, deliveryAddress] : []),
+    ];
+    if (!textFields.every(isNonEmptyString)) {
+      return resp.status(400).json({
+        message: 'Dates, times, addresses and launderer must be text',
+      });
+    }
     const laundererUser = await User.findOne({
       username: launderer,
       role: 'launderer',
@@ -96,15 +137,10 @@ const createStudentOrder = async (req, resp) => {
       Setting.findOne({ key: 'timeSlots' }),
       Setting.findOne({ key: 'taxPercent' }),
     ]);
-    const taxPercent =
-      taxSetting && taxSetting.values.length ? Number(taxSetting.values[0]) : 0;
+    const taxPercent = readTaxPercent(taxSetting);
     const locations = locationSetting ? locationSetting.values : [];
     // Prefer the launderer's own available slots; fall back to the global ones.
-    const timeSlots =
-      laundererUser.availableTimeSlots &&
-      laundererUser.availableTimeSlots.length
-        ? laundererUser.availableTimeSlots
-        : (timeSetting && timeSetting.values) || [];
+    const timeSlots = slotsFor(laundererUser, timeSetting);
     // For self drop-off the student handles the hand-off at the launderer, so
     // no home addresses are validated or stored.
     const resolvedPickupAddress = isHomePickup
@@ -144,7 +180,12 @@ const createStudentOrder = async (req, resp) => {
     for (let i = 0; i < items.length; i += 1) {
       const { name, washType, quantity } = items[i];
       const qty = Number(quantity);
-      if (!name || !washType || !Number.isInteger(qty) || qty <= 0) {
+      if (
+        !isNonEmptyString(name) ||
+        !isNonEmptyString(washType) ||
+        !Number.isInteger(qty) ||
+        qty <= 0
+      ) {
         return resp
           .status(400)
           .json({ message: 'Each item needs a name, wash type and quantity' });
@@ -245,6 +286,11 @@ const updatePickupStatus = async (req, resp) => {
 const deleteOrder = async (req, resp) => {
   try {
     const { order } = req;
+    if (isLockedOrder(order)) {
+      return resp.status(409).json({
+        message: 'A paid, picked-up or delivered order cannot be deleted',
+      });
+    }
 
     await Order.findByIdAndDelete(order._id);
 
@@ -302,12 +348,36 @@ const updateDeliveryStatus = async (req, resp) => {
 const rescheduleOrder = async (req, resp) => {
   try {
     const { order } = req;
-    if (order.pickUpStatus) {
-      return resp
-        .status(400)
-        .json({ message: 'Order already picked up; cannot reschedule' });
+    if (isLockedOrder(order)) {
+      // 400 (not 409 like cancel/delete) keeps the status this route already
+      // returned for a picked-up order.
+      return resp.status(400).json({
+        message: 'A paid, picked-up or delivered order cannot be rescheduled',
+      });
     }
     const { pickupDate, pickupTime, deliveryDate, deliveryTime } = req.body;
+    const given = { pickupDate, pickupTime, deliveryDate, deliveryTime };
+    if (
+      Object.values(given).some((v) => v !== undefined && !isNonEmptyString(v))
+    ) {
+      return resp
+        .status(400)
+        .json({ message: 'Dates and times must be non-empty text' });
+    }
+    // The same slot rule as order creation: the client cannot invent a time
+    // the launderer does not offer.
+    const [laundererUser, timeSetting] = await Promise.all([
+      User.findById(order.launderer).select('availableTimeSlots').lean(),
+      Setting.findOne({ key: 'timeSlots' }),
+    ]);
+    const timeSlots = slotsFor(laundererUser || {}, timeSetting);
+    if (
+      [pickupTime, deliveryTime].some(
+        (t) => t !== undefined && !timeSlots.includes(t)
+      )
+    ) {
+      return resp.status(400).json({ message: 'Invalid pickup/delivery time' });
+    }
     if (pickupDate) order.pickupDate = pickupDate;
     if (pickupTime) order.pickupTime = pickupTime;
     if (deliveryDate) order.deliveryDate = deliveryDate;
@@ -329,10 +399,10 @@ const rescheduleOrder = async (req, resp) => {
 const cancelOrder = async (req, resp) => {
   try {
     const { order } = req;
-    if (order.pickUpStatus) {
-      return resp
-        .status(400)
-        .json({ message: 'Order already picked up; cannot cancel' });
+    if (isLockedOrder(order)) {
+      return resp.status(409).json({
+        message: 'A paid, picked-up or delivered order cannot be cancelled',
+      });
     }
     await order.populate('launderer', 'username phone_number');
     await Order.findByIdAndDelete(order._id);

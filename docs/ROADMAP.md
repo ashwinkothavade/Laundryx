@@ -28,6 +28,7 @@ Legend: `[ ]` todo · `[~]` partially done · `[x]` done.
 - [ ] **[P2]** Audit log of admin actions (approvals, role changes, deletions).
 - [ ] **[P2]** Dependency & secret scanning in CI (Dependabot, `npm audit`,
   gitleaks).
+- [x] Signup no longer accepts `role: admin`; launderer routes re-check role and approval in the database; request values used in lookups must be strings (NoSQL operator injection); password-reset request no longer reveals which emails exist.
 - [~] Security headers (helmet), RBAC guards, ownership checks, password
   hashing, server-side pricing — **done**.
 
@@ -52,7 +53,8 @@ Legend: `[ ]` todo · `[~]` partially done · `[x]` done.
 - [~] **[P1]** Error monitoring (Sentry) — request IDs are now threaded
   through the logs and returned to the client; an aggregator is still to do.
 - [~] **[P1]** `/health` and `/ready` exist; uptime monitoring still to do.
-- [~] **[P1]** Indexes on the hot order queries and a bounded, cached
+- [~] **[P1]** Indexes on the hot order queries (plus notification inboxes,
+  the admin order list and per-student reviews) and a bounded, cached
   connection pool are done; backups, restore drills and a staging
   environment are still to do.
 - [ ] **[P1]** Caching for settings/catalog reads (currently refetched often).

@@ -160,6 +160,10 @@ orderSchema.index({ user: 1, launderer: 1 });
 // the server does not have to collect and sort the whole result set.
 orderSchema.index({ launderer: 1, createdAt: -1 });
 
+// The admin console lists every order newest first, with no filter to narrow
+// it; without this that sort reads the whole collection.
+orderSchema.index({ createdAt: -1 });
+
 const Order = mongoose.model('Order', orderSchema);
 
 module.exports = Order;

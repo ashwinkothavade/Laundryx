@@ -4,6 +4,9 @@ const router = Router();
 const settingController = require('../controllers/settingController');
 const { verifyUser, verifyAdmin } = require('../middlewares/authMiddleware');
 
+// Reject malformed keys before any handler or role-specific check sees them.
+router.param('key', settingController.checkKey);
+
 // Reads — any authenticated user (students need locations/time slots to order).
 router.get('/settings', verifyUser, settingController.getAllSettings);
 router.get('/settings/:key', verifyUser, settingController.getSetting);

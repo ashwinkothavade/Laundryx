@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const validator = require('validator');
 const bcrypt = require('bcrypt');
+const { PASSWORD_PATTERN, PASSWORD_MESSAGE } = require('../utils/validators');
 
 const userSchema = mongoose.Schema(
   {
@@ -17,7 +18,8 @@ const userSchema = mongoose.Schema(
       unique: [true, 'Phone number already taken'],
       validate: {
         validator(value) {
-          return /(\+91|0)\d{10}/g.test(value);
+          // Anchored: unanchored, 'abc+911234567890xyz' passed.
+          return /^(\+91|0)\d{10}$/.test(value);
         },
         message:
           'Invalid phone number, enter an Indian phone number, starting with +91 or 0',
@@ -72,12 +74,8 @@ const userSchema = mongoose.Schema(
       required: [true, 'Password is required'],
       minlength: [8, 'Password must be at least 8 characters long'],
       validate: {
-        validator(value) {
-          // At least one uppercase letter, one lowercase letter, one digit, and one special character
-          return /(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])/g.test(value);
-        },
-        message:
-          'Password must contain at least one uppercase letter, one lowercase letter, one digit, and one special character',
+        validator: (value) => PASSWORD_PATTERN.test(value),
+        message: PASSWORD_MESSAGE,
       },
     },
     room_number: {

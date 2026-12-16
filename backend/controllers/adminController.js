@@ -5,6 +5,7 @@ const CatalogItem = require('../models/catalogModel');
 const Notification = require('../models/notificationModel');
 const logger = require('../utils/logger');
 const { checkOrderRefs } = require('../utils/dataIntegrity');
+const { isObjectId } = require('../utils/validators');
 
 const ROLES = ['customer', 'launderer', 'admin'];
 
@@ -128,6 +129,9 @@ const deleteUser = async (req, resp) => {
 const updateUserRole = async (req, resp) => {
   try {
     const { role } = req.body;
+    if (!isObjectId(req.params.id)) {
+      return resp.status(400).json({ message: 'Invalid id' });
+    }
     if (!ROLES.includes(role)) {
       return resp.status(400).json({ message: 'Invalid role' });
     }
@@ -169,6 +173,9 @@ const updateUserRole = async (req, resp) => {
 const setApproval = async (req, resp) => {
   try {
     const { approved } = req.body;
+    if (!isObjectId(req.params.id)) {
+      return resp.status(400).json({ message: 'Invalid id' });
+    }
     if (typeof approved !== 'boolean') {
       return resp.status(400).json({ message: 'approved must be a boolean' });
     }

@@ -42,4 +42,7 @@ const reviewSchema = new mongoose.Schema(
 // One review per order.
 reviewSchema.index({ order: 1 }, { unique: true });
 
+// A student's own reviews.
+reviewSchema.index({ student: 1 });
+
 module.exports = mongoose.model('Review', reviewSchema);
