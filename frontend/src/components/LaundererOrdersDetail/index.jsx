@@ -230,7 +230,7 @@ function LaundererOrdersDetail() {
     <VStack align="start" gap={{ base: 8, md: 12 }} w="100%" minW={0}>
       <PageTitle>Order details</PageTitle>
       {todaysPickups.length > 0 && (
-        <Alert status="info" borderRadius="0" w="auto">
+        <Alert status="info" borderRadius="0.6rem" w="auto">
           <AlertIcon />
           You have {todaysPickups.length} home pickup
           {todaysPickups.length > 1 ? 's' : ''} to collect today.
@@ -323,7 +323,7 @@ function LaundererOrdersDetail() {
                   <Td textAlign="right">
                     <Button
                       colorScheme="gray"
-                      color="#1D3172"
+                      color="#584BAC"
                       onClick={() => handleCardClick(order)}
                     >
                       View Details
@@ -347,7 +347,7 @@ function LaundererOrdersDetail() {
             key={order._id}
             border="1px solid"
             borderColor="gray.200"
-            borderRadius="0"
+            borderRadius="0.6rem"
             p="1rem"
             bg="white"
             boxShadow="none"
@@ -378,7 +378,7 @@ function LaundererOrdersDetail() {
             <Button
               colorScheme="gray"
               w="100%"
-              color="#1D3172"
+              color="#584BAC"
               onClick={() => handleCardClick(order)}
             >
               View Details

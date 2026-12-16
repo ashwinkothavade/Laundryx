@@ -14,8 +14,8 @@ import { Helmet } from 'react-helmet-async';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import Navbar from '../Navbar';
 
-const BRAND = '#1D3172';
-const ACCENT = '#1D3172';
+const BRAND = '#584BAC';
+const ACCENT = '#584BAC';
 
 // The chrome every role's dashboard shares: the navbar, a section list, and
 // the panel for the selected section.
@@ -73,8 +73,9 @@ function DashboardShell({ title, tabs, banner }) {
           transition="width 0.18s ease"
           overflow="hidden"
           bg="lx.paper"
-          borderRight={{ base: 0, md: '1px solid' }}
-          borderColor="lx.line"
+          borderRightWidth={{ base: 0, md: '1px' }}
+          borderRightStyle="solid"
+          borderRightColor="lx.line"
           zIndex={1}
           boxShadow="none"
           px={{ base: '0.75rem', md: collapsed ? '0.75rem' : '1.25rem' }}
@@ -142,12 +143,12 @@ function DashboardShell({ title, tabs, banner }) {
                     }}
                     aria-label={t.label}
                     variant="ghost"
-                    borderRadius="0"
+                    borderRadius="0.6rem"
                     fontWeight={isActive ? 600 : 500}
                     color={isActive ? 'white' : 'gray.600'}
                     bgColor={isActive ? ACCENT : 'transparent'}
                     _hover={{
-                      bgColor: isActive ? '#314A94' : 'gray.100',
+                      bgColor: isActive ? '#473A93' : 'gray.100',
                       color: isActive ? 'white' : BRAND,
                     }}
                   >

@@ -32,14 +32,14 @@ function OrderTimeline({ order }) {
                 i === 0
                   ? 'transparent'
                   : steps[i - 1].done
-                    ? '#1D3172'
-                    : '#CEC6B8'
+                    ? '#584BAC'
+                    : '#E2E2E2'
               }
             />
             {step.done ? (
-              <AiFillCheckCircle color="#1D3172" size={22} />
+              <AiFillCheckCircle color="#584BAC" size={22} />
             ) : (
-              <BsCircle color="#B8AD9C" size={20} />
+              <BsCircle color="#B5B5C2" size={20} />
             )}
             <Box
               flex="1"
@@ -48,8 +48,8 @@ function OrderTimeline({ order }) {
                 i === steps.length - 1
                   ? 'transparent'
                   : step.done
-                    ? '#1D3172'
-                    : '#CEC6B8'
+                    ? '#584BAC'
+                    : '#E2E2E2'
               }
             />
           </Flex>
@@ -57,7 +57,7 @@ function OrderTimeline({ order }) {
             mt={1}
             fontSize="0.75rem"
             textAlign="center"
-            color={step.done ? '#1D3172' : 'gray.500'}
+            color={step.done ? '#584BAC' : 'gray.500'}
             fontWeight={step.done ? 600 : 400}
           >
             {step.label}

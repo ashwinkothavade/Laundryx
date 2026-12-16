@@ -126,7 +126,7 @@ export default function SignupForm() {
         w={['20rem', '27rem']}
         px={['1rem', '2rem']}
         py={['1rem', '2rem']}
-        borderRadius="0"
+        borderRadius="0.6rem"
         mb="1rem"
       >
         <form onSubmit={onSubmit}>
@@ -139,10 +139,10 @@ export default function SignupForm() {
               <Text mb="0.5rem" fontSize="1.1rem">
                 Username
               </Text>
-              <Box bg="#ffffff" borderRadius="0">
+              <Box bg="#ffffff" borderRadius="0.6rem">
                 <Input
                   type="text"
-                  focusBorderColor="#1D3172"
+                  focusBorderColor="#584BAC"
                   bg="white"
                   id="username"
                   name="username"
@@ -156,10 +156,10 @@ export default function SignupForm() {
               <Text mb="0.5rem" fontSize="1.1rem">
                 Phone
               </Text>
-              <Box bg="#ffffff" borderRadius="0">
+              <Box bg="#ffffff" borderRadius="0.6rem">
                 <Input
                   type="text"
-                  focusBorderColor="#1D3172"
+                  focusBorderColor="#584BAC"
                   bg="white"
                   id="phone_number"
                   name="phone_number"
@@ -174,10 +174,10 @@ export default function SignupForm() {
             <Text mb="0.5rem" fontSize="1.1rem">
               Email
             </Text>
-            <Box bg="#ffffff" borderRadius="0">
+            <Box bg="#ffffff" borderRadius="0.6rem">
               <Input
                 type="email"
-                focusBorderColor="#1D3172"
+                focusBorderColor="#584BAC"
                 bg="white"
                 id="email"
                 name="email"
@@ -192,11 +192,11 @@ export default function SignupForm() {
             <Text mb="0.5rem" fontSize="1.1rem">
               Password
             </Text>
-            <Box bg="#ffffff" borderRadius="0">
+            <Box bg="#ffffff" borderRadius="0.6rem">
               <InputGroup>
                 <Input
                   type={showPassword ? 'text' : 'password'}
-                  focusBorderColor="#1D3172"
+                  focusBorderColor="#584BAC"
                   bg="white"
                   id="password"
                   name="password"
@@ -212,12 +212,12 @@ export default function SignupForm() {
                   {showPassword ? (
                     <BiHide
                       style={{ width: '20px', height: '20px' }}
-                      color="#1D1713"
+                      color="#292929"
                     />
                   ) : (
                     <BiShow
                       style={{ width: '20px', height: '20px' }}
-                      color="#1D1713"
+                      color="#292929"
                     />
                   )}
                 </InputRightElement>
@@ -229,11 +229,11 @@ export default function SignupForm() {
             <Text mb="0.5rem" fontSize="1.1rem">
               Confirm Password
             </Text>
-            <Box bg="#ffffff" borderRadius="0">
+            <Box bg="#ffffff" borderRadius="0.6rem">
               <InputGroup>
                 <Input
                   type={showConfirmPassword ? 'text' : 'password'}
-                  focusBorderColor="#1D3172"
+                  focusBorderColor="#584BAC"
                   bg="white"
                   id="confirmPassword"
                   name="confirmPassword"
@@ -248,12 +248,12 @@ export default function SignupForm() {
                   {showConfirmPassword ? (
                     <BiHide
                       style={{ width: '20px', height: '20px' }}
-                      color="#1D1713"
+                      color="#292929"
                     />
                   ) : (
                     <BiShow
                       style={{ width: '20px', height: '20px' }}
-                      color="#1D1713"
+                      color="#292929"
                     />
                   )}
                 </InputRightElement>
@@ -264,7 +264,7 @@ export default function SignupForm() {
             <Text mb="0.5rem" fontSize="1.1rem">
               Select Role
             </Text>
-            <Box bg="#ffffff" borderRadius="0">
+            <Box bg="#ffffff" borderRadius="0.6rem">
               <Dropdown
                 placeholder="Select role"
                 value={roleChoice}
@@ -288,7 +288,7 @@ export default function SignupForm() {
                 mt={['1rem', '']}
                 px="2rem"
                 fontSize="1rem"
-                bg="#1D3172"
+                bg="#584BAC"
                 color="white"
                 _hover={{
                   bg: '',

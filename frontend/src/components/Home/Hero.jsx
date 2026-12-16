@@ -17,8 +17,8 @@ function OrderTicket() {
     <Box
       bg="white"
       border="1px solid"
-      borderColor="lx.ink"
-      borderRadius="0"
+      borderColor="lx.line"
+      borderRadius="0.6rem"
       p="1.5rem"
       w="100%"
       maxW="26rem"
@@ -54,7 +54,7 @@ function OrderTicket() {
               fontWeight={700}
               px="0.5rem"
               py="2px"
-              borderRadius="0"
+              borderRadius="0.6rem"
               bg={stage === 'Ready' ? 'lx.brand' : 'lx.paper'}
               color={stage === 'Ready' ? 'white' : 'lx.ink'}
             >
@@ -121,8 +121,7 @@ function Hero() {
       <Box maxW="34rem">
         <Text
           as="h1"
-          fontFamily="heading"
-          fontWeight={400}
+          fontWeight={700}
           fontSize={{ base: '2.8rem', md: '4rem' }}
           lineHeight={1.02}
           letterSpacing="-0.01em"

@@ -145,7 +145,7 @@ function LaundererDetails() {
         bg="white"
         border="1px solid"
         borderColor="lx.line"
-        borderRadius="0"
+        borderRadius="0.6rem"
         p={{ base: '1.25rem', md: '2rem' }}
       >
         <Flex align="center" gap="1rem" mb="1.25rem">
@@ -280,9 +280,9 @@ function LaundererDetails() {
                 <Button
                   type="submit"
                   form="launderer-profile-form"
-                  bg="#1D3172"
+                  bg="#584BAC"
                   color="white"
-                  _hover={{ bg: '#314A94' }}
+                  _hover={{ bg: '#473A93' }}
                   isLoading={isPending('save-profile')}
                   loadingText="Saving"
                   isDisabled={busy}
@@ -292,9 +292,9 @@ function LaundererDetails() {
               </>
             ) : (
               <Button
-                bg="#1D3172"
+                bg="#584BAC"
                 color="white"
-                _hover={{ bg: '#314A94' }}
+                _hover={{ bg: '#473A93' }}
                 onClick={() => setIsEditMode(true)}
               >
                 Edit details

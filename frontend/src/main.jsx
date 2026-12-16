@@ -17,125 +17,48 @@ const breakpoints = {
   '2xl': '1536px',
 };
 
-// Design language: Loom (Hallmark). Ecru paper, warm near-black ink, one deep
-// indigo used as a fill or a line, Libre Caslon Display for large type only,
-// square corners, ruled rows instead of cards and no shadows.
+// Design language: the original LaundriX purple. A single violet brand colour,
+// white surfaces, soft lavender tints, rounded corners and gentle shadows,
+// set in Hanken Grotesk. Colours live here so a page never hard-codes a
+// second purple.
+const purple = {
+  50: '#F3EFFA',
+  100: '#E5E0F3',
+  200: '#CBC1E8',
+  300: '#AFA2D9',
+  400: '#9080C8',
+  500: '#584BAC',
+  600: '#473A93',
+  700: '#38296B',
+  800: '#2A1E5C',
+  900: '#1E1448',
+};
+
 const theme = extendTheme({
   fonts: {
-    heading: "'Libre Caslon Display', 'Libre Caslon Text', Georgia, serif",
+    heading: "'Hanken Grotesk', system-ui, sans-serif",
     body: "'Hanken Grotesk', system-ui, sans-serif",
-    mono: "'DM Mono', ui-monospace, monospace",
-  },
-  radii: {
-    none: '0',
-    sm: '0',
-    base: '0',
-    md: '0',
-    lg: '0',
-    xl: '0',
-    '2xl': '0',
-    '3xl': '0',
-    full: '0',
-  },
-  shadows: {
-    xs: 'none',
-    sm: 'none',
-    base: 'none',
-    md: 'none',
-    lg: 'none',
-    xl: 'none',
-    '2xl': 'none',
-    outline: 'none',
   },
   colors: {
-    green: {
-      50: '#EEF1E8',
-      100: '#DCE5D3',
-      200: '#C2D1B4',
-      300: '#9FB88B',
-      400: '#6E9159',
-      500: '#4C6B3A',
-      600: '#3C5530',
-      700: '#2F4A2A',
-      800: '#243A21',
-      900: '#192818',
-    },
-    red: {
-      50: '#F8EAE8',
-      100: '#F0D0CC',
-      200: '#E2A9A2',
-      300: '#D17D74',
-      400: '#C25147',
-      500: '#B3261E',
-      600: '#951F18',
-      700: '#771913',
-      800: '#59120E',
-      900: '#3B0C09',
-    },
-    gray: {
-      50: '#F4F0E6',
-      100: '#ECE4D5',
-      200: '#CEC6B8',
-      300: '#B8AD9C',
-      400: '#8C8276',
-      500: '#5E5650',
-      600: '#4A433E',
-      700: '#352F2A',
-      800: '#262019',
-      900: '#1D1713',
-    },
     lx: {
-      ink: '#1D1713',
-      muted: '#5E5650',
-      paper: '#F4F0E6',
-      line: '#CEC6B8',
-      brand: '#1D3172',
-      brandDark: '#314A94',
-      brandTint: '#ECE4D5',
-      amber: '#1D3172',
+      ink: '#292929',
+      muted: '#5F5F6B',
+      paper: '#FFFFFF',
+      line: '#E2E2E2',
+      brand: '#584BAC',
+      brandDark: '#473A93',
+      brandTint: '#F3EFFA',
+      amber: '#F5A524',
     },
     // The legacy colorScheme names still used around the app resolve to the
-    // brand scale, so a button never falls back to Chakra's stock purple.
-    purple: {
-      50: '#ECE4D5',
-      100: '#D4DAEC',
-      200: '#A9B4D6',
-      300: '#7F8FC4',
-      400: '#5568A8',
-      500: '#1D3172',
-      600: '#314A94',
-      700: '#15245A',
-      800: '#0F1B47',
-      900: '#0A1233',
-    },
-    pink: {
-      50: '#ECE4D5',
-      100: '#D4DAEC',
-      200: '#A9B4D6',
-      300: '#7F8FC4',
-      400: '#5568A8',
-      500: '#1D3172',
-      600: '#314A94',
-      700: '#15245A',
-      800: '#0F1B47',
-      900: '#0A1233',
-    },
-    brand: {
-      50: '#ECE4D5',
-      100: '#D4DAEC',
-      200: '#A9B4D6',
-      300: '#7F8FC4',
-      400: '#5568A8',
-      500: '#1D3172',
-      600: '#314A94',
-      700: '#15245A',
-      800: '#0F1B47',
-      900: '#0A1233',
-    },
-    lxPurple: '#1D3172',
-    lxRed: '#1D3172',
-    lxBlack: '#1D1713',
-    lxLightPurple: '#ECE4D5',
+    // brand scale, so a button never falls back to Chakra's stock colours.
+    purple,
+    pink: purple,
+    brand: purple,
+    lxPurple: '#584BAC',
+    lxRed: '#CE1567',
+    lxBlack: '#292929',
+    lxLightPurple: '#F8EFFF',
   },
   breakpoints,
   styles: {
@@ -146,63 +69,32 @@ const theme = extendTheme({
         fontFeatureSettings: "'tnum' 1",
         WebkitFontSmoothing: 'antialiased',
       },
-      'h1, h2, h3': { letterSpacing: '-0.01em', fontWeight: 400 },
       // Keyboard users need to see where they are; Chakra's default ring is
-      // faint on the paper background.
+      // faint on white.
       ':focus-visible': {
-        outline: '2px solid #1D3172',
+        outline: '2px solid #584BAC',
         outlineOffset: '2px',
-      },
-      // The bell shake is decorative and repeats forever.
-      '@media (prefers-reduced-motion: reduce)': {
-        '*, *::before, *::after': {
-          animation: 'none !important',
-          transition: 'none !important',
-        },
       },
     },
   },
   components: {
-    Table: {
-      variants: {
-        simple: {
-          th: {
-            fontFamily: 'body',
-            textTransform: 'none',
-            letterSpacing: 'normal',
-            fontWeight: 500,
-            fontSize: 'sm',
-            color: 'lx.muted',
-            borderColor: 'lx.ink',
-          },
-          td: { borderColor: 'lx.line' },
-        },
-      },
-    },
-    Heading: { baseStyle: { fontWeight: 400 } },
+    Heading: { baseStyle: { fontWeight: 700 } },
     Button: {
-      baseStyle: { borderRadius: 'md', fontWeight: 600, boxShadow: 'none' },
+      baseStyle: { fontWeight: 600 },
       defaultProps: { colorScheme: 'brand' },
       variants: {
         outline: {
-          borderColor: 'lx.ink',
-          color: 'lx.ink',
-          _hover: { bg: 'lx.paper' },
+          borderColor: 'lx.brand',
+          color: 'lx.brand',
+          _hover: { bg: 'lx.brandTint' },
         },
-        ghost: { _hover: { bg: 'blackAlpha.50' } },
+        ghost: { _hover: { bg: 'lx.brandTint' } },
       },
     },
     Input: {
       defaultProps: { focusBorderColor: 'lx.brand' },
       variants: {
-        outline: {
-          field: {
-            bg: 'white',
-            borderColor: 'lx.line',
-            borderRadius: 'md',
-            _hover: { borderColor: 'lx.ink' },
-          },
-        },
+        outline: { field: { borderColor: 'gray.300' } },
       },
     },
     Textarea: { defaultProps: { focusBorderColor: 'lx.brand' } },
@@ -212,13 +104,18 @@ const theme = extendTheme({
     Switch: { defaultProps: { colorScheme: 'brand' } },
     Tabs: { defaultProps: { colorScheme: 'brand' } },
     Progress: { defaultProps: { colorScheme: 'brand' } },
-    Spinner: { baseStyle: { color: 'lx.brand' } },
-    Tag: { baseStyle: { container: { borderRadius: 'sm', fontWeight: 600 } } },
-    Badge: {
-      baseStyle: {
-        borderRadius: 'sm',
-        fontWeight: 600,
-        letterSpacing: '0.02em',
+    Spinner: { defaultProps: { color: 'lx.brand' } },
+    Table: {
+      variants: {
+        simple: {
+          th: {
+            textTransform: 'none',
+            letterSpacing: 'normal',
+            fontWeight: 600,
+            fontSize: 'sm',
+            color: 'lx.muted',
+          },
+        },
       },
     },
     // One look for every modal and alert dialog (AlertDialog reads this same
@@ -226,30 +123,27 @@ const theme = extendTheme({
     // footer spacing, which is why no two of them matched.
     Modal: {
       baseStyle: {
-        overlay: { bg: 'rgba(29, 23, 19, 0.55)' },
+        overlay: { bg: 'blackAlpha.600', backdropFilter: 'blur(2px)' },
         dialog: {
-          borderRadius: '0',
+          borderRadius: '1rem',
           overflow: 'hidden',
-          bg: 'lx.paper',
-          border: '1px solid',
-          borderColor: 'lx.ink',
-          boxShadow: 'none',
+          boxShadow: '0 20px 50px rgba(41, 41, 41, 0.25)',
         },
         header: {
-          fontWeight: 500,
-          fontSize: 'xl',
-          color: 'lx.ink',
+          fontWeight: 700,
+          fontSize: 'lg',
+          color: 'gray.800',
           borderBottom: '1px solid',
-          borderColor: 'lx.line',
+          borderColor: 'gray.100',
           pb: 3,
         },
-        closeButton: { top: 3, borderRadius: '0' },
+        closeButton: { top: 3, borderRadius: 'full' },
         body: { py: 5 },
         footer: {
           gap: 2,
           borderTop: '1px solid',
-          borderColor: 'lx.line',
-          bg: 'lx.paper',
+          borderColor: 'gray.100',
+          bg: 'gray.50',
         },
       },
     },

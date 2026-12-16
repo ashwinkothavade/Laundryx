@@ -138,7 +138,7 @@ export default function LoginForm() {
         w={['20rem', '27rem']}
         px={['1rem', '2rem']}
         py={['1rem', '2rem']}
-        borderRadius="0"
+        borderRadius="0.6rem"
         mb="1rem"
       >
         <form onSubmit={onSubmit}>
@@ -146,10 +146,10 @@ export default function LoginForm() {
             <Text mb="0.5rem" fontSize="1.1rem">
               Username
             </Text>
-            <Box bg="#ffffff" borderRadius="0">
+            <Box bg="#ffffff" borderRadius="0.6rem">
               <Input
                 type="text"
-                focusBorderColor="#1D3172"
+                focusBorderColor="#584BAC"
                 bg="white"
                 id="username"
                 name="username"
@@ -164,11 +164,11 @@ export default function LoginForm() {
             <Text mb="0.5rem" fontSize="1.1rem">
               Password
             </Text>
-            <Box bg="#ffffff" borderRadius="0" mb={1}>
+            <Box bg="#ffffff" borderRadius="0.6rem" mb={1}>
               <InputGroup>
                 <Input
                   type={showPassword ? 'text' : 'password'}
-                  focusBorderColor="#1D3172"
+                  focusBorderColor="#584BAC"
                   bg="white"
                   id="password"
                   name="password"
@@ -184,12 +184,12 @@ export default function LoginForm() {
                   {showPassword ? (
                     <BiHide
                       style={{ width: '20px', height: '20px' }}
-                      color="#1D1713"
+                      color="#292929"
                     />
                   ) : (
                     <BiShow
                       style={{ width: '20px', height: '20px' }}
-                      color="#1D1713"
+                      color="#292929"
                     />
                   )}
                 </InputRightElement>
@@ -225,7 +225,7 @@ export default function LoginForm() {
                         type="email"
                         placeholder="you@example.com"
                         ref={initialRef}
-                        focusBorderColor="#1D3172"
+                        focusBorderColor="#584BAC"
                       />
                     </FormControl>
                   </form>
@@ -237,9 +237,9 @@ export default function LoginForm() {
                   <Button
                     type="submit"
                     form="forgot-form"
-                    bg="#1D3172"
+                    bg="#584BAC"
                     color="#FFFFFF"
-                    _hover={{ bg: '#314A94' }}
+                    _hover={{ bg: '#473A93' }}
                     isLoading={sendingReset}
                     loadingText="Sending"
                   >
@@ -257,7 +257,7 @@ export default function LoginForm() {
                 type="submit"
                 mt={['1rem', '']}
                 px="2rem"
-                bg="#1D3172"
+                bg="#584BAC"
                 color="#FFFFFF"
                 _hover={{
                   bg: '',

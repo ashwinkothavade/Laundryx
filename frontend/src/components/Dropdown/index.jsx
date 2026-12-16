@@ -51,7 +51,7 @@ function Dropdown({
             bg="white"
             border="1px solid"
             borderColor={isInvalid ? 'red.500' : isOpen ? 'lx.ink' : 'lx.line'}
-            borderRadius="0"
+            borderRadius="0.6rem"
             fontSize={size === 'sm' ? 'sm' : 'md'}
             isDisabled={isDisabled}
             aria-label={ariaLabel}
@@ -88,8 +88,8 @@ function Dropdown({
               p="0.25rem"
               bg="white"
               border="1px solid"
-              borderColor="lx.ink"
-              borderRadius="0"
+              borderColor="lx.line"
+              borderRadius="0.6rem"
               boxShadow="none"
               minW={0}
             >
@@ -108,7 +108,7 @@ function Dropdown({
                     key={String(o.value)}
                     value={String(o.value)}
                     isDisabled={o.disabled}
-                    borderRadius="0"
+                    borderRadius="0.6rem"
                     fontSize={size === 'sm' ? 'sm' : 'md'}
                     py="0.45rem"
                     _hover={{ bg: 'lx.paper' }}

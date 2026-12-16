@@ -53,8 +53,8 @@ function StatTile({ label, value, delta, deltaLabel, help }) {
   const flat = delta === 0 || delta === null;
   return (
     <Box
-      border="1px solid #CEC6B8"
-      borderRadius="0"
+      border="1px solid #E2E2E2"
+      borderRadius="0.6rem"
       p="1rem"
       bg="white"
       boxShadow="none"
@@ -194,8 +194,8 @@ function LaundererAnalytics() {
 
       {/* The one number the dashboard leads with. */}
       <Box
-        border="1px solid #CEC6B8"
-        borderRadius="0"
+        border="1px solid #E2E2E2"
+        borderRadius="0.6rem"
         bg="white"
         p={{ base: '1.25rem', md: '1.5rem' }}
         boxShadow="none"
@@ -371,7 +371,7 @@ function LaundererAnalytics() {
                   {
                     label: 'Student drops off',
                     value: data.fulfilment?.self_dropoff || 0,
-                    color: '#5568A8',
+                    color: '#7260B4',
                   },
                 ]}
               />
@@ -411,7 +411,7 @@ function LaundererAnalytics() {
                       0,
                       (data.uniqueCustomers || 0) - (data.repeatCustomers || 0)
                     ),
-                    color: '#5568A8',
+                    color: '#7260B4',
                   },
                 ]}
               />

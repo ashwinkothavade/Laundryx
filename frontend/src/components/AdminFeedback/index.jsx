@@ -33,7 +33,7 @@ function AdminFeedback() {
   if (loading && data.feedback.length === 0) {
     return (
       <Center py="3rem">
-        <Spinner color="#1D3172" />
+        <Spinner color="#584BAC" />
       </Center>
     );
   }
@@ -58,7 +58,7 @@ function AdminFeedback() {
           key={f._id}
           border="1px solid"
           borderColor="lx.line"
-          borderRadius="0"
+          borderRadius="0.6rem"
           p="0.9rem 1.1rem"
           bg="white"
         >

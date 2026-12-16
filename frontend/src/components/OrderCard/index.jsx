@@ -30,7 +30,7 @@ function SectionHead({ n, title, note, action }) {
       pb="0.6rem"
       mb="1.25rem"
       borderBottom="1px solid"
-      borderColor="lx.ink"
+      borderColor="lx.line"
     >
       <HStack spacing={3} align="baseline">
         <Text fontSize="1rem" color="lx.muted" fontWeight={500}>
@@ -68,7 +68,7 @@ function QtyStepper({ value, onChange, label }) {
       spacing={0}
       border="1px solid"
       borderColor={value ? 'lx.ink' : 'lx.line'}
-      borderRadius="0"
+      borderRadius="0.6rem"
       bg="white"
     >
       <IconButton
@@ -241,8 +241,7 @@ function OrderCard() {
       <Box mb="2.5rem">
         <Text
           as="h1"
-          fontFamily="heading"
-          fontWeight={400}
+          fontWeight={700}
           fontSize={{ base: '2rem', md: '2.75rem' }}
           lineHeight={1.05}
         >
@@ -293,7 +292,7 @@ function OrderCard() {
               bg="white"
               border="1px solid"
               borderColor="lx.line"
-              borderRadius="0"
+              borderRadius="0.6rem"
               p="1rem 1.25rem"
             >
               <HStack spacing={4}>
@@ -450,8 +449,8 @@ function OrderSummary({ order, onClear, onCheckout }) {
     <Box
       bg="white"
       border="1px solid"
-      borderColor="lx.ink"
-      borderRadius="0"
+      borderColor="lx.line"
+      borderRadius="0.6rem"
       p="1.25rem"
     >
       <Flex justify="space-between" align="baseline" mb="0.25rem">
@@ -508,7 +507,7 @@ function OrderSummary({ order, onClear, onCheckout }) {
         justify="space-between"
         align="baseline"
         borderTop="1px solid"
-        borderColor="lx.ink"
+        borderColor="lx.line"
         pt="0.75rem"
         mb="1rem"
       >

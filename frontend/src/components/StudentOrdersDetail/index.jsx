@@ -179,7 +179,7 @@ function OrderDetail() {
           address: 'IIIT Jabalpur',
         },
         theme: {
-          color: '#1D3172',
+          color: '#584BAC',
         },
       };
       const rzp1 = new window.Razorpay(options);
@@ -307,7 +307,7 @@ function OrderDetail() {
       <Button
         colorScheme="gray"
         size="sm"
-        color="#1D3172"
+        color="#584BAC"
         onClick={() => handleCardClick(order)}
       >
         View Details
@@ -315,8 +315,8 @@ function OrderDetail() {
       <Button
         size="sm"
         variant="outline"
-        color="#1D3172"
-        borderColor="#1D3172"
+        color="#584BAC"
+        borderColor="#584BAC"
         onClick={() => {
           setOrderForInvoice(order);
           invoice.onOpen();
@@ -346,8 +346,8 @@ function OrderDetail() {
       <Button
         size="sm"
         color="#ffffff"
-        bgColor="#1D3172"
-        _hover={{ bgColor: '#9A8F7E' }}
+        bgColor="#584BAC"
+        _hover={{ bgColor: '#A0A0AE' }}
         display={
           order.deliveredStatus && !reviewedIds.includes(order._id)
             ? 'block'
@@ -509,7 +509,7 @@ function OrderDetail() {
             key={order._id}
             border="1px solid"
             borderColor="gray.200"
-            borderRadius="0"
+            borderRadius="0.6rem"
             p="1rem"
             bg="white"
             boxShadow="none"
