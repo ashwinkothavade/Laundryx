@@ -7,7 +7,7 @@
 node_modules
 dist
 build/Testing
-
+interview-prep/*
 # Logs / OS cruft
 *.log
 .DS_Store
