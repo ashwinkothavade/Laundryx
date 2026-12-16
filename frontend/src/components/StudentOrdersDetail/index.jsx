@@ -30,6 +30,7 @@ import {
 import React, { useEffect, useRef, useState } from 'react';
 import { MdDelete } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
+import PageTitle from '../PageTitle';
 import ClientPager, { paginate } from '../ClientPager';
 import useAuthStore from '../Store/AuthStore';
 import {
@@ -403,9 +404,7 @@ function OrderDetail() {
 
   return (
     <VStack align="start" gap={{ base: 8, md: 14 }} w="100%" minW={0}>
-      <Text fontSize={{ base: '1.5rem', md: '2rem' }} fontWeight="bold">
-        Your Orders
-      </Text>
+      <PageTitle>Your orders</PageTitle>
       <CheckboxGroup>
         {/* Wraps rather than scrolling sideways: a filter that runs off the
             edge of a phone is a filter nobody knows exists. */}

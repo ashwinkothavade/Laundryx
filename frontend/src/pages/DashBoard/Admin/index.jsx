@@ -5,7 +5,6 @@ import {
   Center,
   Flex,
   HStack,
-  Heading,
   Icon,
   IconButton,
   Input,
@@ -46,6 +45,7 @@ import React, {
 import PropTypes from 'prop-types';
 import { Helmet } from 'react-helmet-async';
 import { MdDelete, MdSearch, MdRefresh } from 'react-icons/md';
+import PageTitle from '../../../components/PageTitle';
 import Navbar from '../../../components/Navbar';
 import AdminFeedback from '../../../components/AdminFeedback';
 import Pager from '../../../components/Pager';
@@ -427,9 +427,7 @@ function AdminDashboard() {
           mb="1.5rem"
         >
           <Box>
-            <Heading size="lg" color="#1D3172">
-              Admin Console
-            </Heading>
+            <PageTitle>Admin console</PageTitle>
             <Text color="gray.500" fontSize="sm">
               Marketplace overview and management
             </Text>

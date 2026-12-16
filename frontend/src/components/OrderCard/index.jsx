@@ -235,7 +235,7 @@ function OrderCard() {
       maxW="78rem"
       mx="auto"
       px={{ base: '1rem', md: '2rem' }}
-      pt={{ base: '5.5rem', md: '6.5rem' }}
+      pt={{ base: '1rem', md: '0.5rem' }}
       pb="4rem"
     >
       <Box mb="2.5rem">

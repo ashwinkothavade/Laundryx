@@ -195,9 +195,14 @@ export default function LoginForm() {
                 </InputRightElement>
               </InputGroup>
             </Box>
-            <Text color="#1D3172" as="u" cursor="pointer" onClick={onOpen}>
-              Forgot Password?
-            </Text>
+            <Button
+              variant="link"
+              colorScheme="brand"
+              fontWeight={500}
+              onClick={onOpen}
+            >
+              Forgot password?
+            </Button>
             <Modal
               isOpen={isOpen}
               onClose={onClose}
