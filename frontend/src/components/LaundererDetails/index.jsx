@@ -18,6 +18,7 @@ import {
   useToast,
 } from '@chakra-ui/react';
 import React, { useRef, useState } from 'react';
+import PageTitle from '../PageTitle';
 import { Monogram } from '../LaundererProfile';
 import useAuthStore from '../Store/AuthStore';
 import { updateUserDetails } from '../../utils/apis';
@@ -137,7 +138,8 @@ function LaundererDetails() {
   };
 
   return (
-    <Stack align="center" pt="4rem" px="1rem">
+    <Stack align="stretch" maxW="38rem" gap={6}>
+      <PageTitle>Profile</PageTitle>
       <Box
         w="100%"
         maxW="38rem"
@@ -170,7 +172,7 @@ function LaundererDetails() {
             borderTop="1px solid"
             borderColor="lx.line"
           >
-            <Text fontSize="xs" color="lx.muted" pt="0.2rem">
+            <Text fontSize="sm" color="lx.muted" pt="0.2rem">
               Username
             </Text>
             <Text fontWeight={500} textAlign="right" wordBreak="break-word">
@@ -184,7 +186,7 @@ function LaundererDetails() {
             borderTop="1px solid"
             borderColor="lx.line"
           >
-            <Text fontSize="xs" color="lx.muted" pt="0.2rem">
+            <Text fontSize="sm" color="lx.muted" pt="0.2rem">
               Phone
             </Text>
             <Text fontWeight={500} textAlign="right" wordBreak="break-word">
@@ -198,7 +200,7 @@ function LaundererDetails() {
             borderTop="1px solid"
             borderColor="lx.line"
           >
-            <Text fontSize="xs" color="lx.muted" pt="0.2rem">
+            <Text fontSize="sm" color="lx.muted" pt="0.2rem">
               Email
             </Text>
             <Text fontWeight={500} textAlign="right" wordBreak="break-word">

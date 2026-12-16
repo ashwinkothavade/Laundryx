@@ -228,7 +228,7 @@ function LaundererOrdersDetail() {
 
   return (
     <VStack align="start" gap={{ base: 8, md: 12 }} w="100%" minW={0}>
-      <PageTitle>Order details</PageTitle>
+      <PageTitle>Orders</PageTitle>
       {todaysPickups.length > 0 && (
         <Alert status="info" borderRadius="0.6rem" w="auto">
           <AlertIcon />
@@ -291,6 +291,7 @@ function LaundererOrdersDetail() {
                 <Th>Delivery</Th>
                 <Th>Status</Th>
                 <Th>Payment</Th>
+                <Th textAlign="right">Actions</Th>
               </Tr>
             </Thead>
             <Tbody>
