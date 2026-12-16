@@ -284,7 +284,6 @@ export default function SignupForm() {
             ) : (
               <Button
                 type="submit"
-                letterSpacing={1}
                 mt={['1rem', '']}
                 px="2rem"
                 fontSize="1rem"

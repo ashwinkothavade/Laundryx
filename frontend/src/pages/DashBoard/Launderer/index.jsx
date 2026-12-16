@@ -4,6 +4,7 @@ import { FiBarChart2, FiBox, FiClock, FiList } from 'react-icons/fi';
 import { RiAccountBoxLine } from 'react-icons/ri';
 import DashboardShell from '../../../components/DashboardShell';
 import LaundererAnalytics from '../../../components/LaundererAnalytics';
+import PageTitle from '../../../components/PageTitle';
 import LaundererAvailability from '../../../components/LaundererAvailability';
 import LaundererCatalog from '../../../components/LaundererCatalog';
 import LaundererDetails from '../../../components/LaundererDetails';
@@ -39,7 +40,8 @@ const TABS = [
     label: 'Areas & hours',
     icon: FiClock,
     render: () => (
-      <Stack w="100%" align="center" gap={8}>
+      <Stack w="100%" maxW="48rem" align="stretch" gap={6}>
+        <PageTitle>Areas and hours</PageTitle>
         <LaundererServiceAreas />
         <LaundererAvailability />
       </Stack>

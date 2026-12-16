@@ -117,7 +117,6 @@ function LaundererServiceAreas() {
   return (
     <Box
       w="100%"
-      maxW="42rem"
       border="1px solid #E2E2E2"
       borderRadius="0.6rem"
       p={{ base: '1rem', md: '1.5rem' }}
@@ -126,7 +125,7 @@ function LaundererServiceAreas() {
     >
       <Flex align="center" gap={2} mb="0.25rem">
         <Box as={MdLocationOn} color={BRAND} size={22} />
-        <Text fontWeight={700} fontSize="1.1rem" color="gray.800">
+        <Text fontWeight={700} fontSize="1.1rem">
           Where you serve
         </Text>
       </Flex>

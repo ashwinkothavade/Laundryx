@@ -14,6 +14,7 @@ import {
 } from '@chakra-ui/react';
 import React, { useCallback, useEffect, useState } from 'react';
 import { AiFillStar } from 'react-icons/ai';
+import PageTitle from '../PageTitle';
 import { createFeedback, getMyFeedback } from '../../utils/apis';
 import { getApiErrorMessage } from '../../utils/errors';
 import Dropdown from '../Dropdown';
@@ -101,6 +102,7 @@ function StudentFeedback() {
 
   return (
     <Stack gap={6} maxW="42rem" w="100%">
+      <PageTitle>Feedback</PageTitle>
       <Box
         border="1px solid"
         borderColor="lx.line"

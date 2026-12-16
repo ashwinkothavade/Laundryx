@@ -54,6 +54,8 @@ const theme = extendTheme({
     // brand scale, so a button never falls back to Chakra's stock colours.
     purple,
     pink: purple,
+    // Info alerts and links default to Chakra's blue; keep them in the brand.
+    blue: purple,
     brand: purple,
     lxPurple: '#584BAC',
     lxRed: '#CE1567',

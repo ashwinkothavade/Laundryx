@@ -104,9 +104,8 @@ function LaundererAvailability() {
       borderRadius="0.6rem"
       p={{ base: '1rem', md: '1.25rem' }}
       w="100%"
-      maxW="60rem"
     >
-      <Text fontWeight={600} mb="0.25rem" color="#584BAC">
+      <Text fontWeight={700} fontSize="1.1rem" mb="0.25rem">
         Your available time slots
       </Text>
       <Text fontSize="sm" color="gray.500" mb="0.75rem">
@@ -183,7 +182,7 @@ function LaundererAvailability() {
       </HStack>
 
       <Divider my="1rem" />
-      <Text fontWeight={600} mb="0.25rem" color="#584BAC">
+      <Text fontWeight={700} fontSize="1.1rem" mb="0.25rem">
         Express service
       </Text>
       <Text fontSize="sm" color="gray.500" mb="0.75rem">
