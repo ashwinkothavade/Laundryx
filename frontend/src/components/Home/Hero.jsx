@@ -1,84 +1,15 @@
-import { Box, Button, Flex, HStack, Text, useToast } from '@chakra-ui/react';
+import {
+  Box,
+  Button,
+  Flex,
+  HStack,
+  Image,
+  Text,
+  useToast,
+} from '@chakra-ui/react';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import useAuthStore from '../Store/AuthStore';
-
-const STAGES = ['Received', 'Washing', 'Ready', 'Returned'];
-
-// Not an illustration: a slice of the product itself. It shows the thing the
-// app is actually for, an order whose items can be followed one by one.
-function OrderTicket() {
-  const rows = [
-    ['4 × Shirt', 'Wash & Iron', 120, 'Ready'],
-    ['2 × Trouser', 'Wash & Iron', 80, 'Washing'],
-    ['1 × Bedsheet', 'Wash & Fold', 70, 'Washing'],
-  ];
-  return (
-    <Box
-      bg="white"
-      border="1px solid"
-      borderColor="lx.line"
-      borderRadius="0.6rem"
-      p="1.5rem"
-      w="100%"
-      maxW="26rem"
-      boxShadow="none"
-    >
-      <Flex justify="space-between" align="baseline" mb="1rem">
-        <Text fontWeight={500} fontSize="1.3rem">
-          Order #4F2A1C
-        </Text>
-        <Text fontSize="xs" fontWeight={700} color="lx.brand">
-          In progress
-        </Text>
-      </Flex>
-      {rows.map(([name, wash, price, stage]) => (
-        <Flex
-          key={name}
-          justify="space-between"
-          align="center"
-          py="0.6rem"
-          borderTop="1px dotted"
-          borderColor="lx.line"
-          fontSize="sm"
-        >
-          <Box>
-            <Text fontWeight={600}>{name}</Text>
-            <Text color="lx.muted" fontSize="xs">
-              {wash}
-            </Text>
-          </Box>
-          <HStack spacing={4}>
-            <Text
-              fontSize="xs"
-              fontWeight={700}
-              px="0.5rem"
-              py="2px"
-              borderRadius="0.6rem"
-              bg={stage === 'Ready' ? 'lx.brand' : 'lx.paper'}
-              color={stage === 'Ready' ? 'white' : 'lx.ink'}
-            >
-              {stage}
-            </Text>
-            <Text fontWeight={600} w="3rem" textAlign="right">
-              ₹{price}
-            </Text>
-          </HStack>
-        </Flex>
-      ))}
-      <Flex mt="1.25rem" gap="4px">
-        {STAGES.map((s, i) => (
-          <Box key={s} flex={1}>
-            <Box h="4px" bg={i < 2 ? 'lx.brand' : 'lx.line'} mb="0.35rem" />
-            <Text fontSize="10px" color="lx.muted" letterSpacing="0.04em">
-              {s}
-            </Text>
-          </Box>
-        ))}
-      </Flex>
-    </Box>
-  );
-}
 
 function Hero() {
   const navigate = useNavigate();
@@ -155,7 +86,13 @@ function Hero() {
           </Button>
         </HStack>
       </Box>
-      <OrderTicket />
+      <Box position="relative" w="100%" maxW="34rem">
+        <Image
+          src="/assets/LandingImg.svg"
+          alt="Laundry being washed and ironed"
+          w="100%"
+        />
+      </Box>
     </Flex>
   );
 }

@@ -8,7 +8,6 @@ import {
   Flex,
   Stack,
   IconButton,
-  Spinner,
   Table,
   Tag,
   Tbody,
@@ -29,6 +28,7 @@ import {
 } from '@chakra-ui/react';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { MdDelete } from 'react-icons/md';
+import Loader from '../Loader';
 import PageTitle from '../PageTitle';
 import ClientPager, { paginate } from '../ClientPager';
 import useAuthStore from '../Store/AuthStore';
@@ -304,7 +304,7 @@ function OrderDetail() {
   if (loading) {
     return (
       <Center>
-        <Spinner size="xl" />
+        <Loader />
       </Center>
     );
   }
@@ -579,12 +579,14 @@ function OrderDetail() {
         <Box>
           {orders.length === 0 && (
             <EmptyState
+              image="/assets/Wash.svg"
               title="No orders yet"
               description="When you place an order it will appear here, with its status and receipt."
             />
           )}
           {orders.length > 0 && filteredOrders.length === 0 && (
             <EmptyState
+              image="/assets/Wash.svg"
               title="No orders match these filters"
               description="Clear a filter above to see the rest of your orders."
             />

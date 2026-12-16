@@ -10,13 +10,14 @@ import {
   HStack,
   IconButton,
   Input,
-  Spinner,
   Stack,
   Text,
   useToast,
 } from '@chakra-ui/react';
 import React, { useEffect, useState } from 'react';
 import { MdDelete, MdEdit, MdCheck, MdClose } from 'react-icons/md';
+import ClothingIcon from '../ClothingIcon';
+import Loader from '../Loader';
 import PageTitle from '../PageTitle';
 import EmptyState from '../EmptyState';
 import {
@@ -147,7 +148,7 @@ function LaundererCatalog() {
   if (loading) {
     return (
       <Center w="100%" py="4rem">
-        <Spinner size="xl" color="#584BAC" />
+        <Loader />
       </Center>
     );
   }
@@ -308,7 +309,12 @@ function LaundererCatalog() {
                 </>
               ) : (
                 <>
-                  <GridItem fontWeight={600}>{item.clothingType}</GridItem>
+                  <GridItem fontWeight={600}>
+                    <HStack spacing={3}>
+                      <ClothingIcon name={item.clothingType} size="1.75rem" />
+                      <Text as="span">{item.clothingType}</Text>
+                    </HStack>
+                  </GridItem>
                   <GridItem color="gray.600">{item.washType}</GridItem>
                   <GridItem color="#584BAC" fontWeight={600}>
                     ₹{item.price}

@@ -11,7 +11,6 @@ import {
   InputGroup,
   InputLeftElement,
   SimpleGrid,
-  Spinner,
   Stat,
   StatHelpText,
   StatLabel,
@@ -45,6 +44,7 @@ import React, {
 import PropTypes from 'prop-types';
 import { Helmet } from 'react-helmet-async';
 import { MdDelete, MdSearch, MdRefresh } from 'react-icons/md';
+import Loader from '../../../components/Loader';
 import PageTitle from '../../../components/PageTitle';
 import Navbar from '../../../components/Navbar';
 import AdminFeedback from '../../../components/AdminFeedback';
@@ -457,7 +457,7 @@ function AdminDashboard() {
       <>
         <Navbar />
         <Center h="100vh">
-          <Spinner size="xl" color="#584BAC" />
+          <Loader />
         </Center>
       </>
     );

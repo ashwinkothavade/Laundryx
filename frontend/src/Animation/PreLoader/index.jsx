@@ -1,18 +1,28 @@
-import { Flex, Spinner, Text } from '@chakra-ui/react';
+import React, { useRef, useEffect } from 'react';
+import Lottie from 'lottie-react';
+import { Flex } from '@chakra-ui/react';
+import animationData from './laundrix.json';
 
 function PreLoader() {
+  const lottieRef = useRef(null);
+
+  const setAnimationSpeed = (speed) => {
+    if (lottieRef.current) {
+      lottieRef.current.setSpeed(speed);
+    }
+  };
+
+  useEffect(() => {
+    setAnimationSpeed(1.5);
+  }, []);
+
   return (
-    <Flex
-      direction="column"
-      align="center"
-      justify="center"
-      height="100vh"
-      gap="1rem"
-    >
-      <Text fontSize="2rem" color="lx.brand">
-        LaundriX
-      </Text>
-      <Spinner color="lx.brand" thickness="2px" />
+    <Flex align="center" justify="center" height="100vh">
+      <Lottie
+        animationData={animationData}
+        style={{ height: '15rem' }}
+        lottieRef={lottieRef}
+      />
     </Flex>
   );
 }

@@ -8,13 +8,13 @@ import {
   Flex,
   Input,
   SimpleGrid,
-  Spinner,
   Stack,
   Text,
   useToast,
 } from '@chakra-ui/react';
 import React, { useCallback, useEffect, useState } from 'react';
 import { MdLocationOn } from 'react-icons/md';
+import Loader from '../Loader';
 import { getMe, getSettings, setLaundererAreas } from '../../utils/apis';
 import { getApiErrorMessage } from '../../utils/errors';
 import { useAsyncAction } from '../../hooks/useAsyncAction';
@@ -126,7 +126,7 @@ function LaundererServiceAreas() {
   if (loading) {
     return (
       <Center w="100%" py="2rem">
-        <Spinner color={BRAND} />
+        <Loader />
       </Center>
     );
   }
