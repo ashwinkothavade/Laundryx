@@ -69,7 +69,7 @@ function LaundererCatalog() {
       notify('Clothing type and wash type are required', 'error');
       return;
     }
-    if (Number.isNaN(price) || price < 0) {
+    if (form.price.trim() === '' || Number.isNaN(price) || price < 0) {
       notify('Enter a valid price', 'error');
       return;
     }
@@ -98,9 +98,12 @@ function LaundererCatalog() {
 
   const saveEdit = async (id) => {
     const price = Number(editForm.price);
+    // Number('') is 0: a cleared price field would otherwise save the item
+    // as free.
     if (
       !editForm.clothingType.trim() ||
       !editForm.washType.trim() ||
+      editForm.price.trim() === '' ||
       Number.isNaN(price) ||
       price < 0
     ) {

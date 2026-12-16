@@ -172,7 +172,12 @@ function LaundererServiceAreas() {
               onChange={(e) => setVenue(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && addVenue()}
             />
-            <Button size="sm" variant="outline" onClick={addVenue}>
+            <Button
+              size="sm"
+              variant="outline"
+              aria-label="Add venue"
+              onClick={addVenue}
+            >
               Add
             </Button>
           </Flex>

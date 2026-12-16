@@ -17,7 +17,7 @@ import {
   useDisclosure,
   useToast,
 } from '@chakra-ui/react';
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import PageTitle from '../PageTitle';
 import { Monogram } from '../LaundererProfile';
 import useAuthStore from '../Store/AuthStore';
@@ -45,7 +45,6 @@ function LaundererDetails() {
   const phoneRef = useRef(null);
   const emailRef = useRef(null);
 
-  const [isEditMode, setIsEditMode] = useState(true);
   const toast = useToast();
   const { run, isPending, busy } = useAsyncAction();
   const { isOpen, onOpen, onClose } = useDisclosure();
@@ -116,8 +115,10 @@ function LaundererDetails() {
             break;
         }
       });
-      handleToast('Updated', 'Customer details updated', 'success');
-      setIsEditMode(false);
+      handleToast('Updated', 'Your details were updated', 'success');
+      // The dialog only exists to edit. Leaving it open on a read-only copy
+      // (as before) also left the next Edit click on disabled inputs.
+      onClose();
     } catch (err) {
       const errorDescription = getApiErrorMessage(err);
       handleToast(
@@ -238,70 +239,37 @@ function LaundererDetails() {
               <Stack spacing={4}>
                 <FormControl id="username" isRequired>
                   <FormLabel>Username</FormLabel>
-                  <Input
-                    type="text"
-                    name="username"
-                    ref={usernameRef}
-                    isDisabled={!isEditMode}
-                  />
+                  <Input type="text" name="username" ref={usernameRef} />
                 </FormControl>
 
                 <FormControl id="phone" isRequired>
                   <FormLabel>Phone</FormLabel>
-                  <Input
-                    type="tel"
-                    name="phone_number"
-                    ref={phoneRef}
-                    isDisabled={!isEditMode}
-                  />
+                  <Input type="tel" name="phone_number" ref={phoneRef} />
                 </FormControl>
                 <FormControl id="email" isRequired>
                   <FormLabel>Email</FormLabel>
-                  <Input
-                    type="email"
-                    name="email"
-                    ref={emailRef}
-                    isDisabled={!isEditMode}
-                  />
+                  <Input type="email" name="email" ref={emailRef} />
                 </FormControl>
               </Stack>
             </form>
           </ModalBody>
 
           <ModalFooter>
-            {!isEditMode && (
-              <Button variant="ghost" onClick={onClose}>
-                Close
-              </Button>
-            )}
-            {isEditMode ? (
-              <>
-                <Button variant="outline" onClick={() => setIsEditMode(false)}>
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  form="launderer-profile-form"
-                  bg="#584BAC"
-                  color="white"
-                  _hover={{ bg: '#473A93' }}
-                  isLoading={isPending('save-profile')}
-                  loadingText="Saving"
-                  isDisabled={busy}
-                >
-                  Save changes
-                </Button>
-              </>
-            ) : (
-              <Button
-                bg="#584BAC"
-                color="white"
-                _hover={{ bg: '#473A93' }}
-                onClick={() => setIsEditMode(true)}
-              >
-                Edit details
-              </Button>
-            )}
+            <Button variant="outline" mr={3} onClick={onClose}>
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              form="launderer-profile-form"
+              bg="#584BAC"
+              color="white"
+              _hover={{ bg: '#473A93' }}
+              isLoading={isPending('save-profile')}
+              loadingText="Saving"
+              isDisabled={busy}
+            >
+              Save changes
+            </Button>
           </ModalFooter>
         </ModalContent>
       </Modal>

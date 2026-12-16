@@ -157,6 +157,12 @@ function AdminDashboard() {
   const filteredUsers = users;
   const filteredOrders = orders;
   const filteredCatalog = catalog;
+  // "Empty" and "nothing matched" need telling apart, and the rows on screen
+  // can't do it: a filter that matches nothing leaves them empty too.
+  const usersFiltered = userSearch.trim() !== '' || userRole !== 'all';
+  const ordersFiltered =
+    orderSearch.trim() !== '' || orderStatus !== 'all' || orderPaid !== 'all';
+  const catalogFiltered = catalogSearch.trim() !== '';
 
   // These used to be computed from the full user and order lists. With the
   // lists paginated those arrays are one page, so deriving from them would
@@ -714,6 +720,13 @@ function AdminDashboard() {
                   ))}
                 </Tbody>
               </ScrollTable>
+              {filteredUsers.length === 0 && (
+                <Text color="gray.500" mt="1rem">
+                  {usersFiltered
+                    ? 'No users match your filters.'
+                    : 'No users yet.'}
+                </Text>
+              )}
             </TabPanel>
 
             {/* Orders */}
@@ -806,9 +819,9 @@ function AdminDashboard() {
               </ScrollTable>
               {filteredOrders.length === 0 && (
                 <Text color="gray.500" mt="1rem">
-                  {orders.length === 0
-                    ? 'No orders yet.'
-                    : 'No orders match your filters.'}
+                  {ordersFiltered
+                    ? 'No orders match your filters.'
+                    : 'No orders yet.'}
                 </Text>
               )}
             </TabPanel>
@@ -858,9 +871,9 @@ function AdminDashboard() {
               </ScrollTable>
               {filteredCatalog.length === 0 && (
                 <Text color="gray.500" mt="1rem">
-                  {catalog.length === 0
-                    ? 'No catalog items yet.'
-                    : 'No items match your search.'}
+                  {catalogFiltered
+                    ? 'No items match your search.'
+                    : 'No catalog items yet.'}
                 </Text>
               )}
             </TabPanel>
