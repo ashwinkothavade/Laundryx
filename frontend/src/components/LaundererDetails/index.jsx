@@ -4,8 +4,6 @@ import {
   Flex,
   FormControl,
   FormLabel,
-  Grid,
-  Icon,
   Input,
   Modal,
   ModalBody,
@@ -17,11 +15,10 @@ import {
   Stack,
   Text,
   useDisclosure,
-  useMediaQuery,
   useToast,
 } from '@chakra-ui/react';
 import React, { useRef, useState } from 'react';
-import { FaEnvelope, FaPhone, FaUser } from 'react-icons/fa';
+import { Monogram } from '../LaundererProfile';
 import useAuthStore from '../Store/AuthStore';
 import { updateUserDetails } from '../../utils/apis';
 import { getApiErrorMessage } from '../../utils/errors';
@@ -139,92 +136,95 @@ function LaundererDetails() {
     }, 0);
   };
 
-  const [isLargerThan768px] = useMediaQuery('(min-width: 768px)');
   return (
-    <Stack align="center" justify="center" spacing={4} pt="4rem">
+    <Stack align="center" pt="4rem" px="1rem">
       <Box
-        borderRadius="1.2rem"
-        px={['2rem', '3rem']}
-        py={['2rem', '3rem']}
-        shadow="md"
-        w={['auto', 'auto', 'auto', '40rem', '40rem', '45rem']}
+        w="100%"
+        maxW="38rem"
         mb="2rem"
-        bg="#ffffff"
-        border="2px solid #0B5D57"
-        boxShadow="0px 0px 20px 0px rgba(0, 0, 0, 0.20)"
-        mx="auto"
+        bg="white"
+        border="1px solid"
+        borderColor="lx.line"
+        borderRadius="4px"
+        p={{ base: '1.25rem', md: '2rem' }}
       >
-        <Flex
-          align="center"
-          justify={isLargerThan768px ? 'space-between' : 'center'}
-          mb="1rem"
-          direction={isLargerThan768px ? 'row' : 'column'}
-        >
-          <Text
-            textAlign="center"
-            color="#1A1D1F"
-            fontSize={['1.5rem', '1.8rem']}
-            fontWeight="100"
-            mb={isLargerThan768px ? '0' : '1rem'}
-          >
-            User Details
-          </Text>
-          {isLargerThan768px && (
-            <Button
-              onClick={handleOpen}
-              bgColor="#0B5D57"
-              color="#ffff"
-              textAlign="center"
-              width="7rem"
-              _hover={{
-                color: '#1A1D1F',
-                bgColor: '#0B5D57',
-              }}
-              mb="1rem"
-            >
-              Edit
-            </Button>
-          )}
-        </Flex>
-        <Grid templateColumns="1fr" gap={4} mb="1rem">
-          <Flex align="center" mb="0.5rem">
-            <Icon as={FaUser} mr="0.5rem" />
-            <Text fontSize={['1rem', '1.2rem']} fontWeight="500">
-              <strong>Username:</strong> {userName}
+        <Flex align="center" gap="1rem" mb="1.25rem">
+          <Monogram name={userName} size="3.5rem" />
+          <Box flex="1" minW={0}>
+            <Text fontFamily="heading" fontSize="1.6rem" lineHeight="1.1">
+              {userName}
             </Text>
-          </Flex>
-
-          <Flex align="center" mb="0.5rem">
-            <Icon as={FaPhone} mr="0.5rem" />
-            <Text fontSize={['1rem', '1.2rem']} fontWeight="500">
-              <strong>Phone:</strong> {Phone}
+            <Text fontSize="sm" color="lx.muted">
+              Launderer account
             </Text>
-          </Flex>
-          <Flex align="center" mb="0.5rem">
-            <Icon as={FaEnvelope} mr="0.5rem" />
-            <Text fontSize={['1rem', '1.2rem']} fontWeight="500">
-              <strong>Email:</strong> {userEmail}
-            </Text>
-          </Flex>
-        </Grid>
-        {!isLargerThan768px && (
-          <Button
-            onClick={onOpen}
-            bgColor="#0B5D57"
-            color="#ffff"
-            textAlign="center"
-            width="7rem"
-            _hover={{
-              color: '#1A1D1F',
-              bgColor: '#0B5D57',
-            }}
-            mt="2rem"
-            mx="auto"
-            display="block"
-          >
+          </Box>
+          <Button variant="outline" onClick={handleOpen}>
             Edit
           </Button>
-        )}
+        </Flex>
+        <Box>
+          <Flex
+            justify="space-between"
+            gap={4}
+            py="0.85rem"
+            borderTop="1px solid"
+            borderColor="lx.line"
+          >
+            <Text
+              fontSize="xs"
+              letterSpacing="0.08em"
+              textTransform="uppercase"
+              color="lx.muted"
+              pt="0.2rem"
+            >
+              Username
+            </Text>
+            <Text fontWeight={500} textAlign="right" wordBreak="break-word">
+              {userName || '—'}
+            </Text>
+          </Flex>
+          <Flex
+            justify="space-between"
+            gap={4}
+            py="0.85rem"
+            borderTop="1px solid"
+            borderColor="lx.line"
+          >
+            <Text
+              fontSize="xs"
+              letterSpacing="0.08em"
+              textTransform="uppercase"
+              color="lx.muted"
+              pt="0.2rem"
+            >
+              Phone
+            </Text>
+            <Text fontWeight={500} textAlign="right" wordBreak="break-word">
+              {Phone || '—'}
+            </Text>
+          </Flex>
+          <Flex
+            justify="space-between"
+            gap={4}
+            py="0.85rem"
+            borderTop="1px solid"
+            borderColor="lx.line"
+          >
+            <Text
+              fontSize="xs"
+              letterSpacing="0.08em"
+              textTransform="uppercase"
+              color="lx.muted"
+              pt="0.2rem"
+            >
+              Email
+            </Text>
+            <Text fontWeight={500} textAlign="right" wordBreak="break-word">
+              {userEmail || '—'}
+            </Text>
+          </Flex>
+          <Box borderTop="1px solid" borderColor="lx.line" />
+        </Box>
       </Box>
 
       <Modal

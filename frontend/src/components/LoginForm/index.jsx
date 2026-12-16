@@ -25,6 +25,7 @@ import { useRef, useState } from 'react';
 import { BiHide, BiShow } from 'react-icons/bi';
 import { HiArrowLongRight } from 'react-icons/hi2';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { markSessionVerified } from '../ProtectedRoute';
 import useAuthStore from '../Store/AuthStore';
 import { login, forgotPassword } from '../../utils/apis';
 import { getApiErrorMessage } from '../../utils/errors';
@@ -71,6 +72,7 @@ export default function LoginForm() {
       const response = await login(credentials);
 
       setUser({ ...response.data, username: credentials.username });
+      markSessionVerified();
 
       handleToast('Success', 'Successfully logged in!', 'success');
       // Land on the dashboard, not the marketing page. Signing in is a

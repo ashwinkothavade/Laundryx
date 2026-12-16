@@ -56,8 +56,9 @@ function AdminFeedback() {
       {data.feedback.map((f) => (
         <Box
           key={f._id}
-          border="1px solid #DDD7CC"
-          borderRadius="0.6rem"
+          border="1px solid"
+          borderColor="lx.line"
+          borderRadius="4px"
           p="0.9rem 1.1rem"
           bg="white"
         >
@@ -67,12 +68,14 @@ function AdminFeedback() {
                 {f.student?.username || 'Deleted user'}
               </Text>
               <Text color="gray.400">about</Text>
-              <Tag colorScheme="pink">
+              <Tag variant="subtle">
                 {f.launderer?.username || 'Deleted launderer'}
               </Tag>
             </Flex>
             <Text fontSize="sm" color="gray.500">
-              {'★'.repeat(f.rating)}
+              <Text as="span" color="lx.amber">
+                {'★'.repeat(f.rating)}
+              </Text>
               {'☆'.repeat(5 - f.rating)} ·{' '}
               {new Date(f.createdAt).toLocaleString()}
             </Text>

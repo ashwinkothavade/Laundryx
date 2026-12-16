@@ -16,6 +16,15 @@ import { getMe } from '../utils/apis';
 // sessionStorage is a cache of the last known session, not proof of one, so
 // this confirms against /me before rendering. The cookie is httpOnly and
 // cannot be read from JS; asking the server is the only real check.
+// Set by a successful login. The login response already proved the session,
+// so re-asking /me on the very next navigation is a pure extra round trip
+// (the slow-feeling part of signing in on a serverless backend).
+let verifiedAt = 0;
+const FRESH_MS = 30 * 1000;
+export const markSessionVerified = () => {
+  verifiedAt = Date.now();
+};
+
 function ProtectedRoute({ children, roles }) {
   const location = useLocation();
   const { isAuth, userRole, addAuth, removeAuth, setUserRole } = useAuthStore(
@@ -30,12 +39,19 @@ function ProtectedRoute({ children, roles }) {
 
   // 'checking' until /me answers, so we never flash the login screen at
   // someone who is in fact signed in.
-  const [status, setStatus] = useState(isAuth ? 'checking' : 'anonymous');
+  const [status, setStatus] = useState(() => {
+    if (!isAuth) return 'anonymous';
+    return Date.now() - verifiedAt < FRESH_MS ? 'authenticated' : 'checking';
+  });
 
   useEffect(() => {
     let cancelled = false;
     if (!isAuth) {
       setStatus('anonymous');
+      return undefined;
+    }
+    if (Date.now() - verifiedAt < FRESH_MS) {
+      setStatus('authenticated');
       return undefined;
     }
     getMe()

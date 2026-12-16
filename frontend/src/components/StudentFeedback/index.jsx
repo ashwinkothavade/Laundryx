@@ -102,15 +102,16 @@ function StudentFeedback() {
   return (
     <Stack gap={6} maxW="42rem" w="100%">
       <Box
-        border="1px solid #DDD7CC"
-        borderRadius="0.75rem"
-        p={{ base: '1rem', md: '1.5rem' }}
+        border="1px solid"
+        borderColor="lx.line"
+        borderRadius="4px"
+        p={{ base: '1.25rem', md: '2rem' }}
         bg="white"
       >
-        <Text fontWeight={700} fontSize="1.1rem" mb="0.25rem">
+        <Text fontFamily="heading" fontSize="1.5rem" mb="0.25rem">
           Give feedback on a launderer
         </Text>
-        <Text fontSize="sm" color="gray.500" mb="1rem">
+        <Text fontSize="sm" color="lx.muted" mb="1.25rem">
           Goes privately to the LaundriX admins. To rate a single order, use My
           orders.
         </Text>
@@ -146,7 +147,7 @@ function StudentFeedback() {
                 >
                   <AiFillStar
                     size={28}
-                    color={n <= (hover || rating) ? '#F6AD55' : '#CBD5E0'}
+                    color={n <= (hover || rating) ? '#C98A0B' : '#DDD7CC'}
                   />
                 </Box>
               ))}
@@ -176,22 +177,31 @@ function StudentFeedback() {
 
       {history.length > 0 && (
         <Box>
-          <Text fontWeight={600} mb="0.5rem">
+          <Text
+            fontSize="xs"
+            letterSpacing="0.08em"
+            textTransform="uppercase"
+            color="lx.muted"
+            mb="0.5rem"
+          >
             Your previous feedback
           </Text>
           <Stack gap={3}>
             {history.map((f) => (
               <Box
                 key={f._id}
-                border="1px solid #DDD7CC"
-                borderRadius="0.6rem"
-                p="0.75rem 1rem"
+                border="1px solid"
+                borderColor="lx.line"
+                borderRadius="4px"
+                p="0.9rem 1.1rem"
                 bg="white"
               >
                 <Flex justify="space-between" gap={3} wrap="wrap">
                   <Text fontWeight={600}>{f.launderer?.username}</Text>
                   <Text fontSize="sm" color="gray.500">
-                    {'★'.repeat(f.rating)}
+                    <Text as="span" color="lx.amber">
+                      {'★'.repeat(f.rating)}
+                    </Text>
                     {'☆'.repeat(5 - f.rating)} ·{' '}
                     {new Date(f.createdAt).toLocaleDateString()}
                   </Text>

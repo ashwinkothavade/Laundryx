@@ -376,7 +376,7 @@ function LaundererAnalytics() {
                   {
                     label: 'Student drops off',
                     value: data.fulfilment?.self_dropoff || 0,
-                    color: '#0E9AA7',
+                    color: '#3F8E86',
                   },
                 ]}
               />
@@ -416,7 +416,7 @@ function LaundererAnalytics() {
                       0,
                       (data.uniqueCustomers || 0) - (data.repeatCustomers || 0)
                     ),
-                    color: '#0E9AA7',
+                    color: '#3F8E86',
                   },
                 ]}
               />

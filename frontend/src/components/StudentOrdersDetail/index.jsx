@@ -30,6 +30,7 @@ import {
 import React, { useEffect, useRef, useState } from 'react';
 import { MdDelete } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
+import ClientPager, { paginate } from '../ClientPager';
 import useAuthStore from '../Store/AuthStore';
 import {
   cancelOrder,
@@ -57,6 +58,7 @@ import InvoiceModal from '../InvoiceModal';
 
 function OrderDetail() {
   const [orders, setOrders] = useState([]);
+  const [page, setPage] = useState(1);
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [selectedFilters, setSelectedFilters] = useState(['all']);
   const { isOpen, onOpen, onClose } = useDisclosure();
@@ -273,6 +275,8 @@ function OrderDetail() {
     });
   });
 
+  const paged = paginate(filteredOrders, page);
+
   if (loading) {
     return (
       <Center>
@@ -462,7 +466,7 @@ function OrderDetail() {
               </Tr>
             </Thead>
             <Tbody>
-              {filteredOrders.map((order) => (
+              {paged.rows.map((order) => (
                 <Tr key={order._id}>
                   <Td whiteSpace="nowrap">{formatDate(order.pickupDate)}</Td>
                   <Td isNumeric>{getTotalQuantity(order.items)}</Td>
@@ -497,7 +501,7 @@ function OrderDetail() {
         gap={3}
         align="stretch"
       >
-        {filteredOrders.map((order) => (
+        {paged.rows.map((order) => (
           <Box
             key={order._id}
             border="1px solid"
@@ -536,6 +540,12 @@ function OrderDetail() {
           </Box>
         ))}
       </Stack>
+
+      <ClientPager
+        total={filteredOrders.length}
+        page={paged.page}
+        onChange={setPage}
+      />
 
       <Box w="100%">
         <Box>

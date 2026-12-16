@@ -24,6 +24,7 @@ import {
 } from '@chakra-ui/react';
 import React, { useEffect, useState } from 'react';
 import moment from 'moment';
+import ClientPager, { paginate } from '../ClientPager';
 import useAuthStore from '../Store/AuthStore';
 import {
   getAllOrders,
@@ -46,6 +47,7 @@ import { useAsyncAction } from '../../hooks/useAsyncAction';
 
 function LaundererOrdersDetail() {
   const [orders, setOrders] = useState([]);
+  const [page, setPage] = useState(1);
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [selectedFilters, setSelectedFilters] = useState(['all']);
   const { isOpen, onOpen, onClose } = useDisclosure();
@@ -209,6 +211,8 @@ function LaundererOrdersDetail() {
     });
   });
 
+  const paged = paginate(filteredOrders, page);
+
   if (loading) {
     return (
       <Center>
@@ -291,7 +295,7 @@ function LaundererOrdersDetail() {
               </Tr>
             </Thead>
             <Tbody>
-              {filteredOrders.map((order) => (
+              {paged.rows.map((order) => (
                 <Tr key={order._id}>
                   <Td
                     fontFamily="mono"
@@ -339,7 +343,7 @@ function LaundererOrdersDetail() {
         gap={3}
         align="stretch"
       >
-        {filteredOrders.map((order) => (
+        {paged.rows.map((order) => (
           <Box
             key={order._id}
             border="1px solid"
@@ -383,6 +387,12 @@ function LaundererOrdersDetail() {
           </Box>
         ))}
       </Stack>
+
+      <ClientPager
+        total={filteredOrders.length}
+        page={paged.page}
+        onChange={setPage}
+      />
 
       <Box w="100%">
         <Box>

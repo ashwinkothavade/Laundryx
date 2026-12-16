@@ -35,7 +35,7 @@ const GRID = '#EDF1EF';
 export const CATEGORY_COLORS = {
   customer: '#0B5D57',
   launderer: '#0B5D57',
-  admin: '#0E9AA7',
+  admin: '#3F8E86',
 };
 
 // An ordered single-hue ramp for ordered categories (the order funnel, rating
