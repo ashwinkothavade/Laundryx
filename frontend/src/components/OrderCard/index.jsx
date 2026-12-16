@@ -7,7 +7,6 @@ import {
   GridItem,
   HStack,
   IconButton,
-  Spinner,
   Text,
   useToast,
 } from '@chakra-ui/react';
@@ -16,6 +15,8 @@ import PropTypes from 'prop-types';
 import { HiArrowLongRight } from 'react-icons/hi2';
 import { MdAdd, MdRemove } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
+import ClothingIcon from '../ClothingIcon';
+import Loader from '../Loader';
 import LaundererPicker from '../LaundererPicker';
 import LaundererProfile, { Monogram, Stars } from '../LaundererProfile';
 import useOrderStore from '../Store/OrderStore';
@@ -356,7 +357,7 @@ function OrderCard() {
             </Text>
           ) : loadingCatalog ? (
             <Center py="3rem">
-              <Spinner size="lg" />
+              <Loader size="7rem" />
             </Center>
           ) : catalog.length === 0 ? (
             <Text color="lx.muted">
@@ -371,9 +372,12 @@ function OrderCard() {
               >
                 {grouped.map(([type, rows]) => (
                   <Box key={type}>
-                    <Text fontWeight={500} fontSize="1.2rem" mb="0.25rem">
-                      {type}
-                    </Text>
+                    <Flex align="center" gap={3} mb="0.25rem">
+                      <ClothingIcon name={type} size="2.25rem" />
+                      <Text fontWeight={500} fontSize="1.2rem">
+                        {type}
+                      </Text>
+                    </Flex>
                     {rows.map((item) => {
                       const qty = quantities[item._id] || 0;
                       return (

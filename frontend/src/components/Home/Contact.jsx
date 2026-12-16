@@ -8,6 +8,8 @@ import {
   Textarea,
   useToast,
 } from '@chakra-ui/react';
+import { DotLottiePlayer } from '@dotlottie/react-player';
+import '@dotlottie/react-player/dist/index.css';
 import emailjs from '@emailjs/browser';
 import React, { useRef, useState } from 'react';
 import { HiArrowLongRight } from 'react-icons/hi2';
@@ -100,6 +102,14 @@ function ContactSection() {
           Write to us and a person will reply. If it is about an order, include
           the order number from your order list.
         </Text>
+        <Box
+          h="16rem"
+          maxW="22rem"
+          mt="1.5rem"
+          display={{ base: 'none', md: 'block' }}
+        >
+          <DotLottiePlayer src="/Contact.lottie" autoplay loop />
+        </Box>
       </Box>
       <Box>
         <Box

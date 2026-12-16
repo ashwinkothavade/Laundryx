@@ -6,7 +6,6 @@ import {
   Center,
   Flex,
   HStack,
-  Spinner,
   Stack,
   Text,
   Textarea,
@@ -14,6 +13,7 @@ import {
 } from '@chakra-ui/react';
 import React, { useCallback, useEffect, useState } from 'react';
 import { AiFillStar } from 'react-icons/ai';
+import Loader from '../Loader';
 import PageTitle from '../PageTitle';
 import { createFeedback, getMyFeedback } from '../../utils/apis';
 import { getApiErrorMessage } from '../../utils/errors';
@@ -95,7 +95,7 @@ function StudentFeedback() {
   if (loading) {
     return (
       <Center py="3rem">
-        <Spinner color={BRAND} />
+        <Loader />
       </Center>
     );
   }

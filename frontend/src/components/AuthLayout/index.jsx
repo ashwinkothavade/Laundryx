@@ -1,4 +1,6 @@
 import { Box, Flex, Text } from '@chakra-ui/react';
+import { DotLottiePlayer } from '@dotlottie/react-player';
+import '@dotlottie/react-player/dist/index.css';
 import PropTypes from 'prop-types';
 import { Helmet } from 'react-helmet-async';
 import Navbar from '../Navbar';
@@ -23,12 +25,26 @@ export default function AuthLayout({ title, statement, children }) {
           direction="column"
           justify="center"
           flex="1"
-          bg="lx.brand"
-          color="lx.paper"
+          bg="lx.brandTint"
+          color="lx.ink"
           px="4rem"
-          gap="2.5rem"
+          gap="1.5rem"
         >
-          <Text fontSize="3rem" lineHeight="1.1" maxW="26rem">
+          <Box h="22rem" maxW="30rem" w="100%">
+            <DotLottiePlayer
+              src="/Launderer.lottie"
+              autoplay
+              loop
+              playMode="bounce"
+              speed={0.75}
+            />
+          </Box>
+          <Text
+            fontSize="2.4rem"
+            fontWeight={700}
+            lineHeight="1.15"
+            maxW="28rem"
+          >
             {statement}
           </Text>
           <Box maxW="26rem">
@@ -38,12 +54,17 @@ export default function AuthLayout({ title, statement, children }) {
                 gap="1rem"
                 py="0.9rem"
                 borderTop="1px solid"
-                borderColor="whiteAlpha.300"
+                borderColor="lx.line"
               >
-                <Text color="lx.paper" fontSize="0.8rem" pt="0.2rem">
+                <Text
+                  color="lx.brand"
+                  fontWeight={700}
+                  fontSize="0.85rem"
+                  pt="0.2rem"
+                >
                   0{i + 1}
                 </Text>
-                <Text color="whiteAlpha.800">{p}</Text>
+                <Text color="lx.muted">{p}</Text>
               </Flex>
             ))}
           </Box>

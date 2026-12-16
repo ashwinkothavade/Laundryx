@@ -1,6 +1,9 @@
-import { Box, Grid, Text } from '@chakra-ui/react';
+import { Box, Flex, Grid, Image, Text } from '@chakra-ui/react';
 import React from 'react';
 import PropTypes from 'prop-types';
+
+const SERVICE_IMAGES = ['Wash.svg', 'PowerClean.svg', 'DryClean.svg'];
+const STEP_IMAGES = ['Calendar.svg', 'Delivery.svg', 'Tshirt.svg'];
 
 const SERVICES = [
   [
@@ -79,7 +82,15 @@ export default function Offer() {
               borderBottom={{ base: '1px solid', md: 'none' }}
               borderColor="lx.line"
             >
-              <Text fontWeight={500} fontSize="1.5rem" mb="0.5rem">
+              <Image
+                src={`/assets/${SERVICE_IMAGES[i]}`}
+                alt=""
+                h="11rem"
+                w="100%"
+                objectFit="contain"
+                mb="1rem"
+              />
+              <Text fontWeight={600} fontSize="1.4rem" mb="0.5rem">
                 {title}
               </Text>
               <Text color="lx.muted">{body}</Text>
@@ -112,21 +123,26 @@ export default function Offer() {
             templateColumns={{ base: '1fr', md: 'repeat(3, 1fr)' }}
             gap={{ base: '2rem', md: '3rem' }}
           >
-            {STEPS.map(([n, title, body]) => (
+            {STEPS.map(([n, title, body], i) => (
               <Box
                 key={n}
                 borderTop="1px solid"
                 borderColor="whiteAlpha.500"
                 pt="1rem"
               >
-                <Text
-                  fontSize="3rem"
-                  lineHeight={1}
-                  color="lx.paper"
-                  mb="0.75rem"
-                >
-                  {n}
-                </Text>
+                <Flex align="center" gap={4} mb="0.75rem">
+                  <Box bg="white" borderRadius="0.75rem" p="0.5rem">
+                    <Image
+                      src={`/assets/${STEP_IMAGES[i]}`}
+                      alt=""
+                      boxSize="4.5rem"
+                      objectFit="contain"
+                    />
+                  </Box>
+                  <Text fontSize="3rem" lineHeight={1} color="lx.paper">
+                    {n}
+                  </Text>
+                </Flex>
                 <Text fontWeight={700} fontSize="1.15rem" mb="0.4rem">
                   {title}
                 </Text>

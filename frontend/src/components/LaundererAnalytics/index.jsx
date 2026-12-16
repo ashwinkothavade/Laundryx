@@ -4,7 +4,6 @@ import {
   Center,
   Flex,
   SimpleGrid,
-  Spinner,
   Stack,
   Text,
   useDisclosure,
@@ -12,6 +11,7 @@ import {
 import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { FiArrowDownRight, FiArrowUpRight } from 'react-icons/fi';
+import Loader from '../Loader';
 import PageTitle from '../PageTitle';
 import HBar, {
   ACCENT,
@@ -158,7 +158,7 @@ function LaundererAnalytics() {
   if (loading) {
     return (
       <Center w="100%" py="4rem">
-        <Spinner size="xl" color={BRAND} thickness="3px" />
+        <Loader />
       </Center>
     );
   }

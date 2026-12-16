@@ -1,4 +1,4 @@
-import { Box, Button, Text, VStack } from '@chakra-ui/react';
+import { Box, Button, Image, Text, VStack } from '@chakra-ui/react';
 import PropTypes from 'prop-types';
 import React from 'react';
 
@@ -8,7 +8,7 @@ import React from 'react';
 // failed load rather than "there is nothing here yet". Distinguishing the two
 // cases matters: a filter that hides every row looks identical to having no
 // orders at all, and what the person should do next is different.
-function EmptyState({ title, description, action, onAction }) {
+function EmptyState({ title, description, action, onAction, image }) {
   return (
     <Box
       border="1px dashed"
@@ -19,6 +19,9 @@ function EmptyState({ title, description, action, onAction }) {
       w="100%"
     >
       <VStack spacing={2}>
+        {image ? (
+          <Image src={image} alt="" h="9rem" objectFit="contain" mb="0.5rem" />
+        ) : null}
         <Text fontSize="1.05rem" fontWeight={600} color="gray.700">
           {title}
         </Text>
@@ -49,12 +52,14 @@ EmptyState.propTypes = {
   description: PropTypes.string,
   action: PropTypes.string,
   onAction: PropTypes.func,
+  image: PropTypes.string,
 };
 
 EmptyState.defaultProps = {
   description: '',
   action: '',
   onAction: null,
+  image: '',
 };
 
 export default EmptyState;

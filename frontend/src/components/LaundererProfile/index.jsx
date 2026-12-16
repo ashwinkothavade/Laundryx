@@ -17,6 +17,7 @@ import {
 import React, { useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import { AiFillStar, AiOutlineStar } from 'react-icons/ai';
+import ClothingIcon from '../ClothingIcon';
 import { getLaundererCatalog, getLaundererReviews } from '../../utils/apis';
 import { formatDate } from '../../utils/format';
 
@@ -238,7 +239,10 @@ function LaundererProfile({
                     borderBottom="1px solid"
                     borderColor="lx.line"
                   >
-                    <Text fontWeight={600}>{type}</Text>
+                    <Flex align="center" gap={3}>
+                      <ClothingIcon name={type} size="1.75rem" />
+                      <Text fontWeight={600}>{type}</Text>
+                    </Flex>
                     <Box textAlign="right">
                       {rows.map((r) => (
                         <Text key={r._id} fontSize="sm">

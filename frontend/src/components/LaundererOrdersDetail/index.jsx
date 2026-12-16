@@ -9,7 +9,6 @@ import {
   Center,
   Checkbox,
   CheckboxGroup,
-  Spinner,
   Table,
   Tag,
   Tbody,
@@ -24,6 +23,7 @@ import {
 } from '@chakra-ui/react';
 import React, { useEffect, useState } from 'react';
 import moment from 'moment';
+import Loader from '../Loader';
 import PageTitle from '../PageTitle';
 import ClientPager, { paginate } from '../ClientPager';
 import useAuthStore from '../Store/AuthStore';
@@ -222,7 +222,7 @@ function LaundererOrdersDetail() {
   if (loading) {
     return (
       <Center>
-        <Spinner size="xl" />
+        <Loader />
       </Center>
     );
   }
@@ -408,12 +408,14 @@ function LaundererOrdersDetail() {
         <Box>
           {orders.length === 0 && (
             <EmptyState
+              image="/assets/Wash.svg"
               title="No orders yet"
               description="Orders customers place with you will appear here."
             />
           )}
           {orders.length > 0 && filteredOrders.length === 0 && (
             <EmptyState
+              image="/assets/Wash.svg"
               title="No orders match these filters"
               description="Clear a filter above to see the rest of your orders."
             />

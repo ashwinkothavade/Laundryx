@@ -1,5 +1,6 @@
-import { Box, Center, Flex, Spinner, Stack, Tag, Text } from '@chakra-ui/react';
+import { Box, Center, Flex, Stack, Tag, Text } from '@chakra-ui/react';
 import React, { useEffect, useState } from 'react';
+import Loader from '../Loader';
 import { adminGetFeedback } from '../../utils/apis';
 import EmptyState from '../EmptyState';
 import Pager from '../Pager';
@@ -36,7 +37,7 @@ function AdminFeedback() {
   if (loading && data.feedback.length === 0) {
     return (
       <Center py="3rem">
-        <Spinner color="#584BAC" />
+        <Loader />
       </Center>
     );
   }

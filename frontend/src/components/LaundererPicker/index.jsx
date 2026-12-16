@@ -7,12 +7,12 @@ import {
   Input,
   InputGroup,
   InputLeftElement,
-  Spinner,
   Text,
 } from '@chakra-ui/react';
 import React, { useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import { MdChevronRight, MdSearch } from 'react-icons/md';
+import Loader from '../Loader';
 import ClientPager, { paginate } from '../ClientPager';
 import Dropdown from '../Dropdown';
 import LaundererProfile, { Monogram, Stars } from '../LaundererProfile';
@@ -82,7 +82,7 @@ function LaundererPicker({ directory, loading, selected, onSelect }) {
   if (loading) {
     return (
       <Center py="2rem">
-        <Spinner />
+        <Loader size="7rem" />
       </Center>
     );
   }
