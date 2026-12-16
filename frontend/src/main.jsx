@@ -167,6 +167,7 @@ const theme = extendTheme({
       variants: {
         simple: {
           th: {
+            fontFamily: 'body',
             textTransform: 'none',
             letterSpacing: 'normal',
             fontWeight: 500,
@@ -225,23 +226,24 @@ const theme = extendTheme({
     // footer spacing, which is why no two of them matched.
     Modal: {
       baseStyle: {
-        overlay: { bg: 'blackAlpha.600' },
+        overlay: { bg: 'rgba(29, 23, 19, 0.55)' },
         dialog: {
-          borderRadius: 'lg',
+          borderRadius: '0',
           overflow: 'hidden',
-          bg: 'white',
-          boxShadow: '0 24px 60px rgba(26, 29, 31, 0.25)',
+          bg: 'lx.paper',
+          border: '1px solid',
+          borderColor: 'lx.ink',
+          boxShadow: 'none',
         },
         header: {
-          fontFamily: 'heading',
-          fontWeight: 600,
+          fontWeight: 500,
           fontSize: 'xl',
           color: 'lx.ink',
           borderBottom: '1px solid',
           borderColor: 'lx.line',
           pb: 3,
         },
-        closeButton: { top: 3, borderRadius: 'md' },
+        closeButton: { top: 3, borderRadius: '0' },
         body: { py: 5 },
         footer: {
           gap: 2,

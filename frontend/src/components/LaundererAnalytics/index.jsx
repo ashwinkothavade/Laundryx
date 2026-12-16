@@ -12,6 +12,7 @@ import {
 import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { FiArrowDownRight, FiArrowUpRight } from 'react-icons/fi';
+import PageTitle from '../PageTitle';
 import HBar, {
   ACCENT,
   BRAND,
@@ -185,13 +186,7 @@ function LaundererAnalytics() {
   return (
     <Stack w="100%" maxW="72rem" gap={6} pb="3rem">
       <Box>
-        <Text
-          fontSize={{ base: '1.4rem', md: '1.8rem' }}
-          fontWeight="bold"
-          color="gray.800"
-        >
-          Overview
-        </Text>
+        <PageTitle>Overview</PageTitle>
         <Text color="gray.500" fontSize="sm">
           How your laundry is doing, updated live.
         </Text>

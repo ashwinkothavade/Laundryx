@@ -267,9 +267,11 @@ function LaundererDetails() {
           </ModalBody>
 
           <ModalFooter>
-            <Button variant="ghost" onClick={onClose}>
-              Close
-            </Button>
+            {!isEditMode && (
+              <Button variant="ghost" onClick={onClose}>
+                Close
+              </Button>
+            )}
             {isEditMode ? (
               <>
                 <Button variant="outline" onClick={() => setIsEditMode(false)}>

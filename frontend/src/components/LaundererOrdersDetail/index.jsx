@@ -24,6 +24,7 @@ import {
 } from '@chakra-ui/react';
 import React, { useEffect, useState } from 'react';
 import moment from 'moment';
+import PageTitle from '../PageTitle';
 import ClientPager, { paginate } from '../ClientPager';
 import useAuthStore from '../Store/AuthStore';
 import {
@@ -227,9 +228,7 @@ function LaundererOrdersDetail() {
 
   return (
     <VStack align="start" gap={{ base: 8, md: 12 }} w="100%" minW={0}>
-      <Text fontSize={{ base: '1.5rem', md: '2rem' }} fontWeight="bold">
-        Order Details:
-      </Text>
+      <PageTitle>Order details</PageTitle>
       {todaysPickups.length > 0 && (
         <Alert status="info" borderRadius="0" w="auto">
           <AlertIcon />

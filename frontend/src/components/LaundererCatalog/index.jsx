@@ -17,6 +17,7 @@ import {
 } from '@chakra-ui/react';
 import React, { useEffect, useState } from 'react';
 import { MdDelete, MdEdit, MdCheck, MdClose } from 'react-icons/md';
+import PageTitle from '../PageTitle';
 import {
   addCatalogItem,
   deleteCatalogItem,
@@ -146,9 +147,7 @@ function LaundererCatalog() {
 
   return (
     <Stack w="100%" maxW="60rem" gap={8} px={{ base: '0.5rem', md: '1rem' }}>
-      <Text fontSize={{ base: '1.5rem', md: '2rem' }} fontWeight="bold">
-        My Catalog
-      </Text>
+      <PageTitle>Your catalog</PageTitle>
 
       {/* Add form */}
       <Box
