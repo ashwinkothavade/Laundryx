@@ -218,7 +218,7 @@ function LaundererCatalog() {
       {/* Items list */}
       {items.length === 0 ? (
         <Text color="gray.500">
-          No items yet. Add clothing types, wash types and prices above — these
+          No items yet. Add clothing types, wash types and prices above. These
           are what your customers will order from.
         </Text>
       ) : (

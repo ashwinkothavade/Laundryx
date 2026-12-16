@@ -305,7 +305,7 @@ export default function SignupForm() {
         Already have an account?{' '}
         <span
           style={{
-            color: '#0B5D57',
+            color: 'var(--chakra-colors-lx-brand)',
             fontWeight: 600,
             textDecoration: 'underline',
           }}

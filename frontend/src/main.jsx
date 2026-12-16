@@ -90,6 +90,19 @@ const theme = extendTheme({
         WebkitFontSmoothing: 'antialiased',
       },
       'h1, h2, h3': { letterSpacing: '-0.01em' },
+      // Keyboard users need to see where they are; Chakra's default ring is
+      // faint on the paper background.
+      ':focus-visible': {
+        outline: '2px solid #0B5D57',
+        outlineOffset: '2px',
+      },
+      // The bell shake is decorative and repeats forever.
+      '@media (prefers-reduced-motion: reduce)': {
+        '*, *::before, *::after': {
+          animation: 'none !important',
+          transition: 'none !important',
+        },
+      },
     },
   },
   components: {

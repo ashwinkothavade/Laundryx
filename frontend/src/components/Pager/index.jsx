@@ -29,7 +29,7 @@ function Pager({ page, limit, total, totalPages, loading, onChange, noun }) {
   return (
     <Flex align="center" justify="space-between" gap={3} wrap="wrap" w="100%">
       <Text fontSize="sm" color="gray.500">
-        {first}–{last} of {total} {noun}
+        {first} to {last} of {total} {noun}
         {loading && (
           <Spinner size="xs" ml="0.5rem" color="#0B5D57" speed="0.7s" />
         )}
