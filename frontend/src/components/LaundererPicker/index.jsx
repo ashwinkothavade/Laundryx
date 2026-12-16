@@ -13,6 +13,7 @@ import {
 import React, { useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import { MdChevronRight, MdSearch } from 'react-icons/md';
+import ClientPager, { paginate } from '../ClientPager';
 import Dropdown from '../Dropdown';
 import LaundererProfile, { Monogram, Stars } from '../LaundererProfile';
 
@@ -54,6 +55,7 @@ function LaundererPicker({ directory, loading, selected, onSelect }) {
   const [expressOnly, setExpressOnly] = useState(false);
   const [topRated, setTopRated] = useState(false);
   const [profileFor, setProfileFor] = useState(null);
+  const [page, setPage] = useState(1);
 
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -75,6 +77,7 @@ function LaundererPicker({ directory, loading, selected, onSelect }) {
     }
     return sorted;
   }, [directory, search, sortBy, expressOnly, topRated]);
+  const paged = paginate(visible, page, 8);
 
   if (loading) {
     return (
@@ -136,7 +139,7 @@ function LaundererPicker({ directory, loading, selected, onSelect }) {
             No launderers match these filters.
           </Text>
         )}
-        {visible.map((l) => {
+        {paged.rows.map((l) => {
           const isSelected = l.username === selected;
           return (
             <Flex
@@ -221,6 +224,14 @@ function LaundererPicker({ directory, loading, selected, onSelect }) {
           );
         })}
       </Box>
+
+      <ClientPager
+        total={visible.length}
+        page={paged.page}
+        onChange={setPage}
+        noun="launderers"
+        size={8}
+      />
 
       <LaundererProfile
         launderer={profileFor}

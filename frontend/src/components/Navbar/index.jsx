@@ -19,8 +19,6 @@ import {
   MenuItem,
   MenuList,
   Spacer,
-  Tag,
-  TagLabel,
   Text,
   useDisclosure,
   AlertDialog,
@@ -35,7 +33,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { BiBell, BiLogOut, BiUserCheck, BiUserPlus } from 'react-icons/bi';
 import { GiHamburgerMenu } from 'react-icons/gi';
 import { IoIosClose } from 'react-icons/io';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import useAuthStore from '../Store/AuthStore';
 import { deleteNotif, fetchNotifs, logout } from '../../utils/apis';
 import { getApiErrorMessage } from '../../utils/errors';
@@ -45,7 +43,6 @@ function Navbar() {
     isAuth,
     removeAuth,
     userName,
-    userRole,
     userNotifications,
     unreadCount,
     updateUserNotifications,
@@ -62,7 +59,6 @@ function Navbar() {
   } = useAuthStore((state) => ({
     isAuth: state.isAuth,
     userName: state.userName,
-    userRole: state.userRole,
     userNotifications: state.userNotifications,
     unreadCount: state.unreadCount,
     updateUserNotifications: state.updateUserNotifications,
@@ -88,27 +84,7 @@ function Navbar() {
   const cancelLogoutRef = useRef(null);
   const [loggingOut, setLoggingOut] = useState(false);
   const navigate = useNavigate();
-  const location = useLocation();
   const toast = useToast();
-
-  // The sections worth reaching in one click, per role. Before this the only
-  // signed-in link was "Account", so every task was at least two navigations
-  // away and the way back was the browser's back button.
-  const NAV_BY_ROLE = {
-    customer: [
-      { label: 'Place order', to: '/dashboard/place-order' },
-      { label: 'My orders', to: '/dashboard/orders' },
-    ],
-    launderer: [
-      { label: 'Overview', to: '/dashboard/overview' },
-      { label: 'Orders', to: '/dashboard/orders' },
-      { label: 'Catalog', to: '/dashboard/catalog' },
-      { label: 'Areas & hours', to: '/dashboard/availability' },
-    ],
-    admin: [{ label: 'Console', to: '/dashboard' }],
-  };
-  const navLinks = NAV_BY_ROLE[userRole] || [];
-  const isCurrent = (to) => location.pathname === to;
 
   useEffect(() => {
     const fetchNotifications = async () => {
@@ -223,31 +199,6 @@ function Navbar() {
       <Flex display={{ base: 'none', md: 'block' }}>
         {isAuth ? (
           <Flex justify="center" align="center" gap="1.5rem">
-            <Flex
-              align="center"
-              gap="0.25rem"
-              display={{ base: 'none', lg: 'flex' }}
-            >
-              {navLinks.map((link) => (
-                <Button
-                  key={link.to}
-                  as={Link}
-                  to={link.to}
-                  variant="ghost"
-                  size="sm"
-                  fontSize="1rem"
-                  fontWeight={isCurrent(link.to) ? 700 : 500}
-                  color={isCurrent(link.to) ? '#0B5D57' : '#0B5D57'}
-                  aria-current={isCurrent(link.to) ? 'page' : undefined}
-                  borderBottom="2px solid"
-                  borderColor={isCurrent(link.to) ? '#0B5D57' : 'transparent'}
-                  borderRadius="0"
-                  _hover={{ color: '#0B5D57', bg: 'transparent' }}
-                >
-                  {link.label}
-                </Button>
-              ))}
-            </Flex>
             <Menu>
               <MenuButton
                 as={Button}
@@ -314,38 +265,12 @@ function Navbar() {
                 )}
               </MenuList>
             </Menu>
-            <Link
-              to={userRole === 'admin' ? '/dashboard' : '/dashboard/profile'}
-            >
-              <Tag
-                size="lg"
-                cursor="pointer"
-                borderRadius="full"
-                py="0.4rem"
-                px="1rem"
-                _hover={{
-                  bg: '#dbdbdb',
-                }}
-                transition="0.2s"
-              >
-                <Flex align="center" my="0.025rem">
-                  <Avatar name={userName} size="sm" ml={-1} mr={2} />
-                  <TagLabel>
-                    <Text
-                      color="#0B5D57"
-                      fontWeight="600"
-                      fontSize={['0.4rem', '0.5rem', '0.8rem', '1.2rem']}
-                      _hover={{
-                        bg: '#dbdbdb',
-                        color: '#0B5D57',
-                      }}
-                    >
-                      Account
-                    </Text>
-                  </TagLabel>
-                </Flex>
-              </Tag>
-            </Link>
+            <Flex align="center" gap="0.6rem">
+              <Avatar name={userName} size="sm" bg="lx.brand" color="white" />
+              <Text color="lx.ink" fontWeight="600">
+                {userName}
+              </Text>
+            </Flex>
             <Button
               colorScheme="gray"
               borderRadius="0.5rem"
@@ -401,26 +326,6 @@ function Navbar() {
           />
           {isAuth ? (
             <MenuList fontSize="1.1rem">
-              {navLinks.map((link) => (
-                <MenuItem
-                  key={link.to}
-                  onClick={() => navigate(link.to)}
-                  fontWeight={isCurrent(link.to) ? 700 : 500}
-                  color={isCurrent(link.to) ? '#0B5D57' : undefined}
-                >
-                  {link.label}
-                </MenuItem>
-              ))}
-              <MenuItem
-                icon={<Avatar name={userName} size="sm" />}
-                onClick={() =>
-                  navigate(
-                    userRole === 'admin' ? '/dashboard' : '/dashboard/profile'
-                  )
-                }
-              >
-                Account
-              </MenuItem>
               <MenuItem
                 icon={
                   <Box position="relative">

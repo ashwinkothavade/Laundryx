@@ -489,7 +489,7 @@ function AdminDashboard() {
                       label="Total Orders"
                       value={analytics.totalOrders}
                       icon={MdReceiptLong}
-                      accent="#0E9AA7"
+                      accent="#3F8E86"
                       help={`${derived.statusCounts.delivered} delivered`}
                     />
                     <StatCard
