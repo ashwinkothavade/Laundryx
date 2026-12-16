@@ -231,7 +231,7 @@ function LaundererOrdersDetail() {
         Order Details:
       </Text>
       {todaysPickups.length > 0 && (
-        <Alert status="info" borderRadius="md" w="auto">
+        <Alert status="info" borderRadius="0" w="auto">
           <AlertIcon />
           You have {todaysPickups.length} home pickup
           {todaysPickups.length > 1 ? 's' : ''} to collect today.
@@ -324,7 +324,7 @@ function LaundererOrdersDetail() {
                   <Td textAlign="right">
                     <Button
                       colorScheme="gray"
-                      color="#0B5D57"
+                      color="#1D3172"
                       onClick={() => handleCardClick(order)}
                     >
                       View Details
@@ -348,10 +348,10 @@ function LaundererOrdersDetail() {
             key={order._id}
             border="1px solid"
             borderColor="gray.200"
-            borderRadius="0.75rem"
+            borderRadius="0"
             p="1rem"
             bg="white"
-            boxShadow="0px 2px 6px rgba(0,0,0,0.04)"
+            boxShadow="none"
           >
             <Flex justify="space-between" align="center" gap={2} mb="0.5rem">
               <Text fontFamily="mono" fontSize="sm" color="gray.600">
@@ -363,7 +363,7 @@ function LaundererOrdersDetail() {
             </Flex>
             <Text fontSize="sm" color="gray.700" mb="0.35rem">
               {order.user?.username}
-              {order.user?.hostel ? ` · ${order.user.hostel}` : ''}
+              {order.user?.hostel ? `, ${order.user.hostel}` : ''}
             </Text>
             <Wrap spacing={2} mb="0.6rem" shouldWrapChildren>
               <Tag size="sm" colorScheme={orderStatus(order).scheme}>
@@ -379,7 +379,7 @@ function LaundererOrdersDetail() {
             <Button
               colorScheme="gray"
               w="100%"
-              color="#0B5D57"
+              color="#1D3172"
               onClick={() => handleCardClick(order)}
             >
               View Details

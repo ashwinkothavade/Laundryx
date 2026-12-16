@@ -178,13 +178,7 @@ function LaundererPicker({ directory, loading, selected, onSelect }) {
                     {l.username}
                   </Text>
                   {isSelected && (
-                    <Text
-                      fontSize="xs"
-                      fontWeight={700}
-                      color="lx.brand"
-                      textTransform="uppercase"
-                      letterSpacing="0.08em"
-                    >
+                    <Text fontSize="xs" fontWeight={700} color="lx.brand">
                       Selected
                     </Text>
                   )}
@@ -196,7 +190,7 @@ function LaundererPicker({ directory, loading, selected, onSelect }) {
                       ? `${l.avgRating.toFixed(1)} (${l.reviewCount})`
                       : 'New'}
                   </Text>
-                  {l.expressSurcharge > 0 && <Text>· Express</Text>}
+                  {l.expressSurcharge > 0 && <Text>Express</Text>}
                 </HStack>
                 <Text fontSize="sm" color="lx.muted" noOfLines={1} mt="2px">
                   {l.serviceAreas && l.serviceAreas.length
@@ -208,12 +202,7 @@ function LaundererPicker({ directory, loading, selected, onSelect }) {
                 <Text fontSize="xs" color="lx.muted">
                   {l.itemCount ? 'from' : ''}
                 </Text>
-                <Text
-                  fontFamily="heading"
-                  fontWeight={600}
-                  fontSize="1.25rem"
-                  lineHeight={1.1}
-                >
+                <Text fontWeight={500} fontSize="1.25rem" lineHeight={1.1}>
                   {l.itemCount ? `₹${l.minPrice}` : '—'}
                 </Text>
               </Box>

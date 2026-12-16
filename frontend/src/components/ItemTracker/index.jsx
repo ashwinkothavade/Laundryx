@@ -27,17 +27,17 @@ const STAGE_LABEL = {
 // Progress is ordinal, so the fill is one hue getting darker rather than four
 // unrelated colours — the stage names carry identity, not the colour.
 const STAGE_FILL = {
-  pending: '#E2E8F0',
-  washing: '#74B0A9',
-  ready: '#3F8E86',
-  returned: '#084A45',
+  pending: '#CEC6B8',
+  washing: '#7F8FC4',
+  ready: '#5568A8',
+  returned: '#314A94',
 };
 
 const STAGE_TEXT = {
   pending: 'gray.500',
-  washing: '#084A45',
-  ready: '#084A45',
-  returned: '#063B37',
+  washing: '#314A94',
+  ready: '#314A94',
+  returned: '#15245A',
 };
 
 const stageIndex = (stage) => Math.max(0, STAGES.indexOf(stage));
@@ -110,7 +110,7 @@ function ItemTracker({
       <Flex align="center" gap={2}>
         <Box
           as={done === items.length ? MdCheckCircle : MdLocalLaundryService}
-          color={done === items.length ? 'green.500' : '#0B5D57'}
+          color={done === items.length ? 'green.500' : '#1D3172'}
           size={18}
         />
         <Text fontSize="sm" fontWeight={600} color="gray.700">
@@ -118,7 +118,7 @@ function ItemTracker({
         </Text>
         {done > 0 && done < items.length && (
           <Text fontSize="sm" color="gray.400">
-            · {done} returned
+            , {done} returned
           </Text>
         )}
       </Flex>
@@ -174,7 +174,7 @@ function ItemTracker({
               {editable && (
                 <HStack spacing={2} flexShrink={0}>
                   {isPending(key) ? (
-                    <Spinner size="sm" color="#0B5D57" />
+                    <Spinner size="sm" color="#1D3172" />
                   ) : (
                     <Dropdown
                       size="sm"

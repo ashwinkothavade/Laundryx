@@ -207,24 +207,24 @@ function ScheduleCard() {
     <Stack align="center" gap={6}>
       <Stack
         border="2px solid gray"
-        boxShadow="0px 0px 20px 0px rgba(0, 0, 0, 0.20)"
-        borderRadius="1rem"
+        boxShadow="none"
+        borderRadius="0"
         w={{ base: '20rem', md: '32rem' }}
         py="1.5rem"
         px={{ base: '1.5rem', md: '2.5rem' }}
         gap={3}
       >
-        <Text color="#0B5D57" fontWeight={600}>
+        <Text color="#1D3172" fontWeight={600}>
           How would you like to hand over your laundry?
         </Text>
         <Flex gap={3} direction={{ base: 'column', sm: 'row' }}>
           <Button
             flex="1"
             variant={isHomePickup ? 'solid' : 'outline'}
-            bg={isHomePickup ? '#0B5D57' : 'transparent'}
-            color={isHomePickup ? 'white' : '#0B5D57'}
-            borderColor="#0B5D57"
-            _hover={{ bg: isHomePickup ? '#084A45' : '#E6F0EE' }}
+            bg={isHomePickup ? '#1D3172' : 'transparent'}
+            color={isHomePickup ? 'white' : '#1D3172'}
+            borderColor="#1D3172"
+            _hover={{ bg: isHomePickup ? '#314A94' : '#ECE4D5' }}
             onClick={() => setFulfilmentMode('home_pickup')}
           >
             Home pickup
@@ -232,10 +232,10 @@ function ScheduleCard() {
           <Button
             flex="1"
             variant={!isHomePickup ? 'solid' : 'outline'}
-            bg={!isHomePickup ? '#0B5D57' : 'transparent'}
-            color={!isHomePickup ? 'white' : '#0B5D57'}
-            borderColor="#0B5D57"
-            _hover={{ bg: !isHomePickup ? '#084A45' : '#E6F0EE' }}
+            bg={!isHomePickup ? '#1D3172' : 'transparent'}
+            color={!isHomePickup ? 'white' : '#1D3172'}
+            borderColor="#1D3172"
+            _hover={{ bg: !isHomePickup ? '#314A94' : '#ECE4D5' }}
             onClick={() => setFulfilmentMode('self_dropoff')}
           >
             Drop off at launderer
@@ -250,8 +250,8 @@ function ScheduleCard() {
       <Flex
         direction={{ base: 'column', md: 'row' }}
         border="2px solid gray"
-        boxShadow="0px 0px 20px 0px rgba(0, 0, 0, 0.20)"
-        borderRadius="1rem"
+        boxShadow="none"
+        borderRadius="0"
         justify="center"
         w={{ base: '20rem', md: '32rem' }}
         py="2rem"
@@ -265,8 +265,8 @@ function ScheduleCard() {
           gap={{ base: 4, md: '' }}
         >
           <Flex align="center" gap={2}>
-            <FaTruckPickup color="#0B5D57" size="25" />
-            <Text color="#0B5D57" fontWeight={600}>
+            <FaTruckPickup color="#1D3172" size="25" />
+            <Text color="#1D3172" fontWeight={600}>
               Pickup Schedule
             </Text>
           </Flex>
@@ -300,8 +300,8 @@ function ScheduleCard() {
           gap={{ base: 4, md: '' }}
         >
           <Flex align="center" gap={2}>
-            <TbTruckDelivery color="#0B5D57" size="25" />
-            <Text color="#0B5D57" fontWeight={600}>
+            <TbTruckDelivery color="#1D3172" size="25" />
+            <Text color="#1D3172" fontWeight={600}>
               Delivery Schedule
             </Text>
           </Flex>
@@ -317,8 +317,8 @@ function ScheduleCard() {
       </Flex>
       <Stack
         border="2px solid gray"
-        boxShadow="0px 0px 20px 0px rgba(0, 0, 0, 0.20)"
-        borderRadius="1rem"
+        boxShadow="none"
+        borderRadius="0"
         w={{ base: '20rem', md: '32rem' }}
         py="2rem"
         px={{ base: '1.5rem', md: '2.5rem' }}
@@ -329,9 +329,9 @@ function ScheduleCard() {
             <Flex align="center" justify="space-between">
               <HStack gap={2}>
                 <Box display={{ base: 'none', md: 'block' }}>
-                  <FaLocationDot color="#0B5D57" size="20" />
+                  <FaLocationDot color="#1D3172" size="20" />
                 </Box>
-                <Text color="#0B5D57" fontWeight={600}>
+                <Text color="#1D3172" fontWeight={600}>
                   Pickup Address
                 </Text>
               </HStack>
@@ -346,9 +346,9 @@ function ScheduleCard() {
             <Flex align="center" justify="space-between">
               <HStack gap={2}>
                 <Box display={{ base: 'none', md: 'block' }}>
-                  <FaLocationCrosshairs color="#0B5D57" size="20" />
+                  <FaLocationCrosshairs color="#1D3172" size="20" />
                 </Box>
-                <Text color="#0B5D57" fontWeight={600}>
+                <Text color="#1D3172" fontWeight={600}>
                   Delivery Address
                 </Text>
               </HStack>
@@ -365,27 +365,27 @@ function ScheduleCard() {
         <Flex align="center" justify="space-between">
           <HStack gap={2}>
             <Box display={{ base: 'none', md: 'block' }}>
-              <FaUser color="#0B5D57" size="20" />
+              <FaUser color="#1D3172" size="20" />
             </Box>
-            <Text color="#0B5D57" fontWeight={600}>
+            <Text color="#1D3172" fontWeight={600}>
               Launderer
             </Text>
           </HStack>
-          <Text fontWeight={600} color="#0B5D57">
+          <Text fontWeight={600} color="#1D3172">
             {order.launderer || 'Not selected'}
           </Text>
         </Flex>
       </Stack>
       <Stack
         border="2px solid gray"
-        boxShadow="0px 0px 20px 0px rgba(0, 0, 0, 0.20)"
-        borderRadius="1rem"
+        boxShadow="none"
+        borderRadius="0"
         w={{ base: '20rem', md: '32rem' }}
         py="1.5rem"
         px={{ base: '1.5rem', md: '2.5rem' }}
         gap={3}
       >
-        <Text color="#0B5D57" fontWeight={600}>
+        <Text color="#1D3172" fontWeight={600}>
           Extras
         </Text>
         {expressSurcharge > 0 && (
@@ -401,7 +401,7 @@ function ScheduleCard() {
         <Flex gap={2}>
           <Input
             placeholder="Coupon code"
-            focusBorderColor="#0B5D57"
+            focusBorderColor="#1D3172"
             value={order.couponCode}
             onChange={(e) => {
               setCouponCode(e.target.value);
@@ -452,17 +452,17 @@ function ScheduleCard() {
       </Stack>
       <HStack gap={{ base: 4, sm: 6, md: 8 }}>
         <Button
-          bg="#0B5D57"
+          bg="#1D3172"
           color="#FFFFFF"
-          _hover={{ bg: '#084A45' }}
+          _hover={{ bg: '#314A94' }}
           onClick={handleConfirmSchedule}
         >
           Confirm Schedule
         </Button>
         <Button
-          bg="#0B5D57"
+          bg="#1D3172"
           color="#FFFFFF"
-          _hover={{ bg: '#084A45' }}
+          _hover={{ bg: '#314A94' }}
           isLoading={isPending('place-order')}
           loadingText="Placing order"
           isDisabled={busy}

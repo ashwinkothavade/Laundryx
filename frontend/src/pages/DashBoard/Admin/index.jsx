@@ -45,17 +45,7 @@ import React, {
 } from 'react';
 import PropTypes from 'prop-types';
 import { Helmet } from 'react-helmet-async';
-import {
-  MdDelete,
-  MdGroups,
-  MdReceiptLong,
-  MdPayments,
-  MdInventory2,
-  MdPendingActions,
-  MdAccountBalanceWallet,
-  MdSearch,
-  MdRefresh,
-} from 'react-icons/md';
+import { MdDelete, MdSearch, MdRefresh } from 'react-icons/md';
 import Navbar from '../../../components/Navbar';
 import AdminFeedback from '../../../components/AdminFeedback';
 import Pager from '../../../components/Pager';
@@ -410,7 +400,7 @@ function AdminDashboard() {
       <>
         <Navbar />
         <Center h="100vh">
-          <Spinner size="xl" color="#0B5D57" />
+          <Spinner size="xl" color="#1D3172" />
         </Center>
       </>
     );
@@ -437,7 +427,7 @@ function AdminDashboard() {
           mb="1.5rem"
         >
           <Box>
-            <Heading size="lg" color="#0B5D57">
+            <Heading size="lg" color="#1D3172">
               Admin Console
             </Heading>
             <Text color="gray.500" fontSize="sm">
@@ -479,45 +469,33 @@ function AdminDashboard() {
                     <StatCard
                       label="Total Users"
                       value={analytics.totalUsers}
-                      icon={MdGroups}
-                      accent="#0B5D57"
-                      help={`${analytics.usersByRole?.customer || 0} customers · ${
+                      help={`${analytics.usersByRole?.customer || 0} customers, ${
                         analytics.usersByRole?.launderer || 0
                       } launderers`}
                     />
                     <StatCard
                       label="Total Orders"
                       value={analytics.totalOrders}
-                      icon={MdReceiptLong}
-                      accent="#3F8E86"
                       help={`${derived.statusCounts.delivered} delivered`}
                     />
                     <StatCard
                       label="Paid Revenue"
                       value={money(analytics.paidRevenue)}
-                      icon={MdPayments}
-                      accent="#38A169"
                       help={`Avg ${money(derived.avgOrderValue)} / paid order`}
                     />
                     <StatCard
                       label="Outstanding"
                       value={money(derived.outstanding)}
-                      icon={MdAccountBalanceWallet}
-                      accent="#DD6B20"
                       help="Unpaid order value"
                     />
                     <StatCard
                       label="Catalog Items"
                       value={analytics.totalCatalogItems}
-                      icon={MdInventory2}
-                      accent="#0B5D57"
                       help="Across all launderers"
                     />
                     <StatCard
                       label="Pending Approvals"
                       value={derived.pendingApprovals}
-                      icon={MdPendingActions}
-                      accent={derived.pendingApprovals ? '#E53E3E' : '#718096'}
                       help="Launderers awaiting review"
                     />
                   </SimpleGrid>
@@ -532,7 +510,7 @@ function AdminDashboard() {
                           label: o.launderer,
                           value: o.orders,
                         }))}
-                        defaultColor="#0B5D57"
+                        defaultColor="#1D3172"
                       />
                     </ChartCard>
 
@@ -573,22 +551,22 @@ function AdminDashboard() {
                           {
                             label: 'Pending',
                             value: derived.statusCounts.pending,
-                            color: '#A0AEC0',
+                            color: '#B8AD9C',
                           },
                           {
                             label: 'Accepted',
                             value: derived.statusCounts.accepted,
-                            color: '#DD6B20',
+                            color: '#9A8F7E',
                           },
                           {
                             label: 'Picked up',
                             value: derived.statusCounts.pickedup,
-                            color: '#0B5D57',
+                            color: '#1D3172',
                           },
                           {
                             label: 'Delivered',
                             value: derived.statusCounts.delivered,
-                            color: '#38A169',
+                            color: '#1D3172',
                           },
                         ]}
                       />
@@ -605,12 +583,12 @@ function AdminDashboard() {
                           {
                             label: 'Collected',
                             value: analytics.paidRevenue || 0,
-                            color: '#38A169',
+                            color: '#1D3172',
                           },
                           {
                             label: 'Outstanding',
                             value: derived.outstanding,
-                            color: '#DD6B20',
+                            color: '#9A8F7E',
                           },
                         ]}
                       />
@@ -892,8 +870,8 @@ function AdminDashboard() {
             {/* Coupons */}
             <TabPanel px={0}>
               <Box
-                border="1px solid #DDD7CC"
-                borderRadius="0.6rem"
+                border="1px solid #CEC6B8"
+                borderRadius="0"
                 p="1rem"
                 mb="1.5rem"
               >
@@ -944,9 +922,9 @@ function AdminDashboard() {
                     }
                   />
                   <Button
-                    bg="#0B5D57"
+                    bg="#1D3172"
                     color="white"
-                    _hover={{ bg: '#084A45' }}
+                    _hover={{ bg: '#314A94' }}
                     onClick={createCoupon}
                   >
                     Create
@@ -1022,8 +1000,8 @@ function AdminDashboard() {
               {Object.entries(settings).map(([key, values]) => (
                 <Box
                   key={key}
-                  border="1px solid #DDD7CC"
-                  borderRadius="0.6rem"
+                  border="1px solid #CEC6B8"
+                  borderRadius="0"
                   p="1rem"
                   mb="1rem"
                 >
@@ -1095,9 +1073,9 @@ function AdminDashboard() {
                 />
                 <Button
                   size="sm"
-                  bg="#0B5D57"
+                  bg="#1D3172"
                   color="white"
-                  _hover={{ bg: '#084A45' }}
+                  _hover={{ bg: '#314A94' }}
                   onClick={createList}
                 >
                   Create list
@@ -1111,49 +1089,32 @@ function AdminDashboard() {
   );
 }
 
-function StatCard({ label, value, icon, accent, help }) {
+function StatCard({ label, value, help }) {
   return (
     <Stat
-      position="relative"
-      border="1px solid #DDD7CC"
-      borderLeft={`4px solid ${accent}`}
-      borderRadius="0.6rem"
-      p="1.1rem 1.25rem"
-      bg="white"
-      boxShadow="0px 2px 4px rgba(0,0,0,0.05)"
-      transition="box-shadow .2s ease, transform .2s ease"
-      _hover={{
-        boxShadow: '0px 6px 16px rgba(0,0,0,0.08)',
-        transform: 'translateY(-2px)',
-      }}
+      borderTop="2px solid"
+      borderColor="lx.ink"
+      pt="0.9rem"
+      pb="0.5rem"
+      px={0}
+      bg="transparent"
     >
-      <Flex justify="space-between" align="start">
-        <Box>
-          <StatLabel color="gray.500" fontWeight={500}>
-            {label}
-          </StatLabel>
-          <StatNumber color="gray.800" fontSize="1.9rem" lineHeight="1.2">
-            {value}
-          </StatNumber>
-          {help && (
-            <StatHelpText color="gray.400" mb={0} mt="0.15rem">
-              {help}
-            </StatHelpText>
-          )}
-        </Box>
-        {icon && (
-          <Flex
-            align="center"
-            justify="center"
-            boxSize="2.5rem"
-            borderRadius="0.6rem"
-            bg={`${accent}1A`}
-            flexShrink={0}
-          >
-            <Icon as={icon} boxSize="1.4rem" color={accent} />
-          </Flex>
-        )}
-      </Flex>
+      <StatLabel color="lx.muted" fontWeight={500}>
+        {label}
+      </StatLabel>
+      <StatNumber
+        fontFamily="heading"
+        fontWeight={400}
+        fontSize="2.4rem"
+        lineHeight="1.15"
+      >
+        {value}
+      </StatNumber>
+      {help && (
+        <StatHelpText color="lx.muted" mb={0} mt="0.15rem">
+          {help}
+        </StatHelpText>
+      )}
     </Stat>
   );
 }
@@ -1161,14 +1122,10 @@ function StatCard({ label, value, icon, accent, help }) {
 StatCard.propTypes = {
   label: PropTypes.string.isRequired,
   value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
-  icon: PropTypes.elementType,
-  accent: PropTypes.string,
   help: PropTypes.string,
 };
 
 StatCard.defaultProps = {
-  icon: null,
-  accent: '#0B5D57',
   help: '',
 };
 
@@ -1182,7 +1139,7 @@ function SearchInput({ value, onChange, placeholder }) {
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        borderRadius="md"
+        borderRadius="0"
         bg="white"
       />
     </InputGroup>

@@ -74,7 +74,7 @@ function ProtectedRoute({ children, roles }) {
   if (status === 'checking') {
     return (
       <Center h="100vh">
-        <Spinner size="xl" thickness="3px" color="#0B5D57" />
+        <Spinner size="xl" thickness="3px" color="#1D3172" />
       </Center>
     );
   }

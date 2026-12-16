@@ -48,9 +48,9 @@ export function Monogram({ name, size }) {
       justify="center"
       bg="lx.brand"
       color="white"
-      borderRadius="sm"
-      fontFamily="heading"
-      fontWeight={600}
+      borderRadius="0"
+
+      fontWeight={500}
       fontSize={`calc(${size} * 0.5)`}
       lineHeight={1}
     >
@@ -64,14 +64,7 @@ Monogram.defaultProps = { name: '', size: '3rem' };
 
 function SectionLabel({ children }) {
   return (
-    <Text
-      fontSize="xs"
-      fontWeight={700}
-      letterSpacing="0.1em"
-      textTransform="uppercase"
-      color="lx.muted"
-      mb="0.75rem"
-    >
+    <Text fontSize="xs" fontWeight={700} color="lx.muted" mb="0.75rem">
       {children}
     </Text>
   );
@@ -150,7 +143,7 @@ function LaundererProfile({
     >
       <DrawerOverlay bg="blackAlpha.500" />
       <DrawerContent bg="lx.paper" borderLeft="1px solid" borderColor="lx.line">
-        <DrawerCloseButton top="1rem" right="1rem" borderRadius="md" />
+        <DrawerCloseButton top="1rem" right="1rem" borderRadius="0" />
         <DrawerBody
           px={{ base: '1.25rem', md: '2rem' }}
           pt="3.5rem"
@@ -163,7 +156,7 @@ function LaundererProfile({
               <Text
                 as="h2"
                 fontFamily="heading"
-                fontWeight={600}
+                fontWeight={400}
                 fontSize="2rem"
                 lineHeight={1.1}
               >
@@ -173,7 +166,7 @@ function LaundererProfile({
                 <Stars value={avg} />
                 <Text fontSize="sm" color="lx.muted">
                   {avg
-                    ? `${avg.toFixed(1)} · ${count} review${count === 1 ? '' : 's'}`
+                    ? `${avg.toFixed(1)}, ${count} review${count === 1 ? '' : 's'}`
                     : 'No reviews yet'}
                 </Text>
               </HStack>
@@ -205,21 +198,10 @@ function LaundererProfile({
                 borderLeft={i ? '1px solid' : 'none'}
                 borderColor="lx.line"
               >
-                <Text
-                  fontSize="xs"
-                  color="lx.muted"
-                  textTransform="uppercase"
-                  letterSpacing="0.08em"
-                  fontWeight={600}
-                >
+                <Text fontSize="xs" color="lx.muted" fontWeight={600}>
                   {k}
                 </Text>
-                <Text
-                  fontFamily="heading"
-                  fontWeight={600}
-                  fontSize="1.5rem"
-                  lineHeight={1.2}
-                >
+                <Text fontWeight={500} fontSize="1.5rem" lineHeight={1.2}>
                   {v}
                 </Text>
               </Box>
@@ -237,7 +219,7 @@ function LaundererProfile({
             <SectionLabel>Pickup and delivery slots</SectionLabel>
             <Text>
               {slots.length
-                ? slots.join('  ·  ')
+                ? slots.join(', ')
                 : 'The standard campus time slots'}
             </Text>
           </Box>
@@ -299,7 +281,7 @@ function LaundererProfile({
                   <Box>
                     <Text
                       fontFamily="heading"
-                      fontWeight={600}
+                      fontWeight={400}
                       fontSize="3rem"
                       lineHeight={1}
                     >

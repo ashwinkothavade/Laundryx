@@ -19,7 +19,7 @@ import { getMe, getSettings, setLaundererAreas } from '../../utils/apis';
 import { getApiErrorMessage } from '../../utils/errors';
 import { useAsyncAction } from '../../hooks/useAsyncAction';
 
-const BRAND = '#0B5D57';
+const BRAND = '#1D3172';
 
 // Where this launderer is willing to collect from and deliver to.
 //
@@ -118,11 +118,11 @@ function LaundererServiceAreas() {
     <Box
       w="100%"
       maxW="42rem"
-      border="1px solid #DDD7CC"
-      borderRadius="0.75rem"
+      border="1px solid #CEC6B8"
+      borderRadius="0"
       p={{ base: '1rem', md: '1.5rem' }}
       bg="white"
-      boxShadow="0px 2px 6px rgba(0,0,0,0.04)"
+      boxShadow="none"
     >
       <Flex align="center" gap={2} mb="0.25rem">
         <Box as={MdLocationOn} color={BRAND} size={22} />
@@ -135,7 +135,7 @@ function LaundererServiceAreas() {
       </Text>
 
       {locations.length === 0 && (
-        <Alert status="info" borderRadius="md" fontSize="sm" mb={3}>
+        <Alert status="info" borderRadius="0" fontSize="sm" mb={3}>
           <AlertIcon />
           No venues yet. Add the first one below.
         </Alert>
@@ -158,7 +158,7 @@ function LaundererServiceAreas() {
           {/* An empty selection is permissive, not restrictive — worth saying
               plainly, because the opposite is the natural assumption. */}
           {selected.length === 0 && (
-            <Alert status="info" borderRadius="md" fontSize="sm">
+            <Alert status="info" borderRadius="0" fontSize="sm">
               <AlertIcon />
               Nothing selected means you accept orders from every area.
             </Alert>
@@ -182,7 +182,7 @@ function LaundererServiceAreas() {
             <Button
               bg={BRAND}
               color="white"
-              _hover={{ bg: '#084A45' }}
+              _hover={{ bg: '#314A94' }}
               onClick={save}
               isLoading={isPending('save')}
               loadingText="Saving"

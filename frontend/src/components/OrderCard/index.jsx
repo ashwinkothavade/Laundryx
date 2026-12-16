@@ -33,15 +33,10 @@ function SectionHead({ n, title, note, action }) {
       borderColor="lx.ink"
     >
       <HStack spacing={3} align="baseline">
-        <Text fontFamily="heading" fontSize="1rem" color="lx.muted">
+        <Text fontSize="1rem" color="lx.muted" fontWeight={500}>
           {n}
         </Text>
-        <Text
-          fontFamily="heading"
-          fontWeight={600}
-          fontSize="1.5rem"
-          lineHeight={1.1}
-        >
+        <Text fontWeight={500} fontSize="1.5rem" lineHeight={1.1}>
           {title}
         </Text>
         {note && (
@@ -73,7 +68,7 @@ function QtyStepper({ value, onChange, label }) {
       spacing={0}
       border="1px solid"
       borderColor={value ? 'lx.ink' : 'lx.line'}
-      borderRadius="md"
+      borderRadius="0"
       bg="white"
     >
       <IconButton
@@ -245,19 +240,9 @@ function OrderCard() {
     >
       <Box mb="2.5rem">
         <Text
-          fontSize="xs"
-          fontWeight={700}
-          letterSpacing="0.12em"
-          textTransform="uppercase"
-          color="lx.brand"
-          mb="0.4rem"
-        >
-          New order
-        </Text>
-        <Text
           as="h1"
           fontFamily="heading"
-          fontWeight={600}
+          fontWeight={400}
           fontSize={{ base: '2rem', md: '2.75rem' }}
           lineHeight={1.05}
         >
@@ -308,18 +293,13 @@ function OrderCard() {
               bg="white"
               border="1px solid"
               borderColor="lx.line"
-              borderRadius="md"
+              borderRadius="0"
               p="1rem 1.25rem"
             >
               <HStack spacing={4}>
                 <Monogram name={order.launderer} size="3rem" />
                 <Box>
-                  <Text
-                    fontFamily="heading"
-                    fontWeight={600}
-                    fontSize="1.4rem"
-                    lineHeight={1.15}
-                  >
+                  <Text fontWeight={500} fontSize="1.4rem" lineHeight={1.15}>
                     {order.launderer}
                   </Text>
                   <HStack spacing={2} fontSize="sm" color="lx.muted">
@@ -329,7 +309,7 @@ function OrderCard() {
                         ? `${chosen.avgRating.toFixed(1)} (${chosen.reviewCount})`
                         : 'No reviews yet'}
                     </Text>
-                    <Text>· {catalog.length} items</Text>
+                    <Text>{catalog.length} items</Text>
                   </HStack>
                 </Box>
               </HStack>
@@ -382,12 +362,7 @@ function OrderCard() {
               >
                 {grouped.map(([type, rows]) => (
                   <Box key={type}>
-                    <Text
-                      fontFamily="heading"
-                      fontWeight={600}
-                      fontSize="1.2rem"
-                      mb="0.25rem"
-                    >
+                    <Text fontWeight={500} fontSize="1.2rem" mb="0.25rem">
                       {type}
                     </Text>
                     {rows.map((item) => {
@@ -439,7 +414,7 @@ function OrderCard() {
               >
                 {pending.count === 0
                   ? 'Add items'
-                  : `Add ${pending.count} item${pending.count === 1 ? '' : 's'} · ₹${pending.total}`}
+                  : `Add ${pending.count} item${pending.count === 1 ? '' : 's'}, ₹${pending.total}`}
               </Button>
             </>
           )}
@@ -476,11 +451,11 @@ function OrderSummary({ order, onClear, onCheckout }) {
       bg="white"
       border="1px solid"
       borderColor="lx.ink"
-      borderRadius="md"
+      borderRadius="0"
       p="1.25rem"
     >
       <Flex justify="space-between" align="baseline" mb="0.25rem">
-        <Text fontFamily="heading" fontWeight={600} fontSize="1.4rem">
+        <Text fontWeight={500} fontSize="1.4rem">
           Your order
         </Text>
         <Text fontSize="sm" color="lx.muted">
@@ -539,8 +514,7 @@ function OrderSummary({ order, onClear, onCheckout }) {
       >
         <Text fontWeight={600}>Subtotal</Text>
         <Text
-          fontFamily="heading"
-          fontWeight={600}
+          fontWeight={500}
           fontSize="1.6rem"
           sx={{ fontVariantNumeric: 'tabular-nums' }}
         >

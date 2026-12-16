@@ -13,7 +13,7 @@ function EmptyState({ title, description, action, onAction }) {
     <Box
       border="1px dashed"
       borderColor="gray.300"
-      borderRadius="0.75rem"
+      borderRadius="0"
       py="3rem"
       px="2rem"
       w="100%"
@@ -31,9 +31,9 @@ function EmptyState({ title, description, action, onAction }) {
           <Button
             mt={3}
             size="sm"
-            bg="#0B5D57"
+            bg="#1D3172"
             color="white"
-            _hover={{ bg: '#084A45' }}
+            _hover={{ bg: '#314A94' }}
             onClick={onAction}
           >
             {action}

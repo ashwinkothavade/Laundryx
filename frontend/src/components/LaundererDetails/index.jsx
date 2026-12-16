@@ -145,13 +145,13 @@ function LaundererDetails() {
         bg="white"
         border="1px solid"
         borderColor="lx.line"
-        borderRadius="4px"
+        borderRadius="0"
         p={{ base: '1.25rem', md: '2rem' }}
       >
         <Flex align="center" gap="1rem" mb="1.25rem">
           <Monogram name={userName} size="3.5rem" />
           <Box flex="1" minW={0}>
-            <Text fontFamily="heading" fontSize="1.6rem" lineHeight="1.1">
+            <Text fontSize="1.6rem" lineHeight="1.1" fontWeight={500}>
               {userName}
             </Text>
             <Text fontSize="sm" color="lx.muted">
@@ -170,13 +170,7 @@ function LaundererDetails() {
             borderTop="1px solid"
             borderColor="lx.line"
           >
-            <Text
-              fontSize="xs"
-              letterSpacing="0.08em"
-              textTransform="uppercase"
-              color="lx.muted"
-              pt="0.2rem"
-            >
+            <Text fontSize="xs" color="lx.muted" pt="0.2rem">
               Username
             </Text>
             <Text fontWeight={500} textAlign="right" wordBreak="break-word">
@@ -190,13 +184,7 @@ function LaundererDetails() {
             borderTop="1px solid"
             borderColor="lx.line"
           >
-            <Text
-              fontSize="xs"
-              letterSpacing="0.08em"
-              textTransform="uppercase"
-              color="lx.muted"
-              pt="0.2rem"
-            >
+            <Text fontSize="xs" color="lx.muted" pt="0.2rem">
               Phone
             </Text>
             <Text fontWeight={500} textAlign="right" wordBreak="break-word">
@@ -210,13 +198,7 @@ function LaundererDetails() {
             borderTop="1px solid"
             borderColor="lx.line"
           >
-            <Text
-              fontSize="xs"
-              letterSpacing="0.08em"
-              textTransform="uppercase"
-              color="lx.muted"
-              pt="0.2rem"
-            >
+            <Text fontSize="xs" color="lx.muted" pt="0.2rem">
               Email
             </Text>
             <Text fontWeight={500} textAlign="right" wordBreak="break-word">
@@ -296,9 +278,9 @@ function LaundererDetails() {
                 <Button
                   type="submit"
                   form="launderer-profile-form"
-                  bg="#0B5D57"
+                  bg="#1D3172"
                   color="white"
-                  _hover={{ bg: '#084A45' }}
+                  _hover={{ bg: '#314A94' }}
                   isLoading={isPending('save-profile')}
                   loadingText="Saving"
                   isDisabled={busy}
@@ -308,9 +290,9 @@ function LaundererDetails() {
               </>
             ) : (
               <Button
-                bg="#0B5D57"
+                bg="#1D3172"
                 color="white"
-                _hover={{ bg: '#084A45' }}
+                _hover={{ bg: '#314A94' }}
                 onClick={() => setIsEditMode(true)}
               >
                 Edit details

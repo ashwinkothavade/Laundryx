@@ -11,3 +11,4 @@ interview-prep/*
 # Logs / OS cruft
 *.log
 .DS_Store
+.hallmark/

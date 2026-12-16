@@ -20,7 +20,7 @@ function Pager({ page, limit, total, totalPages, loading, onChange, noun }) {
       <Text fontSize="sm" color="gray.500">
         {total} {noun}
         {loading && (
-          <Spinner size="xs" ml="0.5rem" color="#0B5D57" speed="0.7s" />
+          <Spinner size="xs" ml="0.5rem" color="#1D3172" speed="0.7s" />
         )}
       </Text>
     );
@@ -31,7 +31,7 @@ function Pager({ page, limit, total, totalPages, loading, onChange, noun }) {
       <Text fontSize="sm" color="gray.500">
         {first} to {last} of {total} {noun}
         {loading && (
-          <Spinner size="xs" ml="0.5rem" color="#0B5D57" speed="0.7s" />
+          <Spinner size="xs" ml="0.5rem" color="#1D3172" speed="0.7s" />
         )}
       </Text>
       <HStack spacing={2}>

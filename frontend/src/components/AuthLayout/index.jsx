@@ -23,8 +23,8 @@ export default function AuthLayout({ title, statement, children }) {
           direction="column"
           justify="center"
           flex="1"
-          bg="lx.ink"
-          color="white"
+          bg="lx.brand"
+          color="lx.paper"
           px="4rem"
           gap="2.5rem"
         >
@@ -45,7 +45,7 @@ export default function AuthLayout({ title, statement, children }) {
                 borderTop="1px solid"
                 borderColor="whiteAlpha.300"
               >
-                <Text color="#74B0A9" fontSize="0.8rem" pt="0.2rem">
+                <Text color="lx.paper" fontSize="0.8rem" pt="0.2rem">
                   0{i + 1}
                 </Text>
                 <Text color="whiteAlpha.800">{p}</Text>

@@ -33,7 +33,7 @@ function AdminFeedback() {
   if (loading && data.feedback.length === 0) {
     return (
       <Center py="3rem">
-        <Spinner color="#0B5D57" />
+        <Spinner color="#1D3172" />
       </Center>
     );
   }
@@ -58,7 +58,7 @@ function AdminFeedback() {
           key={f._id}
           border="1px solid"
           borderColor="lx.line"
-          borderRadius="4px"
+          borderRadius="0"
           p="0.9rem 1.1rem"
           bg="white"
         >
@@ -76,7 +76,7 @@ function AdminFeedback() {
               <Text as="span" color="lx.amber">
                 {'★'.repeat(f.rating)}
               </Text>
-              {'☆'.repeat(5 - f.rating)} ·{' '}
+              {'☆'.repeat(5 - f.rating)},{' '}
               {new Date(f.createdAt).toLocaleString()}
             </Text>
           </Flex>

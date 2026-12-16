@@ -97,7 +97,7 @@ function RescheduleModal({ isOpen, onClose, order, onRescheduled }) {
           {order && (
             <Text fontSize="sm" fontWeight={400} color="gray.500">
               Currently {formatDate(order.pickupDate)}, {order.pickupTime}{' '}
-              pickup · {order.deliveryTime} delivery
+              pickup, {order.deliveryTime} delivery
             </Text>
           )}
         </ModalHeader>
@@ -137,9 +137,9 @@ function RescheduleModal({ isOpen, onClose, order, onRescheduled }) {
             Cancel
           </Button>
           <Button
-            bg="#0B5D57"
+            bg="#1D3172"
             color="white"
-            _hover={{ bg: '#084A45' }}
+            _hover={{ bg: '#314A94' }}
             isLoading={saving}
             isDisabled={unchanged || incomplete}
             onClick={submit}
