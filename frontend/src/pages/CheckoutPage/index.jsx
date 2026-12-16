@@ -36,7 +36,7 @@ function CheckoutPage() {
             Schedule Your Order
           </Text>
           <Text color="gray.500" fontSize="sm">
-            Step 2 of 2 — pick a pickup and delivery slot
+            Step 2 of 2: pick a pickup and delivery slot
           </Text>
         </Stack>
       </Center>

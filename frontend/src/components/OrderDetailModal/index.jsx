@@ -329,7 +329,7 @@ function OrderDetailModal({
               </SimpleGrid>
               <Text fontSize="xs" color="gray.500" mt="0.6rem">
                 {selfDropoff
-                  ? 'Self drop-off — the student brings and collects the laundry.'
+                  ? 'Self drop-off: the student brings and collects the laundry.'
                   : 'Home pickup and delivery.'}
               </Text>
             </Section>

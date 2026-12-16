@@ -266,10 +266,10 @@ export default function LoginForm() {
         </form>
       </Flex>
       <Text textAlign="center" fontSize={['1.1rem', '1.2rem']}>
-        Don't have an account?{' '}
+        Don’t have an account?{' '}
         <span
           style={{
-            color: '#0B5D57',
+            color: 'var(--chakra-colors-lx-brand)',
             fontWeight: 600,
             textDecoration: 'underline',
           }}

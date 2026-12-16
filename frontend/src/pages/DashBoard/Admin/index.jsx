@@ -701,7 +701,7 @@ function AdminDashboard() {
                             </Button>
                           </HStack>
                         ) : (
-                          <Text color="gray.400">—</Text>
+                          <Text color="gray.400">None</Text>
                         )}
                       </Td>
                       <Td>
@@ -1056,7 +1056,7 @@ function AdminDashboard() {
                   </Wrap>
                   {LAUNDERER_OWNED.includes(key) ? (
                     <Text fontSize="xs" color="gray.500">
-                      View only — managed by launderers.
+                      View only, managed by launderers.
                     </Text>
                   ) : (
                     <HStack maxW="24rem">

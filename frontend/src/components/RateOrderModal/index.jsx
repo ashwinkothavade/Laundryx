@@ -62,6 +62,12 @@ function RateOrderModal({ isOpen, onClose, order, onRated }) {
       if (onRated) onRated(order._id);
       onClose();
     } catch (err) {
+      // The orders list cannot know which orders were reviewed in an earlier
+      // session, so a 409 is how we learn it: stop offering Rate for it.
+      if (err.response?.status === 409) {
+        if (onRated) onRated(order._id);
+        onClose();
+      }
       toast({
         position: 'top',
         title: 'Could not submit review',
