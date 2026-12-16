@@ -18,7 +18,7 @@ import { createFeedback, getMyFeedback } from '../../utils/apis';
 import { getApiErrorMessage } from '../../utils/errors';
 import Dropdown from '../Dropdown';
 
-const BRAND = '#1D3172';
+const BRAND = '#584BAC';
 
 // Private feedback about a launderer you have used. It goes to the admins, not
 // onto the launderer's public profile — that is what a rating on an order is
@@ -104,7 +104,7 @@ function StudentFeedback() {
       <Box
         border="1px solid"
         borderColor="lx.line"
-        borderRadius="0"
+        borderRadius="0.6rem"
         p={{ base: '1.25rem', md: '2rem' }}
         bg="white"
       >
@@ -117,7 +117,7 @@ function StudentFeedback() {
         </Text>
 
         {launderers.length === 0 ? (
-          <Alert status="info" borderRadius="0" fontSize="sm">
+          <Alert status="info" borderRadius="0.6rem" fontSize="sm">
             <AlertIcon />
             You can leave feedback once you have placed an order with a
             launderer.
@@ -147,7 +147,7 @@ function StudentFeedback() {
                 >
                   <AiFillStar
                     size={28}
-                    color={n <= (hover || rating) ? '#1D3172' : '#CEC6B8'}
+                    color={n <= (hover || rating) ? '#584BAC' : '#E2E2E2'}
                   />
                 </Box>
               ))}
@@ -163,7 +163,7 @@ function StudentFeedback() {
               <Button
                 bg={BRAND}
                 color="white"
-                _hover={{ bg: '#314A94' }}
+                _hover={{ bg: '#473A93' }}
                 onClick={submit}
                 isLoading={sending}
                 loadingText="Sending"
@@ -186,7 +186,7 @@ function StudentFeedback() {
                 key={f._id}
                 border="1px solid"
                 borderColor="lx.line"
-                borderRadius="0"
+                borderRadius="0.6rem"
                 p="0.9rem 1.1rem"
                 bg="white"
               >

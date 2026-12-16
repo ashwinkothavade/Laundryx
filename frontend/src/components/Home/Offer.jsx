@@ -40,8 +40,7 @@ function Heading({ children }) {
     <Box mb="2rem">
       <Text
         as="h2"
-        fontFamily="heading"
-        fontWeight={400}
+        fontWeight={700}
         fontSize={{ base: '2rem', md: '2.6rem' }}
         lineHeight={1.1}
       >
@@ -68,7 +67,7 @@ export default function Offer() {
         <Grid
           templateColumns={{ base: '1fr', md: 'repeat(3, 1fr)' }}
           borderTop="1px solid"
-          borderColor="lx.ink"
+          borderColor="lx.brand"
         >
           {SERVICES.map(([title, body], i) => (
             <Box
@@ -102,8 +101,7 @@ export default function Offer() {
           <Box mb="2.5rem">
             <Text
               as="h2"
-              fontFamily="heading"
-              fontWeight={400}
+              fontWeight={700}
               fontSize={{ base: '2rem', md: '2.6rem' }}
               lineHeight={1.1}
             >
@@ -122,7 +120,6 @@ export default function Offer() {
                 pt="1rem"
               >
                 <Text
-                  fontFamily="heading"
                   fontSize="3rem"
                   lineHeight={1}
                   color="lx.paper"

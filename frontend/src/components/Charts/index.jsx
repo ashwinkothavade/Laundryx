@@ -25,28 +25,28 @@ import PropTypes from 'prop-types';
 //   - values are never locked behind a tooltip — a table view twin exists
 //   - text wears text colours, never the series colour
 
-export const BRAND = '#1D3172';
-export const ACCENT = '#1D3172';
+export const BRAND = '#584BAC';
+export const ACCENT = '#584BAC';
 const SURFACE = '#ffffff';
-const GRID = '#ECE4D5';
+const GRID = '#F3EFFA';
 
 // Brand-derived categorical palette, validated for CVD separation. Identity is
 // always reinforced with a direct value label, never colour alone.
 export const CATEGORY_COLORS = {
-  customer: '#1D3172',
-  launderer: '#1D3172',
-  admin: '#5568A8',
+  customer: '#584BAC',
+  launderer: '#584BAC',
+  admin: '#7260B4',
 };
 
 // An ordered single-hue ramp for ordered categories (the order funnel, rating
 // bands). Validated light->dark: monotone lightness, visible step gaps, and a
 // light end that still clears the surface.
 export const ORDINAL_PURPLE = [
-  '#A9B4D6',
-  '#7F8FC4',
-  '#5568A8',
-  '#314A94',
-  '#15245A',
+  '#AFA2D9',
+  '#9080C8',
+  '#7260B4',
+  '#473A93',
+  '#38296B',
 ];
 
 export const formatINR = (n) =>
@@ -83,8 +83,8 @@ const useMeasure = () => {
 export function ChartCard({ title, subtitle, action, children }) {
   return (
     <Box
-      border="1px solid #CEC6B8"
-      borderRadius="0"
+      border="1px solid #E2E2E2"
+      borderRadius="0.6rem"
       p={{ base: '1rem', md: '1.25rem' }}
       bg={SURFACE}
       boxShadow="none"
@@ -208,7 +208,7 @@ export function Legend({ items }) {
     <HStack spacing={4} wrap="wrap" mt="0.75rem">
       {items.map((it) => (
         <HStack key={it.label} spacing={2}>
-          <Box w="0.75rem" h="0.75rem" borderRadius="0" bg={it.color} />
+          <Box w="0.75rem" h="0.75rem" borderRadius="0.6rem" bg={it.color} />
           <Text fontSize="xs" color="gray.600">
             {it.label}
           </Text>
@@ -338,7 +338,7 @@ export function TrendArea({ data, color, format, height }) {
                 y={plotH * (1 - f) + 4}
                 textAnchor="end"
                 fontSize="10"
-                fill="#B8AD9C"
+                fill="#B5B5C2"
                 style={{ fontVariantNumeric: 'tabular-nums' }}
               >
                 {format(Math.round(top * f))}
@@ -384,14 +384,14 @@ export function TrendArea({ data, color, format, height }) {
               />
             )}
             {/* First and last date only — a label per point is unreadable. */}
-            <text x={0} y={plotH + 16} fontSize="10" fill="#B8AD9C">
+            <text x={0} y={plotH + 16} fontSize="10" fill="#B5B5C2">
               {data[0]?.label}
             </text>
             <text
               x={plotW}
               y={plotH + 16}
               fontSize="10"
-              fill="#B8AD9C"
+              fill="#B5B5C2"
               textAnchor="end"
             >
               {last?.label}
@@ -408,7 +408,7 @@ export function TrendArea({ data, color, format, height }) {
           color="white"
           px="0.6rem"
           py="0.3rem"
-          borderRadius="0"
+          borderRadius="0.6rem"
           fontSize="xs"
           pointerEvents="none"
           whiteSpace="nowrap"
@@ -531,7 +531,7 @@ export function SegmentedBar({ parts }) {
             <Box
               w="0.7rem"
               h="0.7rem"
-              borderRadius="0"
+              borderRadius="0.6rem"
               bg={p.color}
               flexShrink={0}
             />

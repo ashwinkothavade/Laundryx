@@ -48,7 +48,7 @@ export function Monogram({ name, size }) {
       justify="center"
       bg="lx.brand"
       color="white"
-      borderRadius="0"
+      borderRadius="0.6rem"
 
       fontWeight={500}
       fontSize={`calc(${size} * 0.5)`}
@@ -143,7 +143,7 @@ function LaundererProfile({
     >
       <DrawerOverlay bg="blackAlpha.500" />
       <DrawerContent bg="lx.paper" borderLeft="1px solid" borderColor="lx.line">
-        <DrawerCloseButton top="1rem" right="1rem" borderRadius="0" />
+        <DrawerCloseButton top="1rem" right="1rem" borderRadius="0.6rem" />
         <DrawerBody
           px={{ base: '1.25rem', md: '2rem' }}
           pt="3.5rem"
@@ -153,13 +153,7 @@ function LaundererProfile({
           <HStack spacing={4} align="flex-start" mb="1.5rem">
             <Monogram name={launderer.username} size="4rem" />
             <Box>
-              <Text
-                as="h2"
-                fontFamily="heading"
-                fontWeight={400}
-                fontSize="2rem"
-                lineHeight={1.1}
-              >
+              <Text as="h2" fontWeight={700} fontSize="2rem" lineHeight={1.1}>
                 {launderer.username}
               </Text>
               <HStack spacing={2} mt="0.4rem">
@@ -279,12 +273,7 @@ function LaundererProfile({
               <>
                 <Flex gap="1.5rem" align="center" mb="1.5rem">
                   <Box>
-                    <Text
-                      fontFamily="heading"
-                      fontWeight={400}
-                      fontSize="3rem"
-                      lineHeight={1}
-                    >
+                    <Text fontWeight={400} fontSize="3rem" lineHeight={1}>
                       {avg.toFixed(1)}
                     </Text>
                     <Text fontSize="xs" color="lx.muted">

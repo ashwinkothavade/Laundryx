@@ -37,7 +37,7 @@ import {
 import ItemTracker from '../ItemTracker';
 import OrderTimeline from '../OrderTimeline';
 
-const BRAND = '#1D3172';
+const BRAND = '#584BAC';
 
 // A titled block. Every part of the modal is one of these, so the eye learns
 // the shape once instead of parsing a new layout per section.
@@ -46,7 +46,7 @@ function Section({ title, hint, children }) {
     <Box
       border="1px solid"
       borderColor="gray.200"
-      borderRadius="0"
+      borderRadius="0.6rem"
       p={{ base: '0.9rem', md: '1.1rem' }}
       bg="white"
     >
@@ -91,7 +91,7 @@ function Leg({ icon, title, date, time, address }) {
   return (
     <Box
       bg="gray.50"
-      borderRadius="0"
+      borderRadius="0.6rem"
       p="0.85rem 1rem"
       border="1px solid"
       borderColor="gray.100"
@@ -230,7 +230,7 @@ function OrderDetailModal({
       <ModalOverlay bg="blackAlpha.600" backdropFilter="blur(2px)" />
       <ModalContent
         mx={{ base: 2, md: 0 }}
-        borderRadius="0"
+        borderRadius="0.6rem"
         overflow="hidden"
         bg="gray.50"
       >
@@ -273,7 +273,7 @@ function OrderDetailModal({
                 bg="purple.50"
                 border="1px solid"
                 borderColor="purple.100"
-                borderRadius="0"
+                borderRadius="0.6rem"
                 p="0.75rem 1rem"
               >
                 <Text fontSize="sm" fontWeight={600} color={BRAND}>
@@ -366,7 +366,7 @@ function OrderDetailModal({
           <Button
             bg={BRAND}
             color="white"
-            _hover={{ bg: '#314A94' }}
+            _hover={{ bg: '#473A93' }}
             onClick={onClose}
           >
             Close

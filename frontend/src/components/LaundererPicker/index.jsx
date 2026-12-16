@@ -31,7 +31,7 @@ function FilterToggle({ active, onClick, children }) {
       onClick={onClick}
       bg={active ? 'lx.ink' : 'transparent'}
       color={active ? 'white' : 'lx.ink'}
-      borderColor="lx.ink"
+      borderColor="lx.line"
       _hover={{ bg: active ? 'lx.ink' : 'white' }}
       aria-pressed={active}
     >
@@ -133,7 +133,7 @@ function LaundererPicker({ directory, loading, selected, onSelect }) {
         </Text>
       </HStack>
 
-      <Box borderTop="1px solid" borderColor="lx.ink">
+      <Box borderTop="1px solid" borderColor="lx.line">
         {visible.length === 0 && (
           <Text py="2rem" color="lx.muted">
             No launderers match these filters.

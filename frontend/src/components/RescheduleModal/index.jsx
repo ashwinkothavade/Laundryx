@@ -137,9 +137,9 @@ function RescheduleModal({ isOpen, onClose, order, onRescheduled }) {
             Cancel
           </Button>
           <Button
-            bg="#1D3172"
+            bg="#584BAC"
             color="white"
-            _hover={{ bg: '#314A94' }}
+            _hover={{ bg: '#473A93' }}
             isLoading={saving}
             isDisabled={unchanged || incomplete}
             onClick={submit}

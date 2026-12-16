@@ -400,7 +400,7 @@ function AdminDashboard() {
       <>
         <Navbar />
         <Center h="100vh">
-          <Spinner size="xl" color="#1D3172" />
+          <Spinner size="xl" color="#584BAC" />
         </Center>
       </>
     );
@@ -508,7 +508,7 @@ function AdminDashboard() {
                           label: o.launderer,
                           value: o.orders,
                         }))}
-                        defaultColor="#1D3172"
+                        defaultColor="#584BAC"
                       />
                     </ChartCard>
 
@@ -549,22 +549,22 @@ function AdminDashboard() {
                           {
                             label: 'Pending',
                             value: derived.statusCounts.pending,
-                            color: '#B8AD9C',
+                            color: '#B5B5C2',
                           },
                           {
                             label: 'Accepted',
                             value: derived.statusCounts.accepted,
-                            color: '#9A8F7E',
+                            color: '#A0A0AE',
                           },
                           {
                             label: 'Picked up',
                             value: derived.statusCounts.pickedup,
-                            color: '#1D3172',
+                            color: '#584BAC',
                           },
                           {
                             label: 'Delivered',
                             value: derived.statusCounts.delivered,
-                            color: '#1D3172',
+                            color: '#584BAC',
                           },
                         ]}
                       />
@@ -581,12 +581,12 @@ function AdminDashboard() {
                           {
                             label: 'Collected',
                             value: analytics.paidRevenue || 0,
-                            color: '#1D3172',
+                            color: '#584BAC',
                           },
                           {
                             label: 'Outstanding',
                             value: derived.outstanding,
-                            color: '#9A8F7E',
+                            color: '#A0A0AE',
                           },
                         ]}
                       />
@@ -868,8 +868,8 @@ function AdminDashboard() {
             {/* Coupons */}
             <TabPanel px={0}>
               <Box
-                border="1px solid #CEC6B8"
-                borderRadius="0"
+                border="1px solid #E2E2E2"
+                borderRadius="0.6rem"
                 p="1rem"
                 mb="1.5rem"
               >
@@ -920,9 +920,9 @@ function AdminDashboard() {
                     }
                   />
                   <Button
-                    bg="#1D3172"
+                    bg="#584BAC"
                     color="white"
-                    _hover={{ bg: '#314A94' }}
+                    _hover={{ bg: '#473A93' }}
                     onClick={createCoupon}
                   >
                     Create
@@ -998,8 +998,8 @@ function AdminDashboard() {
               {Object.entries(settings).map(([key, values]) => (
                 <Box
                   key={key}
-                  border="1px solid #CEC6B8"
-                  borderRadius="0"
+                  border="1px solid #E2E2E2"
+                  borderRadius="0.6rem"
                   p="1rem"
                   mb="1rem"
                 >
@@ -1071,9 +1071,9 @@ function AdminDashboard() {
                 />
                 <Button
                   size="sm"
-                  bg="#1D3172"
+                  bg="#584BAC"
                   color="white"
-                  _hover={{ bg: '#314A94' }}
+                  _hover={{ bg: '#473A93' }}
                   onClick={createList}
                 >
                   Create list
@@ -1091,7 +1091,7 @@ function StatCard({ label, value, help }) {
   return (
     <Stat
       borderTop="2px solid"
-      borderColor="lx.ink"
+      borderColor="lx.brand"
       pt="0.9rem"
       pb="0.5rem"
       px={0}
@@ -1100,12 +1100,7 @@ function StatCard({ label, value, help }) {
       <StatLabel color="lx.muted" fontWeight={500}>
         {label}
       </StatLabel>
-      <StatNumber
-        fontFamily="heading"
-        fontWeight={400}
-        fontSize="2.4rem"
-        lineHeight="1.15"
-      >
+      <StatNumber fontWeight={400} fontSize="2.4rem" lineHeight="1.15">
         {value}
       </StatNumber>
       {help && (
@@ -1137,7 +1132,7 @@ function SearchInput({ value, onChange, placeholder }) {
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        borderRadius="0"
+        borderRadius="0.6rem"
         bg="white"
       />
     </InputGroup>

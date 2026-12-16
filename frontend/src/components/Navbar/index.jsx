@@ -189,9 +189,8 @@ function Navbar() {
     >
       <Link to={isAuth ? '/dashboard' : '/'}>
         <Text
-          color="lx.ink"
-          fontFamily="heading"
-          fontWeight="400"
+          color="lx.brand"
+          fontWeight="800"
           fontSize={['1.5rem', '1.7rem', '2rem', '2.2rem']}
           ml={['20px', '30px', '40px', '50px']}
         >
@@ -205,7 +204,7 @@ function Navbar() {
             <Menu>
               <MenuButton
                 as={Button}
-                borderRadius="0"
+                borderRadius="0.6rem"
                 variant="ghost"
                 cursor="pointer"
                 position="relative"
@@ -213,9 +212,9 @@ function Navbar() {
                 <BiBell
                   className={unreadCount > 0 ? 'bell-icon' : ''}
                   size={28}
-                  color="#1D3172"
+                  color="#584BAC"
                   _hover={{
-                    color: '#1D3172',
+                    color: '#584BAC',
                   }}
                 />
                 {unreadCount > 0 && (
@@ -232,13 +231,17 @@ function Navbar() {
                   </Badge>
                 )}
               </MenuButton>
-              <MenuList border="2px solid #1D3172" borderRadius="0" p="1rem">
+              <MenuList
+                border="2px solid #584BAC"
+                borderRadius="0.6rem"
+                p="1rem"
+              >
                 {userNotifications.length > 0 ? (
                   <List spacing={3}>
                     {userNotifications.map((notification, index) => (
                       <ListItem key={index}>
                         <Flex align="center">
-                          <ListIcon as={BiBell} color="#1D3172" />
+                          <ListIcon as={BiBell} color="#584BAC" />
                           {notification.message}
                           <Button
                             size="md"
@@ -272,13 +275,13 @@ function Navbar() {
             </Flex>
             <Button
               colorScheme="gray"
-              borderRadius="0"
+              borderRadius="0.6rem"
               fontSize="1.1rem"
               px="2rem"
-              color="#1D3172"
+              color="#584BAC"
               _hover={{
-                bg: '#ECE4D5',
-                color: '#1D3172',
+                bg: '#F3EFFA',
+                color: '#584BAC',
               }}
               onClick={confirmLogout.onOpen}
             >
@@ -289,21 +292,21 @@ function Navbar() {
           <Flex>
             <Button
               variant="ghost"
-              borderRadius="0"
+              borderRadius="0.6rem"
               fontSize="1.1rem"
               px="2rem"
-              color="#1D3172"
+              color="#584BAC"
               onClick={() => navigate('/login')}
             >
               Log In
             </Button>
             <Button
-              bg="#1D3172"
+              bg="#584BAC"
               color="#ffffff"
               fontSize="1.1rem"
               px="2rem"
               ml="1.5rem"
-              _hover={{ bg: '#314A94' }}
+              _hover={{ bg: '#473A93' }}
               onClick={() => navigate('/signup')}
             >
               Sign Up
@@ -319,7 +322,7 @@ function Navbar() {
             as={IconButton}
             aria-label="Options"
             border="none"
-            icon={<GiHamburgerMenu size={30} color="#1D3172" />}
+            icon={<GiHamburgerMenu size={30} color="#584BAC" />}
             variant="outline"
             bg="transparent"
           />
@@ -331,9 +334,9 @@ function Navbar() {
                     <BiBell
                       className={unreadCount > 0 ? 'bell-icon' : ''}
                       size={24}
-                      color="#1D3172"
+                      color="#584BAC"
                       _hover={{
-                        color: '#1D3172',
+                        color: '#584BAC',
                       }}
                     />
                     {unreadCount > 0 && (
@@ -366,7 +369,7 @@ function Navbar() {
                         {userNotifications.map((notification, index) => (
                           <ListItem key={index}>
                             <Flex align="center">
-                              <ListIcon as={BiBell} color="#1D3172" />
+                              <ListIcon as={BiBell} color="#584BAC" />
                               {notification.message}
                               <Button
                                 size="md"
@@ -397,7 +400,7 @@ function Navbar() {
               </Drawer>
 
               <MenuItem
-                icon={<BiLogOut size={24} color="#1D3172" />}
+                icon={<BiLogOut size={24} color="#584BAC" />}
                 onClick={confirmLogout.onOpen}
               >
                 Logout
@@ -406,13 +409,13 @@ function Navbar() {
           ) : (
             <MenuList>
               <MenuItem
-                icon={<BiUserCheck size={24} color="#1D3172" />}
+                icon={<BiUserCheck size={24} color="#584BAC" />}
                 onClick={() => navigate('/login')}
               >
                 Log In
               </MenuItem>
               <MenuItem
-                icon={<BiUserPlus size={24} color="#1D3172" />}
+                icon={<BiUserPlus size={24} color="#584BAC" />}
                 onClick={() => navigate('/signup')}
               >
                 Sign Up
@@ -445,7 +448,7 @@ function Navbar() {
                 Stay signed in
               </Button>
               <Button
-                bg="#1D3172"
+                bg="#584BAC"
                 color="white"
                 _hover={{ bg: '#B3261E' }}
                 onClick={logOut}

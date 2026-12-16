@@ -9,7 +9,7 @@ function PreLoader() {
       height="100vh"
       gap="1rem"
     >
-      <Text fontFamily="heading" fontSize="2rem" color="lx.brand">
+      <Text fontSize="2rem" color="lx.brand">
         LaundriX
       </Text>
       <Spinner color="lx.brand" thickness="2px" />

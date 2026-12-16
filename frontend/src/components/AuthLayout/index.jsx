@@ -28,12 +28,7 @@ export default function AuthLayout({ title, statement, children }) {
           px="4rem"
           gap="2.5rem"
         >
-          <Text
-            fontFamily="heading"
-            fontSize="3rem"
-            lineHeight="1.1"
-            maxW="26rem"
-          >
+          <Text fontSize="3rem" lineHeight="1.1" maxW="26rem">
             {statement}
           </Text>
           <Box maxW="26rem">

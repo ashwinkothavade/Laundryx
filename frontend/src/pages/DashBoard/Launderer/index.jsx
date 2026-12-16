@@ -72,7 +72,7 @@ function LaundererDashboard() {
 
   const banner =
     approved === false ? (
-      <Alert status="warning" borderRadius="0">
+      <Alert status="warning" borderRadius="0.6rem">
         <AlertIcon />
         Your launderer account is pending admin approval. You can set up your
         catalog now, but students won’t see you or be able to place orders until

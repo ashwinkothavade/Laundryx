@@ -18,7 +18,7 @@ import PropTypes from 'prop-types';
 import { AiFillStar } from 'react-icons/ai';
 import { createReview } from '../../utils/apis';
 
-const BRAND = '#1D3172';
+const BRAND = '#584BAC';
 const LABELS = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
 
 function RateOrderModal({ isOpen, onClose, order, onRated }) {
@@ -102,14 +102,14 @@ function RateOrderModal({ isOpen, onClose, order, onRated }) {
                   aria-label={`${star} star${star === 1 ? '' : 's'}`}
                   aria-pressed={rating === star}
                   p="0.15rem"
-                  borderRadius="0"
+                  borderRadius="0.6rem"
                   _focusVisible={{ boxShadow: `0 0 0 3px ${BRAND}55` }}
                   onMouseEnter={() => setHover(star)}
                   onClick={() => setRating(star)}
                 >
                   <AiFillStar
                     size={40}
-                    color={shown >= star ? '#1D3172' : '#CEC6B8'}
+                    color={shown >= star ? '#584BAC' : '#E2E2E2'}
                   />
                 </Box>
               ))}
@@ -146,9 +146,9 @@ function RateOrderModal({ isOpen, onClose, order, onRated }) {
             Cancel
           </Button>
           <Button
-            bg="#1D3172"
+            bg="#584BAC"
             color="white"
-            _hover={{ bg: '#314A94' }}
+            _hover={{ bg: '#473A93' }}
             isLoading={submitting}
             isDisabled={rating < 1}
             onClick={submit}

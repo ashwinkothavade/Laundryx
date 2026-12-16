@@ -8,9 +8,8 @@ function PageTitle({ children }) {
   return (
     <Text
       as="h1"
-      fontFamily="heading"
-      fontWeight={400}
-      fontSize={{ base: '2rem', md: '2.6rem' }}
+      fontWeight={700}
+      fontSize={{ base: '1.7rem', md: '2.1rem' }}
       lineHeight={1.1}
       letterSpacing="-0.01em"
     >

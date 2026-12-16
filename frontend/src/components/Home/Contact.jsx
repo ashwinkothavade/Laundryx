@@ -87,8 +87,7 @@ function ContactSection() {
       <Box>
         <Text
           as="h2"
-          fontFamily="heading"
-          fontWeight={400}
+          fontWeight={700}
           fontSize={{ base: '2rem', md: '2.6rem' }}
           lineHeight={1.1}
           mb="1rem"

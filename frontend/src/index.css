@@ -1,16 +1,17 @@
-/* Hallmark · shape: app screen · genre: editorial · theme: Loom (deal 3/3, seed laundry-pickup-delivery-marketplace-c905·ffb32c47·2026-12-16·r0) · redesign: full
- * hero: Settled · nav: kept · footer: kept · imagery: the product (order ticket) · signature: the order ticket, ruled like a pattern book · loom: ecru
- * axes: light/roman-serif/cool · posture: committed · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E3 S4 R4 V4 · weakest: E, the dashboards still lean on Chakra defaults for secondary controls */
-@import url('./tokens.css');
-
 html,
 body {
   overflow-x: clip;
 }
 ::selection {
-  background: color-mix(in oklab, var(--color-accent) 22%, transparent);
+  background: rgba(88, 75, 172, 0.22);
 }
+html {
+  scrollbar-color: #9080c8 #ffffff;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
 @keyframes skew-y-shaking {
   0% {
     transform: skewY(-20deg);
@@ -36,19 +37,6 @@ body {
   animation: skew-y-shaking 1s infinite;
 }
 
-html {
-  scrollbar-color: var(--color-muted) var(--color-paper);
-}
-:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-button:active:not(:disabled) {
-  filter: brightness(0.94);
-}
-button:disabled {
-  cursor: not-allowed;
-}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
