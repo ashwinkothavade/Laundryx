@@ -2,6 +2,7 @@ const Notification = require('../models/notificationModel');
 const Order = require('../models/orderModel');
 const User = require('../models/userModel');
 const logger = require('../utils/logger');
+const { isNonEmptyString, isObjectId } = require('../utils/validators');
 // @desc    Get all notifications
 // @route   GET /notifications
 // @access  Private
@@ -71,6 +72,11 @@ const createNotification = async (req, resp) => {
     if (role === 'launderer') {
       // Notifying a student: the order must be one placed with this
       // launderer, which is also how we learn who the student is.
+      if (!isObjectId(orderId)) {
+        return resp
+          .status(400)
+          .json({ message: 'A valid orderId is required' });
+      }
       const order = await Order.findById(orderId).populate('user', 'username');
       if (!order) {
         return resp.status(404).json({ message: 'Order not found' });
@@ -86,6 +92,9 @@ const createNotification = async (req, resp) => {
       // from, so this cannot be used to message arbitrary accounts.
       // The client names a launderer; resolve it to the reference the order
       // actually holds before checking the relationship.
+      if (!isNonEmptyString(launderer)) {
+        return resp.status(400).json({ message: 'A launderer is required' });
+      }
       const laundererUser = await User.findOne({
         username: launderer,
         role: 'launderer',

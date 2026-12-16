@@ -2,6 +2,7 @@ const Review = require('../models/reviewModel');
 const Order = require('../models/orderModel');
 const User = require('../models/userModel');
 const logger = require('../utils/logger');
+const { isObjectId } = require('../utils/validators');
 
 // @desc    Create a review for a delivered order
 // @route   POST /reviews
@@ -19,6 +20,19 @@ const createReview = async (req, resp) => {
       return resp
         .status(400)
         .json({ message: 'orderId and a rating from 1 to 5 are required' });
+    }
+    if (!isObjectId(orderId)) {
+      return resp.status(400).json({ message: 'Invalid orderId' });
+    }
+    // Over the schema's 500-character cap this used to fail validation inside
+    // create() and come back as a 500.
+    if (
+      comment !== undefined &&
+      (typeof comment !== 'string' || comment.trim().length > 500)
+    ) {
+      return resp
+        .status(400)
+        .json({ message: 'Comment must be text of at most 500 characters' });
     }
     const order = await Order.findById(orderId);
     if (!order) {

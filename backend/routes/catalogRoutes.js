@@ -4,32 +4,34 @@ const router = Router();
 const catalogController = require('../controllers/catalogController');
 const {
   verifyUser,
-  verifyLaunderer,
+  verifyLaundererSetup,
 } = require('../middlewares/authMiddleware');
 
-// Launderer-managed catalog (owner only for writes).
+// Launderer-managed catalog (owner only for writes). Setup is allowed while
+// approval is pending, as the dashboard banner promises; the account must
+// still exist and still be a launderer.
 router.get(
   '/catalog/my',
   verifyUser,
-  verifyLaunderer,
+  verifyLaundererSetup,
   catalogController.getMyCatalog
 );
 router.post(
   '/catalog',
   verifyUser,
-  verifyLaunderer,
+  verifyLaundererSetup,
   catalogController.addCatalogItem
 );
 router.put(
   '/catalog/:id',
   verifyUser,
-  verifyLaunderer,
+  verifyLaundererSetup,
   catalogController.updateCatalogItem
 );
 router.delete(
   '/catalog/:id',
   verifyUser,
-  verifyLaunderer,
+  verifyLaundererSetup,
   catalogController.deleteCatalogItem
 );
 

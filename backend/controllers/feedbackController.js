@@ -4,6 +4,7 @@ const Notification = require('../models/notificationModel');
 const Order = require('../models/orderModel');
 const User = require('../models/userModel');
 const logger = require('../utils/logger');
+const { isNonEmptyString } = require('../utils/validators');
 
 // @desc    The launderers this student has ordered from, with the feedback
 //          they have already sent about each
@@ -65,6 +66,9 @@ const createFeedback = async (req, resp) => {
         .json({ message: 'Rating must be a whole number from 1 to 5' });
     }
 
+    if (!isNonEmptyString(launderer)) {
+      return resp.status(400).json({ message: 'A launderer is required' });
+    }
     const laundererUser = await User.findOne({
       username: launderer,
       role: 'launderer',

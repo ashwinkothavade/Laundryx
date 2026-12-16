@@ -70,6 +70,7 @@ import {
   removeSettingValue,
   upsertSetting,
 } from '../../../utils/apis';
+import { getApiErrorMessage } from '../../../utils/errors';
 import { useAsyncAction } from '../../../hooks/useAsyncAction';
 import Dropdown from '../../../components/Dropdown';
 
@@ -151,12 +152,9 @@ function AdminDashboard() {
     return 'pending';
   };
 
-  // Searching and filtering moved to the server with pagination: filtering a
+  // Searching and filtering happen on the server with pagination: filtering a
   // single page in the browser would only ever search the rows already on
   // screen, which looks like "no results" for anything further down.
-  const filteredUsers = users;
-  const filteredOrders = orders;
-  const filteredCatalog = catalog;
   // "Empty" and "nothing matched" need telling apart, and the rows on screen
   // can't do it: a filter that matches nothing leaves them empty too.
   const usersFiltered = userSearch.trim() !== '' || userRole !== 'all';
@@ -225,24 +223,45 @@ function AdminDashboard() {
     });
   };
 
-  // Just the three tables, for when a filter or a page changes.
+  // Bumped by every list request. A slow response for an older filter/page
+  // must not overwrite the newer one that already landed.
+  const listRequestId = useRef(0);
+
+  // Just the three tables, for when a filter or a page changes. Returns true
+  // when every table loaded.
   const loadLists = useCallback(async () => {
+    listRequestId.current += 1;
+    const id = listRequestId.current;
     setListLoading(true);
     const p = listParams();
-    const [u, o, c] = await Promise.allSettled([
+    const results = await Promise.allSettled([
       adminGetUsers(p.users),
       adminGetOrders(p.orders),
       adminGetCatalog(p.catalog),
     ]);
+    if (id !== listRequestId.current) return false;
+    const [u, o, c] = results;
     applyList(u, setUsers, setUsersMeta, 'users');
     applyList(o, setOrders, setOrdersMeta, 'orders');
     applyList(c, setCatalog, setCatalogMeta, 'items');
     setListLoading(false);
+    const failed = results.find((r) => r.status === 'rejected');
+    if (failed) {
+      notify(
+        'Could not load some data',
+        'error',
+        getApiErrorMessage(failed.reason)
+      );
+    }
+    return !failed;
   }, [listParams]);
 
+  // Returns true when nothing failed, so refresh() can report honestly.
   const loadAll = async () => {
+    listRequestId.current += 1;
+    const id = listRequestId.current;
     const p = listParams();
-    const [a, u, o, c, s, cp] = await Promise.allSettled([
+    const results = await Promise.allSettled([
       adminGetAnalytics(),
       adminGetUsers(p.users),
       adminGetOrders(p.orders),
@@ -250,13 +269,42 @@ function AdminDashboard() {
       getSettings(),
       adminListCoupons(),
     ]);
+    const [a, u, o, c, s, cp] = results;
     if (a.status === 'fulfilled') setAnalytics(a.value.data.analytics);
-    applyList(u, setUsers, setUsersMeta, 'users');
-    applyList(o, setOrders, setOrdersMeta, 'orders');
-    applyList(c, setCatalog, setCatalogMeta, 'items');
+    if (id === listRequestId.current) {
+      applyList(u, setUsers, setUsersMeta, 'users');
+      applyList(o, setOrders, setOrdersMeta, 'orders');
+      applyList(c, setCatalog, setCatalogMeta, 'items');
+    }
     if (s.status === 'fulfilled') setSettings(s.value.data.settings);
     if (cp.status === 'fulfilled') setCoupons(cp.value.data.coupons);
     setLoading(false);
+    const failed = results.find((r) => r.status === 'rejected');
+    if (failed) {
+      notify(
+        'Could not load some data',
+        'error',
+        getApiErrorMessage(failed.reason)
+      );
+    }
+    return !failed;
+  };
+
+  // After a user mutation the totals, pager and analytics are stale, and a
+  // row may no longer match the active filter. Re-query rather than patching
+  // local state; if the page just emptied, go back one page (the page effect
+  // then reloads).
+  const reloadAfterUserChange = async (pageEmptied = false) => {
+    adminGetAnalytics()
+      .then((res) => setAnalytics(res.data.analytics))
+      .catch(() => {
+        // Stale analytics are corrected by the next refresh.
+      });
+    if (pageEmptied && usersPage > 1) {
+      setUsersPage(usersPage - 1);
+      return;
+    }
+    await loadLists();
   };
 
   // Re-query when a filter or page changes. Debounced, so typing in a search
@@ -286,9 +334,9 @@ function AdminDashboard() {
 
   const refresh = async () => {
     setRefreshing(true);
-    await loadAll();
+    const ok = await loadAll();
     setRefreshing(false);
-    notify('Dashboard refreshed', 'success');
+    if (ok) notify('Dashboard refreshed', 'success');
   };
 
   const createCoupon = async () => {
@@ -330,6 +378,7 @@ function AdminDashboard() {
       const res = await adminUpdateUserRole(id, role);
       setUsers((prev) => prev.map((u) => (u._id === id ? res.data.user : u)));
       notify('Role updated', 'success');
+      await reloadAfterUserChange();
     } catch (err) {
       notify(
         'Could not update role',
@@ -344,6 +393,7 @@ function AdminDashboard() {
       await adminDeleteUser(id);
       setUsers((prev) => prev.filter((u) => u._id !== id));
       notify('User deleted', 'success');
+      await reloadAfterUserChange(users.length === 1);
     } catch (err) {
       notify(
         'Could not delete user',
@@ -358,6 +408,7 @@ function AdminDashboard() {
       const res = await adminSetApproval(id, approved);
       setUsers((prev) => prev.map((u) => (u._id === id ? res.data.user : u)));
       notify(approved ? 'Launderer approved' : 'Approval revoked', 'success');
+      await reloadAfterUserChange();
     } catch (err) {
       notify(
         'Could not update approval',
@@ -649,7 +700,7 @@ function AdminDashboard() {
                   </Tr>
                 </Thead>
                 <Tbody>
-                  {filteredUsers.map((u) => (
+                  {users.map((u) => (
                     <Tr key={u._id}>
                       <Td>{u.username}</Td>
                       <Td>{u.email}</Td>
@@ -720,7 +771,7 @@ function AdminDashboard() {
                   ))}
                 </Tbody>
               </ScrollTable>
-              {filteredUsers.length === 0 && (
+              {users.length === 0 && (
                 <Text color="gray.500" mt="1rem">
                   {usersFiltered
                     ? 'No users match your filters.'
@@ -787,7 +838,7 @@ function AdminDashboard() {
                   </Tr>
                 </Thead>
                 <Tbody>
-                  {filteredOrders.map((o) => (
+                  {orders.map((o) => (
                     <Tr key={o._id}>
                       <Td>{o.user?.username || '—'}</Td>
                       <Td>{o.launderer?.username}</Td>
@@ -817,7 +868,7 @@ function AdminDashboard() {
                   ))}
                 </Tbody>
               </ScrollTable>
-              {filteredOrders.length === 0 && (
+              {orders.length === 0 && (
                 <Text color="gray.500" mt="1rem">
                   {ordersFiltered
                     ? 'No orders match your filters.'
@@ -859,7 +910,7 @@ function AdminDashboard() {
                   </Tr>
                 </Thead>
                 <Tbody>
-                  {filteredCatalog.map((c) => (
+                  {catalog.map((c) => (
                     <Tr key={c._id}>
                       <Td>{c.launderer?.username || '—'}</Td>
                       <Td>{c.clothingType}</Td>
@@ -869,7 +920,7 @@ function AdminDashboard() {
                   ))}
                 </Tbody>
               </ScrollTable>
-              {filteredCatalog.length === 0 && (
+              {catalog.length === 0 && (
                 <Text color="gray.500" mt="1rem">
                   {catalogFiltered
                     ? 'No items match your search.'
@@ -936,7 +987,9 @@ function AdminDashboard() {
                     bg="#584BAC"
                     color="white"
                     _hover={{ bg: '#473A93' }}
-                    onClick={createCoupon}
+                    isLoading={isPending('create-coupon')}
+                    isDisabled={busy}
+                    onClick={() => run('create-coupon', createCoupon)}
                   >
                     Create
                   </Button>
@@ -1059,7 +1112,10 @@ function AdminDashboard() {
                             [key]: e.target.value,
                           }))
                         }
-                        onKeyDown={(e) => e.key === 'Enter' && addValue(key)}
+                        onKeyDown={(e) =>
+                          e.key === 'Enter' &&
+                          run(`add-${key}`, () => addValue(key))
+                        }
                       />
                       <Button
                         size="sm"
@@ -1080,14 +1136,18 @@ function AdminDashboard() {
                   placeholder="New list name (e.g. hostels)"
                   value={newKey}
                   onChange={(e) => setNewKey(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && createList()}
+                  onKeyDown={(e) =>
+                    e.key === 'Enter' && run('create-list', createList)
+                  }
                 />
                 <Button
                   size="sm"
                   bg="#584BAC"
                   color="white"
                   _hover={{ bg: '#473A93' }}
-                  onClick={createList}
+                  isLoading={isPending('create-list')}
+                  isDisabled={busy}
+                  onClick={() => run('create-list', createList)}
                 >
                   Create list
                 </Button>
@@ -1159,19 +1219,5 @@ SearchInput.propTypes = {
 };
 
 SearchInput.defaultProps = { placeholder: 'Search…' };
-
-function ResultCount({ shown, total, noun }) {
-  return (
-    <Text fontSize="sm" color="gray.500" ml={{ md: 'auto' }}>
-      {shown === total ? `${total} ${noun}` : `${shown} of ${total} ${noun}`}
-    </Text>
-  );
-}
-
-ResultCount.propTypes = {
-  shown: PropTypes.number.isRequired,
-  total: PropTypes.number.isRequired,
-  noun: PropTypes.string.isRequired,
-};
 
 export default AdminDashboard;

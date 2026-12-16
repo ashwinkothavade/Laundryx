@@ -6,6 +6,7 @@ const {
 const Order = require('../models/orderModel');
 const WebhookEvent = require('../models/webhookEventModel');
 const logger = require('../utils/logger');
+const { isObjectId } = require('../utils/validators');
 
 // Lazily create the Razorpay client on first use. Building it at module load
 // throws when the keys are unset, which would crash the entire server at boot
@@ -45,6 +46,9 @@ const createOrder = async (req, resp) => {
     if (!orderId) {
       return resp.status(400).json({ message: 'orderId is required' });
     }
+    if (!isObjectId(orderId)) {
+      return resp.status(400).json({ message: 'Invalid orderId' });
+    }
 
     const order = await Order.findById(orderId);
     if (!order) {
@@ -66,6 +70,19 @@ const createOrder = async (req, resp) => {
         orderTotal: order.orderTotal,
       });
       return resp.status(422).json({ message: 'Order total is not payable' });
+    }
+
+    // Reuse the checkout already opened for this order. Overwriting the
+    // stored id on every call stranded a captured payment: paying the first of
+    // two open checkouts left the webhook and /payment/validate looking up
+    // the second id. The total never changes after creation, so the amount
+    // is the same one the existing Razorpay order was created with.
+    if (order.razorpayOrderId) {
+      return resp.json({
+        id: order.razorpayOrderId,
+        amount,
+        currency: 'INR',
+      });
     }
 
     const rzpOrder = await getRazorpay().orders.create({

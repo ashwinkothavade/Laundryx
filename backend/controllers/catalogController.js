@@ -1,6 +1,13 @@
 const CatalogItem = require('../models/catalogModel');
 const User = require('../models/userModel');
 const logger = require('../utils/logger');
+const { isObjectId } = require('../utils/validators');
+
+// Upper bound on a single item price, so 1e308 cannot reach the database or
+// overflow order totals.
+const MAX_PRICE = 100000;
+const validPrice = (p) =>
+  typeof p === 'number' && Number.isFinite(p) && p >= 0 && p <= MAX_PRICE;
 
 // @desc    Get the authenticated launderer's own catalog
 // @route   GET /catalog/my
@@ -61,7 +68,7 @@ const addCatalogItem = async (req, resp) => {
         message: 'clothingType, washType and price are required',
       });
     }
-    if (typeof price !== 'number' || price < 0) {
+    if (!validPrice(price)) {
       return resp.status(400).json({ message: 'Invalid price' });
     }
     const item = await CatalogItem.create({
@@ -88,6 +95,9 @@ const addCatalogItem = async (req, resp) => {
 // @access  Private (launderer)
 const updateCatalogItem = async (req, resp) => {
   try {
+    if (!isObjectId(req.params.id)) {
+      return resp.status(400).json({ message: 'Invalid id' });
+    }
     const item = await CatalogItem.findById(req.params.id);
     if (!item) {
       return resp.status(404).json({ message: 'Catalog item not found' });
@@ -101,7 +111,7 @@ const updateCatalogItem = async (req, resp) => {
     if (clothingType !== undefined) item.clothingType = clothingType;
     if (washType !== undefined) item.washType = washType;
     if (price !== undefined) {
-      if (typeof price !== 'number' || price < 0) {
+      if (!validPrice(price)) {
         return resp.status(400).json({ message: 'Invalid price' });
       }
       item.price = price;
@@ -127,6 +137,9 @@ const updateCatalogItem = async (req, resp) => {
 // @access  Private (launderer)
 const deleteCatalogItem = async (req, resp) => {
   try {
+    if (!isObjectId(req.params.id)) {
+      return resp.status(400).json({ message: 'Invalid id' });
+    }
     const item = await CatalogItem.findById(req.params.id);
     if (!item) {
       return resp.status(404).json({ message: 'Catalog item not found' });

@@ -11,7 +11,7 @@ import {
   Text,
   useToast,
 } from '@chakra-ui/react';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { HiArrowLongRight } from 'react-icons/hi2';
 import { MdAdd, MdRemove } from 'react-icons/md';
@@ -141,21 +141,31 @@ function OrderCard() {
       .finally(() => setLoadingDirectory(false));
   }, []);
 
+  // Only the latest request may write the catalog: switching launderer
+  // quickly must not leave the earlier launderer's (slower) items on screen,
+  // which would be priced and ordered against the wrong launderer.
+  const catalogRequest = useRef(0);
+
   // Load the chosen launderer's catalog whenever the selection changes.
   const loadCatalog = async (username) => {
+    catalogRequest.current += 1;
+    const id = catalogRequest.current;
     if (!username) {
       setCatalog([]);
+      setLoadingCatalog(false);
       return;
     }
     setLoadingCatalog(true);
     try {
       const res = await getLaundererCatalog(username);
+      if (id !== catalogRequest.current) return;
       setCatalog(res.data.items || []);
     } catch (err) {
+      if (id !== catalogRequest.current) return;
       setCatalog([]);
       handleToast('Could not load this launderer’s catalog', '', 'error');
     } finally {
-      setLoadingCatalog(false);
+      if (id === catalogRequest.current) setLoadingCatalog(false);
     }
   };
 

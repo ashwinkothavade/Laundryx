@@ -18,6 +18,7 @@ import {
 import React, { useEffect, useState } from 'react';
 import { MdDelete, MdEdit, MdCheck, MdClose } from 'react-icons/md';
 import PageTitle from '../PageTitle';
+import EmptyState from '../EmptyState';
 import {
   addCatalogItem,
   deleteCatalogItem,
@@ -31,6 +32,7 @@ const emptyForm = { clothingType: '', washType: '', price: '' };
 function LaundererCatalog() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState(emptyForm);
@@ -48,11 +50,13 @@ function LaundererCatalog() {
     });
 
   const loadCatalog = async () => {
+    setLoadFailed(false);
     try {
       const res = await getMyCatalog();
       setItems(res.data.items);
     } catch (err) {
-      notify('Could not load your catalog', 'error');
+      // "No items yet" would be a lie here and invite re-adding everything.
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -145,6 +149,23 @@ function LaundererCatalog() {
       <Center w="100%" py="4rem">
         <Spinner size="xl" color="#584BAC" />
       </Center>
+    );
+  }
+
+  if (loadFailed) {
+    return (
+      <Stack w="100%" maxW="60rem" gap={8} px={{ base: '0.5rem', md: '1rem' }}>
+        <PageTitle>Your catalog</PageTitle>
+        <EmptyState
+          title="Could not load your catalog"
+          description="Check your connection and try again."
+          action="Retry"
+          onAction={() => {
+            setLoading(true);
+            loadCatalog();
+          }}
+        />
+      </Stack>
     );
   }
 
@@ -270,7 +291,11 @@ function LaundererCatalog() {
                       size="sm"
                       colorScheme="green"
                       icon={<MdCheck />}
-                      onClick={() => saveEdit(item._id)}
+                      isLoading={isPending(`save-${item._id}`)}
+                      isDisabled={busy}
+                      onClick={() =>
+                        run(`save-${item._id}`, () => saveEdit(item._id))
+                      }
                     />
                     <IconButton
                       aria-label="Cancel"
@@ -303,7 +328,11 @@ function LaundererCatalog() {
                       colorScheme="red"
                       variant="ghost"
                       icon={<MdDelete size={20} />}
-                      onClick={() => handleDelete(item._id)}
+                      isLoading={isPending(`delete-${item._id}`)}
+                      isDisabled={busy}
+                      onClick={() =>
+                        run(`delete-${item._id}`, () => handleDelete(item._id))
+                      }
                     />
                   </HStack>
                 </>

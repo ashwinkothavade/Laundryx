@@ -35,6 +35,7 @@ import { GiHamburgerMenu } from 'react-icons/gi';
 import { IoIosClose } from 'react-icons/io';
 import { Link, useNavigate } from 'react-router-dom';
 import useAuthStore from '../Store/AuthStore';
+import useOrderStore from '../Store/OrderStore';
 import { deleteNotif, fetchNotifs, logout } from '../../utils/apis';
 import { getApiErrorMessage } from '../../utils/errors';
 
@@ -90,15 +91,10 @@ function Navbar() {
     const fetchNotifications = async () => {
       try {
         const response = await fetchNotifs();
-        if (
-          !response.data.notifications ||
-          response.data.notifications.length === 0
-        ) {
-          console.log('No notifs');
-          return;
-        }
-        updateUserNotifications(response.data.notifications);
-        setUnreadCount(response.data.unreadCount);
+        // An empty list still has to overwrite what is stored, or notifications
+        // the server has since removed keep showing from the persisted copy.
+        updateUserNotifications(response.data.notifications || []);
+        setUnreadCount(response.data.unreadCount || 0);
       } catch (error) {
         console.error('Error fetching notifications', error);
       }
@@ -115,6 +111,10 @@ function Navbar() {
     removeAuth();
     clearUserNotifications();
     setUnreadCount(0);
+    // The cart, chosen launderer and addresses belong to the account that
+    // built them; the next login in this tab must not inherit them.
+    useOrderStore.getState().clearSchedule();
+    useOrderStore.getState().clearItems();
     setUserName(null);
     setUserRole(null);
     setUserEmail(null);
@@ -160,13 +160,15 @@ function Navbar() {
     }
   };
 
-  const deleteNotification = async (id) => {
+  const deleteNotification = async (n) => {
     try {
-      const response = await deleteNotif(id);
+      const response = await deleteNotif(n._id);
 
       if (response.status === 200) {
-        setUnreadCount((prevCount) => prevCount - 1);
-        removeUserNotification(id);
+        // The store setter takes a plain value, not an updater function.
+        // Only an unread notification was counted in the badge.
+        setUnreadCount(Math.max(0, unreadCount - (n.read ? 0 : 1)));
+        removeUserNotification(n._id);
       }
     } catch (err) {
       console.error('Error deleting notification', err);
@@ -243,8 +245,8 @@ function Navbar() {
               >
                 {userNotifications.length > 0 ? (
                   <List spacing={3}>
-                    {userNotifications.map((notification, index) => (
-                      <ListItem key={index}>
+                    {userNotifications.map((notification) => (
+                      <ListItem key={notification._id}>
                         <Flex align="center">
                           <ListIcon as={BiBell} color="#584BAC" />
                           {notification.message}
@@ -252,7 +254,7 @@ function Navbar() {
                             aria-label="Dismiss notification"
                             size="md"
                             ml="auto"
-                            onClick={() => deleteNotification(notification._id)}
+                            onClick={() => deleteNotification(notification)}
                             sx={{
                               display: 'flex',
                               alignItems: 'center',
@@ -372,8 +374,8 @@ function Navbar() {
                   <DrawerBody>
                     {userNotifications.length > 0 ? (
                       <List spacing={3}>
-                        {userNotifications.map((notification, index) => (
-                          <ListItem key={index}>
+                        {userNotifications.map((notification) => (
+                          <ListItem key={notification._id}>
                             <Flex align="center">
                               <ListIcon as={BiBell} color="#584BAC" />
                               {notification.message}
@@ -381,9 +383,7 @@ function Navbar() {
                                 aria-label="Dismiss notification"
                                 size="md"
                                 ml="auto"
-                                onClick={() =>
-                                  deleteNotification(notification._id)
-                                }
+                                onClick={() => deleteNotification(notification)}
                                 sx={{
                                   display: 'flex',
                                   alignItems: 'center',

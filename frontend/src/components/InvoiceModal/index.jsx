@@ -24,18 +24,29 @@ import { formatDate, shortOrderRef } from '../../utils/format';
 
 const money = (n) => `₹${Number(n || 0).toFixed(2)}`;
 
+// The receipt is document.write()n into a same-origin popup, and item names
+// are launderer-controlled, so every interpolated value must be escaped or a
+// hostile catalog entry becomes stored XSS in the customer's session.
+const escapeHtml = (v) =>
+  String(v ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
 // Build a standalone HTML receipt and print it in a clean popup window.
 const printReceipt = (order) => {
   const rows = (order.items || [])
     .map(
       (i) =>
-        `<tr><td>${i.name}</td><td>${i.washType}</td><td style="text-align:right">${i.quantity}</td><td style="text-align:right">${money(i.pricePerItem)}</td><td style="text-align:right">${money(i.quantity * i.pricePerItem)}</td></tr>`
+        `<tr><td>${escapeHtml(i.name)}</td><td>${escapeHtml(i.washType)}</td><td style="text-align:right">${i.quantity}</td><td style="text-align:right">${money(i.pricePerItem)}</td><td style="text-align:right">${money(i.quantity * i.pricePerItem)}</td></tr>`
     )
     .join('');
   const subtotal = order.subtotal ?? order.orderTotal ?? 0;
   const line = (label, value) =>
     `<div style="display:flex;justify-content:space-between"><span>${label}</span><span>${value}</span></div>`;
-  const html = `<!doctype html><html><head><title>Receipt ${order._id}</title>
+  const html = `<!doctype html><html><head><title>Receipt ${escapeHtml(order._id)}</title>
     <style>
       body{font-family:Arial,Helvetica,sans-serif;color:#222;padding:24px;max-width:640px;margin:auto}
       h1{color:#584BAC;margin:0}
@@ -46,8 +57,8 @@ const printReceipt = (order) => {
       .muted{color:#777;font-size:0.9rem}
     </style></head><body>
     <h1>LaundriX</h1>
-    <p class="muted">Receipt, Order ${order._id}</p>
-    <p class="muted">Launderer: ${order.launderer?.username ?? ''}, Handover: ${
+    <p class="muted">Receipt, Order ${escapeHtml(order._id)}</p>
+    <p class="muted">Launderer: ${escapeHtml(order.launderer?.username)}, Handover: ${
       order.fulfilmentMode === 'self_dropoff' ? 'Self drop-off' : 'Home pickup'
     }</p>
     <table><thead><tr><th>Item</th><th>Wash</th><th style="text-align:right">Qty</th><th style="text-align:right">Price</th><th style="text-align:right">Total</th></tr></thead>
@@ -55,7 +66,7 @@ const printReceipt = (order) => {
     <div class="totals">
       ${line('Subtotal', money(subtotal))}
       ${order.expressCharge ? line('Express', `+${money(order.expressCharge)}`) : ''}
-      ${order.discount ? line(`Discount ${order.couponCode ? `(${order.couponCode})` : ''}`, `-${money(order.discount)}`) : ''}
+      ${order.discount ? line(`Discount ${order.couponCode ? `(${escapeHtml(order.couponCode)})` : ''}`, `-${money(order.discount)}`) : ''}
       ${order.tax ? line('Tax', money(order.tax)) : ''}
       <div class="total" style="display:flex;justify-content:space-between"><span>Total</span><span>${money(order.orderTotal)}</span></div>
     </div>

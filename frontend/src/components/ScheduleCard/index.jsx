@@ -75,30 +75,53 @@ function ScheduleCard() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    // `live` stops a slow response for a previously selected launderer from
+    // overwriting the slots/surcharge of the one chosen since.
+    let live = true;
     const loadSettings = async () => {
       try {
         const res = await getSettings();
+        if (!live) return;
         setLocations(res.data.settings?.locations || []);
         let slots = res.data.settings?.timeSlots || [];
+        let surcharge = 0;
         // Prefer the chosen launderer's own available slots if they set any.
         if (order.launderer) {
           try {
             const cat = await getLaundererCatalog(order.launderer);
+            if (!live) return;
             if (cat.data.availableTimeSlots?.length) {
               slots = cat.data.availableTimeSlots;
             }
-            setExpressSurcharge(cat.data.expressSurcharge || 0);
+            surcharge = cat.data.expressSurcharge || 0;
           } catch (e) {
             // ignore — fall back to global slots
           }
         }
+        setExpressSurcharge(surcharge);
         setTimeSlots(slots);
+        // Express is per launderer: a toggle left on from the previous one
+        // would be sent for a launderer who does not offer it.
+        if (surcharge === 0) setExpress(false);
       } catch (err) {
         // Non-fatal — the selects will just be empty until settings load.
       }
     };
     loadSettings();
-  }, [order.launderer]);
+    return () => {
+      live = false;
+    };
+  }, [order.launderer, setExpress]);
+
+  // The persisted pickup date can be from a previous day; only today and the
+  // next two days are offered, so a stale value must not silently submit.
+  useEffect(() => {
+    if (!order.pickupDate) return;
+    const offered = [0, 1, 2].map((n) =>
+      moment().add(n, 'days').format('ddd, D MMM YYYY')
+    );
+    if (!offered.includes(order.pickupDate)) setPickupDate('');
+  }, [order.pickupDate, setPickupDate]);
 
   const handleToast = (title, description, status) => {
     toast({
@@ -182,24 +205,26 @@ function ScheduleCard() {
       orderId: '',
     };
     try {
-      // eslint-disable-next-line no-unused-vars
-      const response = await createOrder(order);
-      handleToast(
-        'Order placed successfully',
-        'Wait for launderer to accept your order',
-        'success'
-      );
-
-      const notifResponse = await postNotif(notification);
-      if (notifResponse.status !== 500) {
-        console.log(notifResponse);
-      }
-      clearSchedule();
-      clearItems();
-      // Land on the order that was just placed, not back on an empty basket.
-      navigate('/dashboard/orders');
+      await createOrder(order);
     } catch (err) {
       handleToast('Error', getApiErrorMessage(err), 'error');
+      return;
+    }
+    // The order exists now. Clear the cart and leave before anything else can
+    // fail, otherwise a retry from checkout would create a duplicate order.
+    handleToast(
+      'Order placed successfully',
+      'Wait for launderer to accept your order',
+      'success'
+    );
+    clearSchedule();
+    clearItems();
+    // Land on the order that was just placed, not back on an empty basket.
+    navigate('/dashboard/orders');
+    try {
+      await postNotif(notification);
+    } catch (err) {
+      // Best-effort: the launderer still sees the order in their list.
     }
   };
 
@@ -446,7 +471,7 @@ function ScheduleCard() {
           </Flex>
         )}
         <Flex justify="space-between" fontWeight={700} fontSize="1.1rem">
-          <Text>Total</Text>
+          <Text>Estimated total (before tax)</Text>
           <Text>₹{estimatedTotal}</Text>
         </Flex>
       </Stack>

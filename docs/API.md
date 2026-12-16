@@ -22,14 +22,14 @@ other route returns **503** with a pointer to `/ready`.
 
 | Method | Path | Auth | Body / notes |
 |---|---|:---:|---|
-| POST | `/signup` | 🔓 | `{ username, email, password, role, phone_number }` — launderers start unapproved |
+| POST | `/signup` | 🔓 | `{ username, email, password, role, phone_number }` — `role` must be `customer` or `launderer` (400 otherwise; admins come only from `seed:admin`). Launderers start unapproved. Phone: `+91` or `0` then 10 digits, nothing else. Password: 8+ chars with lower, upper, digit and a special character (same rule as reset) |
 | POST | `/login` | 🔓 | `{ username, password }` → sets `jwt` cookie |
 | GET | `/logout` | 🔒 | Clears the cookie |
 | GET | `/me` | 🔒 | Current user (no password) — validates the session |
 | PATCH | `/user` | 🔒 | Update own profile. Accepts only `username`, `email`, `phone_number`, `hostel`, `room_number`, `roll_number`; any other field (`role`, `approved`, `password`) is ignored. Changing `username` or `hostel` re-issues the auth cookie, since both are JWT claims. 409 if the name is taken |
-| GET | `/launderers` | 🔒 | Approved launderers only |
+| GET | `/launderers` | 🔒 | Approved launderers only, public fields only: `username`, `phone_number`, `serviceAreas`, `availableTimeSlots`, `expressSurcharge` |
 | GET | `/launderers/directory` | 🔒 | Approved launderers with `avgRating`, `reviewCount`, `minPrice`, `maxPrice`, `itemCount`, `serviceAreas`. For a customer, filtered to those covering their hostel |
-| POST | `/forgotpassword` | 🔓 | `{ email }` → emails a reset link |
+| POST | `/forgotpassword` | 🔓 | `{ email }` → emails a reset link. Always `200 { message }` whether or not the email has an account (no enumeration); 400 if `email` is not a string |
 | GET | `/resetpassword/:id/:token` | 🔓 | Renders the reset page |
 | POST | `/resetpassword/:id/:token` | 🔓 | `{ password }` |
 
@@ -38,7 +38,7 @@ other route returns **503** with a pointer to `/ready`.
 | Method | Path | Auth | Body / notes |
 |---|---|:---:|---|
 | GET | `/catalog/my` | 🧺 | The launderer's own items |
-| POST | `/catalog` | 🧺 | `{ clothingType, washType, price, image? }` — 409 on duplicate combo |
+| POST | `/catalog` | 🧺 | `{ clothingType, washType, price, image? }` — `price` a finite number 0..100000; 409 on duplicate combo. Catalog setup works while approval is pending; a malformed `:id` is 400 |
 | PUT | `/catalog/:id` | 🧺 | Owner only; any of `clothingType/washType/price/image` |
 | DELETE | `/catalog/:id` | 🧺 | Owner only |
 | GET | `/catalog/launderer/:username` | 🔒 | An approved launderer's catalog (for ordering) |
@@ -55,9 +55,9 @@ other route returns **503** with a pointer to `/ready`.
 | POST | `/student/createorder` | 🎓 | `{ items, launderer, pickup/delivery date/time/address }` — **prices computed server-side from the catalog** |
 | PUT | `/student/updatepickupstatus/:order_id` | 🎓 | Owner only |
 | PUT | `/student/updatedeliverystatus/:order_id` | 🎓 | Owner only |
-| DELETE | `/student/deleteorder/:order_id` | 🎓 | Owner only |
-| PUT | `/student/reschedule/:order_id` | 🎓 | `{ pickupDate?, pickupTime?, deliveryDate?, deliveryTime? }` — owner only, blocked once picked up |
-| PUT | `/student/cancelorder/:order_id` | 🎓 | Owner only, blocked once picked up |
+| DELETE | `/student/deleteorder/:order_id` | 🎓 | Owner only. **409 once the order is paid, picked up or delivered** (financial record) |
+| PUT | `/student/reschedule/:order_id` | 🎓 | `{ pickupDate?, pickupTime?, deliveryDate?, deliveryTime? }` — owner only, blocked (400) once paid, picked up or delivered. Times must be in the launderer's available slots (else the global list); all fields must be non-empty strings |
+| PUT | `/student/cancelorder/:order_id` | 🎓 | Owner only. **409 once the order is paid, picked up or delivered** |
 
 ## Launderer orders
 
@@ -76,7 +76,7 @@ other route returns **503** with a pointer to `/ready`.
 |---|---|:---:|---|
 | GET | `/launderer/analytics` | 🧺 | The launderer's own order/revenue/rating stats |
 | PUT | `/launderer/availability` | 🧺 | `{ timeSlots: [] }` — the launderer's own time slots |
-| PUT | `/launderer/express` | 🧺 | `{ expressSurcharge }` — flat express fee (0 = off) |
+| PUT | `/launderer/express` | 🧺 | `{ expressSurcharge }` — flat express fee (0 = off), a finite number 0..10000. Allowed while approval is pending |
 | PUT | `/launderer/areas` | 🧺 | `{ areas: [] }` — pickup points served; must exist in the `locations` setting. Empty = no restriction |
 | PUT | `/launderer/orders/:order_id/items/:item_id/stage` | 🧺 | `{ stage }` — one of `pending` \| `washing` \| `ready` \| `returned`. 409 until the order is accepted |
 
@@ -85,7 +85,7 @@ other route returns **503** with a pointer to `/ready`.
 | Method | Path | Auth | Body / notes |
 |---|---|:---:|---|
 | GET | `/coupons/:code?subtotal=NN` | 🔒 | Preview: `{ valid, discount, message }` |
-| POST | `/admin/coupons` | 🛠️ | `{ code, discountType: 'percent'\|'flat', value, minOrder?, maxDiscount?, expiresAt? }` |
+| POST | `/admin/coupons` | 🛠️ | `{ code, discountType: 'percent'\|'flat', value, minOrder?, maxDiscount?, expiresAt? }` — `value` > 0 (and <= 100 for percent); `minOrder`/`maxDiscount` finite and >= 0; `expiresAt` a valid date string; otherwise 400 |
 | GET | `/admin/coupons` | 🛠️ | List coupons |
 | DELETE | `/admin/coupons/:id` | 🛠️ | Delete a coupon |
 
@@ -110,8 +110,8 @@ other route returns **503** with a pointer to `/ready`.
 |---|---|:---:|---|
 | GET | `/settings` | 🔒 | `{ settings: { key: values[] } }` |
 | GET | `/settings/:key` | 🔒 | `{ key, values }` |
-| PUT | `/settings/:key` | 🛠️ | `{ values: [] }` — replace the whole list. **403 for `locations` and `timeSlots`**: launderers own those (they join the list via `PUT /launderer/areas` and `/launderer/availability`); admins have view-only access |
-| POST | `/settings/:key` | 🛠️ | `{ value }` — append one |
+| PUT | `/settings/:key` | 🛠️ | `{ values: [] }` — replace the whole list. Keys must match `^[A-Za-z][A-Za-z0-9_-]{0,39}$` (400 otherwise). `taxPercent` must be exactly one number from 0 to 100. **403 for `locations` and `timeSlots`**: launderers own those (they join the list via `PUT /launderer/areas` and `/launderer/availability`); admins have view-only access |
+| POST | `/settings/:key` | 🛠️ | `{ value }` — append one (for `taxPercent` this replaces the single value, validated 0..100) |
 | DELETE | `/settings/:key/:value` | 🛠️ | Remove one |
 
 ## Admin
@@ -132,7 +132,7 @@ All under `/admin` require an admin.
 
 | Method | Path | Auth | Body / notes |
 |---|---|:---:|---|
-| POST | `/payment` | 🎓 | `{ orderId }` → creates a Razorpay order. The **amount is read from the order**, never from the request; 403 if the caller does not own it, 409 if already paid |
+| POST | `/payment` | 🎓 | `{ orderId }` → creates a Razorpay order. The **amount is read from the order**, never from the request; 403 if the caller does not own it, 409 if already paid. If the order already has an open Razorpay order, that same `{ id, amount, currency }` is returned instead of creating another (a second checkout would strand a payment made on the first) |
 | PUT | `/payment/validate` | 🎓 | `{ razorpay_order_id, razorpay_payment_id, razorpay_signature }` — verifies the signature (constant-time), resolves **which** order from the signed `razorpay_order_id`, checks ownership, then marks it paid. Idempotent |
 
 | POST | `/payment/webhook` | 🔓 | Razorpay's server-to-server confirmation. Authenticated by an HMAC-SHA256 signature over the **raw body** in `X-Razorpay-Signature`, keyed with `RAZORPAY_WEBHOOK_SECRET` (a per-webhook dashboard secret, *not* the API key secret). Handles `payment.captured` and `order.paid`; reconciles the amount against the order total; de-duplicates on `x-razorpay-event-id` |
@@ -157,11 +157,11 @@ All under `/admin` require an admin.
 
 ## Common error shapes
 
-- `400` — validation error (`{ message }`)
+- `400` — validation error (`{ message }`), including malformed ids and non-string values where text is expected
 - `401` — not authenticated / bad credentials
-- `403` — authenticated but not authorized (wrong role or not the owner)
+- `403` — authenticated but not authorized (wrong role, not the owner, or a launderer whose approval is pending/revoked on order routes). Launderer routes re-check the database on every request: a deleted or demoted launderer gets `401`
 - `404` — not found
-- `409` — conflict (duplicate catalog combo / duplicate review)
+- `409` — conflict (duplicate catalog combo / duplicate review / order already paid, picked up or delivered)
 - `500` — server error (also logged with a stack trace)
 
 

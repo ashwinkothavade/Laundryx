@@ -41,9 +41,18 @@ const shortDay = (iso) => {
   });
 };
 
-const pctChange = (now, before) => {
-  if (!before) return now ? 100 : 0;
-  return Math.round(((now - before) / before) * 100);
+// Week-over-week tile props. A percentage against a previous period of zero
+// is meaningless (a hard +100% hid "5 orders from nothing"), and a flat
+// change must not be captioned as if there were no history.
+const weekDelta = (now, before, emptyHelp) => {
+  if (!before) {
+    return {
+      delta: null,
+      help: now ? 'New this week' : emptyHelp,
+    };
+  }
+  const delta = Math.round(((now - before) / before) * 100);
+  return { delta, help: delta === 0 ? 'Same as last week' : '' };
 };
 
 // label + value, with an optional direction against a named period. Values use
@@ -170,6 +179,16 @@ function LaundererAnalytics() {
   const topItems = data.topItems || [];
   const last7 = data.last7 || { orders: 0, revenue: 0 };
   const prev7 = data.prev7 || { orders: 0, revenue: 0 };
+  const ordersWeek = weekDelta(
+    last7.orders,
+    prev7.orders,
+    'No orders last week'
+  );
+  const earnedWeek = weekDelta(
+    last7.revenue,
+    prev7.revenue,
+    'Nothing collected yet'
+  );
   const ratings = data.ratings || {};
 
   const revenueSeries = trend.map((d) => ({
@@ -228,16 +247,16 @@ function LaundererAnalytics() {
         <StatTile
           label="Orders this week"
           value={last7.orders}
-          delta={pctChange(last7.orders, prev7.orders)}
+          delta={ordersWeek.delta}
+          help={ordersWeek.help}
           deltaLabel="vs last week"
-          help="No orders last week"
         />
         <StatTile
           label="Earned this week"
           value={formatINR(last7.revenue)}
-          delta={pctChange(last7.revenue, prev7.revenue)}
+          delta={earnedWeek.delta}
+          help={earnedWeek.help}
           deltaLabel="vs last week"
-          help="Nothing collected yet"
         />
         <StatTile
           label="Average order"

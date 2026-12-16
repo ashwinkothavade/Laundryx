@@ -1,4 +1,6 @@
 const mongoose = require('mongoose');
+const Notification = require('../models/notificationModel');
+const Review = require('../models/reviewModel');
 const {
   app,
   request,
@@ -63,5 +65,31 @@ describe('The hot order queries use an index', () => {
   test('payment lookup — { razorpayOrderId }', async () => {
     const { scan } = await planFor({ razorpayOrderId: 'order_x' });
     expect(scan).toBe('IXSCAN');
+  });
+});
+
+// Index names for a collection, after syncing the schema's indexes.
+const indexKeys = async (model) => {
+  await model.syncIndexes();
+  const indexes = await model.collection.indexes();
+  return indexes.map((i) => JSON.stringify(i.key));
+};
+
+describe('Indexes for inbox, admin list and per-student lookups', () => {
+  test('Notification is indexed by recipient, newest first', async () => {
+    const keys = await indexKeys(Notification);
+    expect(keys).toContain('{"student":1,"createdAt":-1}');
+    expect(keys).toContain('{"launderer":1,"createdAt":-1}');
+  });
+
+  test('the admin order list sort { createdAt: -1 } uses an index', async () => {
+    await models.Order.syncIndexes();
+    const { scan } = await planFor({}, { createdAt: -1 });
+    expect(scan).toBe('IXSCAN');
+  });
+
+  test('Review is indexed by student', async () => {
+    const keys = await indexKeys(Review);
+    expect(keys).toContain('{"student":1}');
   });
 });

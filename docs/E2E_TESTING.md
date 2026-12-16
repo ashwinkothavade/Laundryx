@@ -156,7 +156,7 @@ one normal and one private window) so two roles stay logged in together.
 - **Users:** search by username or email, filter by role, page through results, change a role (confirm the user's access changes at next login), approve and revoke a launderer, delete a user (asks for confirmation).
 - **Orders:** filter by status and paid state, page through results, open an order.
 - **Catalog:** lists all launderers' items. Launderer-owned rows say "View only".
-- **Coupons:** create a valid coupon, try an invalid one (negative value, percent over 100, duplicate code), toggle it active and inactive, delete it. Apply it as a customer to confirm the toggle takes effect.
+- **Coupons:** create a valid coupon, try an invalid one (negative or zero value, percent over 100, duplicate code), delete it. Apply it as a customer to confirm the discount and that a deleted code is rejected.
 - **Feedback:** customer feedback appears with student, launderer, stars and date. The pager works.
 - **Settings:** change a value such as the tax percent, save, reload, and confirm a new order uses it.
 

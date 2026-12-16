@@ -122,10 +122,16 @@ function HBar({ data, format, labelWidth, defaultColor }) {
   const top = Math.max(1, ...data.map((d) => d.value));
   return (
     <Box>
-      {data.map((d) => {
+      {data.map((d, index) => {
         const pct = Math.max(0, (d.value / top) * 100);
         return (
-          <Flex key={d.label} align="center" mb="0.6rem" gap="0.75rem">
+          // Labels can repeat (two launderers, two items of the same name).
+          <Flex
+            key={`${d.label}-${index}`}
+            align="center"
+            mb="0.6rem"
+            gap="0.75rem"
+          >
             <Text
               w={labelWidth}
               flexShrink={0}
@@ -161,7 +167,8 @@ function HBar({ data, format, labelWidth, defaultColor }) {
               </Box>
             </Tooltip>
             <Text
-              w="4.5rem"
+              minW="4.5rem"
+              whiteSpace="nowrap"
               flexShrink={0}
               textAlign="right"
               fontSize="sm"

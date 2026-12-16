@@ -44,7 +44,9 @@ const useOrderStore = create(
       // Action to add or update items, and if the item already exists, update the quantity
       updateItems: (newItems) => {
         set((state) => {
-          const updatedItems = [...state.order.items];
+          // Copy each item too: mutating the existing object in place would
+          // change state that subscribers hold by reference.
+          const updatedItems = state.order.items.map((item) => ({ ...item }));
 
           newItems.forEach((newItem) => {
             const existingItemIndex = updatedItems.findIndex(
@@ -55,7 +57,7 @@ const useOrderStore = create(
             if (existingItemIndex > -1) {
               updatedItems[existingItemIndex].quantity += newItem.quantity;
             } else {
-              updatedItems.push(newItem);
+              updatedItems.push({ ...newItem });
             }
           });
           // Calculate the order total

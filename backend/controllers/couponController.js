@@ -1,5 +1,6 @@
 const Coupon = require('../models/couponModel');
 const logger = require('../utils/logger');
+const { isObjectId } = require('../utils/validators');
 
 // Pure helper: the discount a coupon yields on a given subtotal.
 const computeDiscount = (coupon, subtotal) => {
@@ -57,21 +58,46 @@ const createCoupon = async (req, resp) => {
   try {
     const { code, discountType, value, minOrder, maxDiscount, expiresAt } =
       req.body;
-    if (!code || !['percent', 'flat'].includes(discountType)) {
+    if (
+      typeof code !== 'string' ||
+      !code.trim() ||
+      !['percent', 'flat'].includes(discountType)
+    ) {
       return resp
         .status(400)
         .json({ message: 'code and a valid discountType are required' });
     }
-    if (typeof value !== 'number' || value < 0) {
+    // A zero coupon does nothing, and a percent coupon above 100 would drive
+    // order totals to 0 (an unpayable order, see POST /payment).
+    if (!Number.isFinite(value) || value <= 0) {
       return resp.status(400).json({ message: 'Invalid discount value' });
     }
+    if (discountType === 'percent' && value > 100) {
+      return resp
+        .status(400)
+        .json({ message: 'A percent discount cannot exceed 100' });
+    }
+    const isAmount = (n) =>
+      n === undefined || n === null || (Number.isFinite(n) && n >= 0);
+    if (!isAmount(minOrder) || !isAmount(maxDiscount)) {
+      return resp.status(400).json({
+        message: 'minOrder and maxDiscount must be non-negative numbers',
+      });
+    }
+    let expiry;
+    if (expiresAt !== undefined && expiresAt !== null && expiresAt !== '') {
+      expiry = typeof expiresAt === 'string' ? new Date(expiresAt) : null;
+      if (!expiry || Number.isNaN(expiry.getTime())) {
+        return resp.status(400).json({ message: 'Invalid expiry date' });
+      }
+    }
     const coupon = await Coupon.create({
-      code,
+      code: code.trim(),
       discountType,
       value,
       minOrder: minOrder || 0,
       maxDiscount: maxDiscount || 0,
-      expiresAt: expiresAt || undefined,
+      expiresAt: expiry,
     });
     return resp.status(201).json({ coupon });
   } catch (err) {
@@ -101,6 +127,9 @@ const listCoupons = async (req, resp) => {
 // @access  Private (admin)
 const deleteCoupon = async (req, resp) => {
   try {
+    if (!isObjectId(req.params.id)) {
+      return resp.status(400).json({ message: 'Invalid id' });
+    }
     const coupon = await Coupon.findByIdAndDelete(req.params.id);
     if (!coupon) return resp.status(404).json({ message: 'Coupon not found' });
     return resp

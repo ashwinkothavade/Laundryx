@@ -137,6 +137,15 @@ deployment-level runbook.
 
 ## One-off migrations
 
+### New indexes (no script)
+
+`Notification {student, createdAt}`, `Notification {launderer, createdAt}`,
+`Order {createdAt}` and `Review {student}` are declared on the schemas. Mongoose
+builds them on the first connection (`autoIndex`), so a normal deploy needs no
+manual step. If `autoIndex` is disabled in your environment, run
+`Model.syncIndexes()` once for those models (or create them in Atlas) during a
+quiet period; building an index on a large collection takes a lock.
+
 ### `npm run migrate:launderer-refs`
 
 Converts `Order.launderer` and `Notification.launderer` from the launderer's

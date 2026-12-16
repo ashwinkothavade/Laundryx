@@ -42,4 +42,9 @@ const notificationSchema = new mongoose.Schema(
     collection: 'Notification',
   }
 );
+// Inbox lookups filter by recipient; index the newest-first order so the sort
+// does not scan every notification a user has ever received.
+notificationSchema.index({ student: 1, createdAt: -1 });
+notificationSchema.index({ launderer: 1, createdAt: -1 });
+
 module.exports = mongoose.model('Notification', notificationSchema);

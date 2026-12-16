@@ -21,6 +21,9 @@ axios.interceptors.response.use(
       redirecting = true;
       try {
         sessionStorage.removeItem('auth-store');
+        // The cart and addresses are per account; do not hand them to the next
+        // person who logs in on this tab.
+        sessionStorage.removeItem('order-store');
       } catch (e) {
         // private mode / blocked storage — the redirect still matters
       }
