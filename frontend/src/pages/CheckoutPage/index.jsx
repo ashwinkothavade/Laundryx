@@ -23,9 +23,9 @@ function CheckoutPage() {
           to="/dashboard/place-order"
           variant="ghost"
           size="sm"
-          color="#584BAC"
+          color="#0B5D57"
           leftIcon={<MdArrowBack />}
-          _hover={{ color: '#CE1567', bg: 'transparent' }}
+          _hover={{ color: '#0B5D57', bg: 'transparent' }}
         >
           Back to your items
         </Button>

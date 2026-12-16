@@ -120,16 +120,23 @@ export default function LoginForm() {
 
   return (
     <Stack align="center">
-      <Text textAlign="center" fontSize={['1.7rem', '2.2rem']} fontWeight="600">
+      <Text
+        textAlign="center"
+        fontFamily="heading"
+        fontSize={['1.7rem', '2.2rem']}
+        fontWeight="600"
+      >
         Log In
       </Text>
       <Flex
         direction="column"
-        border="2px solid #ce1567"
+        border="1px solid"
+        borderColor="lx.line"
+        bg="white"
         w={['20rem', '27rem']}
         px={['1rem', '2rem']}
         py={['1rem', '2rem']}
-        borderRadius="0.8rem"
+        borderRadius="4px"
         mb="1rem"
       >
         <form onSubmit={onSubmit}>
@@ -140,8 +147,8 @@ export default function LoginForm() {
             <Box bg="#ffffff" borderRadius="0.4rem">
               <Input
                 type="text"
-                focusBorderColor="#ce1567"
-                bg="#ecedf6"
+                focusBorderColor="#0B5D57"
+                bg="white"
                 id="username"
                 name="username"
                 autoComplete="username"
@@ -159,8 +166,8 @@ export default function LoginForm() {
               <InputGroup>
                 <Input
                   type={showPassword ? 'text' : 'password'}
-                  focusBorderColor="#ce1567"
-                  bg="#ecedf6"
+                  focusBorderColor="#0B5D57"
+                  bg="white"
                   id="password"
                   name="password"
                   autoComplete="current-password"
@@ -175,18 +182,18 @@ export default function LoginForm() {
                   {showPassword ? (
                     <BiHide
                       style={{ width: '20px', height: '20px' }}
-                      color="#3d3d3d"
+                      color="#1A1D1F"
                     />
                   ) : (
                     <BiShow
                       style={{ width: '20px', height: '20px' }}
-                      color="#3d3d3d"
+                      color="#1A1D1F"
                     />
                   )}
                 </InputRightElement>
               </InputGroup>
             </Box>
-            <Text color="#CE1567" as="u" cursor="pointer" onClick={onOpen}>
+            <Text color="#0B5D57" as="u" cursor="pointer" onClick={onOpen}>
               Forgot Password?
             </Text>
             <Modal
@@ -211,7 +218,7 @@ export default function LoginForm() {
                         type="email"
                         placeholder="you@example.com"
                         ref={initialRef}
-                        focusBorderColor="#584BAC"
+                        focusBorderColor="#0B5D57"
                       />
                     </FormControl>
                   </form>
@@ -223,9 +230,9 @@ export default function LoginForm() {
                   <Button
                     type="submit"
                     form="forgot-form"
-                    bg="#CE1567"
+                    bg="#0B5D57"
                     color="#FFFFFF"
-                    _hover={{ bg: '#b50055' }}
+                    _hover={{ bg: '#084A45' }}
                     isLoading={sendingReset}
                     loadingText="Sending"
                   >
@@ -243,7 +250,7 @@ export default function LoginForm() {
                 type="submit"
                 mt={['1rem', '']}
                 px="2rem"
-                bg="#CE1567"
+                bg="#0B5D57"
                 color="#FFFFFF"
                 _hover={{
                   bg: '',
@@ -260,7 +267,7 @@ export default function LoginForm() {
         Don't have an account?{' '}
         <span
           style={{
-            color: '#CE1567',
+            color: '#0B5D57',
             fontWeight: 600,
             textDecoration: 'underline',
           }}

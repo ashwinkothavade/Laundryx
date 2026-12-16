@@ -52,7 +52,7 @@ function StatTile({ label, value, delta, deltaLabel, help }) {
   const flat = delta === 0 || delta === null;
   return (
     <Box
-      border="1px solid #e2e2e2"
+      border="1px solid #DDD7CC"
       borderRadius="0.75rem"
       p="1rem"
       bg="white"
@@ -199,7 +199,7 @@ function LaundererAnalytics() {
 
       {/* The one number the dashboard leads with. */}
       <Box
-        border="1px solid #e2e2e2"
+        border="1px solid #DDD7CC"
         borderRadius="0.75rem"
         bg="white"
         p={{ base: '1.25rem', md: '1.5rem' }}

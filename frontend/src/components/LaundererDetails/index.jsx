@@ -150,7 +150,7 @@ function LaundererDetails() {
         w={['auto', 'auto', 'auto', '40rem', '40rem', '45rem']}
         mb="2rem"
         bg="#ffffff"
-        border="2px solid #ce1567"
+        border="2px solid #0B5D57"
         boxShadow="0px 0px 20px 0px rgba(0, 0, 0, 0.20)"
         mx="auto"
       >
@@ -162,7 +162,7 @@ function LaundererDetails() {
         >
           <Text
             textAlign="center"
-            color="#292929"
+            color="#1A1D1F"
             fontSize={['1.5rem', '1.8rem']}
             fontWeight="100"
             mb={isLargerThan768px ? '0' : '1rem'}
@@ -172,13 +172,13 @@ function LaundererDetails() {
           {isLargerThan768px && (
             <Button
               onClick={handleOpen}
-              bgColor="#ce1567"
+              bgColor="#0B5D57"
               color="#ffff"
               textAlign="center"
               width="7rem"
               _hover={{
-                color: '#292929',
-                bgColor: '#ce1567',
+                color: '#1A1D1F',
+                bgColor: '#0B5D57',
               }}
               mb="1rem"
             >
@@ -210,13 +210,13 @@ function LaundererDetails() {
         {!isLargerThan768px && (
           <Button
             onClick={onOpen}
-            bgColor="#ce1567"
+            bgColor="#0B5D57"
             color="#ffff"
             textAlign="center"
             width="7rem"
             _hover={{
-              color: '#292929',
-              bgColor: '#ce1567',
+              color: '#1A1D1F',
+              bgColor: '#0B5D57',
             }}
             mt="2rem"
             mx="auto"
@@ -296,9 +296,9 @@ function LaundererDetails() {
                 <Button
                   type="submit"
                   form="launderer-profile-form"
-                  bg="#CE1567"
+                  bg="#0B5D57"
                   color="white"
-                  _hover={{ bg: '#b50055' }}
+                  _hover={{ bg: '#084A45' }}
                   isLoading={isPending('save-profile')}
                   loadingText="Saving"
                   isDisabled={busy}
@@ -308,9 +308,9 @@ function LaundererDetails() {
               </>
             ) : (
               <Button
-                bg="#CE1567"
+                bg="#0B5D57"
                 color="white"
-                _hover={{ bg: '#b50055' }}
+                _hover={{ bg: '#084A45' }}
                 onClick={() => setIsEditMode(true)}
               >
                 Edit details

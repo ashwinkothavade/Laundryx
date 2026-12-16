@@ -38,11 +38,11 @@ const printReceipt = (order) => {
   const html = `<!doctype html><html><head><title>Receipt ${order._id}</title>
     <style>
       body{font-family:Arial,Helvetica,sans-serif;color:#222;padding:24px;max-width:640px;margin:auto}
-      h1{color:#584BAC;margin:0}
+      h1{color:#0B5D57;margin:0}
       table{width:100%;border-collapse:collapse;margin:16px 0}
       th,td{border-bottom:1px solid #eee;padding:6px;text-align:left}
       .totals{margin-top:8px}
-      .total{font-weight:700;font-size:1.1rem;border-top:2px solid #584BAC;padding-top:6px;margin-top:6px}
+      .total{font-weight:700;font-size:1.1rem;border-top:2px solid #0B5D57;padding-top:6px;margin-top:6px}
       .muted{color:#777;font-size:0.9rem}
     </style></head><body>
     <h1>LaundriX</h1>
@@ -89,7 +89,7 @@ function InvoiceModal({ isOpen, onClose, order }) {
     >
       <ModalOverlay />
       <ModalContent mx={{ base: 3, md: 0 }}>
-        <ModalHeader color="#584BAC">
+        <ModalHeader color="#0B5D57">
           Receipt
           <Text fontSize="sm" fontWeight={400} color="gray.500">
             Order {shortOrderRef(order._id)}
@@ -162,7 +162,7 @@ function InvoiceModal({ isOpen, onClose, order }) {
             justify="space-between"
             fontWeight={700}
             fontSize="1.2rem"
-            color="#584BAC"
+            color="#0B5D57"
           >
             <Text>Total</Text>
             <Text>{money(order.orderTotal)}</Text>
@@ -173,9 +173,9 @@ function InvoiceModal({ isOpen, onClose, order }) {
             Close
           </Button>
           <Button
-            bg="#584BAC"
+            bg="#0B5D57"
             color="white"
-            _hover={{ bg: '#4c4196' }}
+            _hover={{ bg: '#084A45' }}
             onClick={() => printReceipt(order)}
           >
             Print / Save PDF

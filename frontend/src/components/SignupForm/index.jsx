@@ -6,7 +6,6 @@ import {
   Input,
   InputGroup,
   InputRightElement,
-  Select,
   Stack,
   Text,
   useToast,
@@ -15,6 +14,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BiHide, BiShow } from 'react-icons/bi';
 import { HiArrowLongRight } from 'react-icons/hi2';
 import { Link, useNavigate } from 'react-router-dom';
+import Dropdown from '../Dropdown';
 import useAuthStore from '../Store/AuthStore';
 import { signup } from '../../utils/apis';
 import { getApiErrorMessage } from '../../utils/errors';
@@ -27,7 +27,7 @@ export default function SignupForm() {
   const passwordRef = useRef(null);
   const emailRef = useRef(null);
   const phoneRef = useRef(null);
-  const roleRef = useRef(null);
+  const [roleChoice, setRoleChoice] = useState('');
   const confirmPasswordRef = useRef(null);
   const { addAuth, setUserName, setUserEmail, setUserPhone, setUserRole } =
     useAuthStore((state) => ({
@@ -61,7 +61,7 @@ export default function SignupForm() {
       username: usernameRef.current.value,
       email: emailRef.current.value,
       password: passwordRef.current.value,
-      role: roleRef.current.value,
+      role: roleChoice,
       phone_number: phoneRef.current.value,
       confirmPassword: confirmPasswordRef.current.value,
     };
@@ -110,16 +110,23 @@ export default function SignupForm() {
 
   return (
     <Stack align="center">
-      <Text textAlign="center" fontSize={['1.7rem', '2.2rem']} fontWeight="600">
+      <Text
+        textAlign="center"
+        fontFamily="heading"
+        fontSize={['1.7rem', '2.2rem']}
+        fontWeight="600"
+      >
         Register With Us
       </Text>
       <Flex
         direction="column"
-        border="2px solid #ce1567"
+        border="1px solid"
+        borderColor="lx.line"
+        bg="white"
         w={['20rem', '27rem']}
         px={['1rem', '2rem']}
         py={['1rem', '2rem']}
-        borderRadius="0.8rem"
+        borderRadius="4px"
         mb="1rem"
       >
         <form onSubmit={onSubmit}>
@@ -135,8 +142,8 @@ export default function SignupForm() {
               <Box bg="#ffffff" borderRadius="0.4rem">
                 <Input
                   type="text"
-                  focusBorderColor="#ce1567"
-                  bg="#ecedf6"
+                  focusBorderColor="#0B5D57"
+                  bg="white"
                   id="username"
                   name="username"
                   autoComplete="username"
@@ -152,8 +159,8 @@ export default function SignupForm() {
               <Box bg="#ffffff" borderRadius="0.4rem">
                 <Input
                   type="text"
-                  focusBorderColor="#ce1567"
-                  bg="#ecedf6"
+                  focusBorderColor="#0B5D57"
+                  bg="white"
                   id="phone_number"
                   name="phone_number"
                   ref={phoneRef}
@@ -170,8 +177,8 @@ export default function SignupForm() {
             <Box bg="#ffffff" borderRadius="0.4rem">
               <Input
                 type="email"
-                focusBorderColor="#ce1567"
-                bg="#ecedf6"
+                focusBorderColor="#0B5D57"
+                bg="white"
                 id="email"
                 name="email"
                 autoComplete="email"
@@ -189,8 +196,8 @@ export default function SignupForm() {
               <InputGroup>
                 <Input
                   type={showPassword ? 'text' : 'password'}
-                  focusBorderColor="#ce1567"
-                  bg="#ecedf6"
+                  focusBorderColor="#0B5D57"
+                  bg="white"
                   id="password"
                   name="password"
                   autoComplete="new-password"
@@ -205,12 +212,12 @@ export default function SignupForm() {
                   {showPassword ? (
                     <BiHide
                       style={{ width: '20px', height: '20px' }}
-                      color="#3d3d3d"
+                      color="#1A1D1F"
                     />
                   ) : (
                     <BiShow
                       style={{ width: '20px', height: '20px' }}
-                      color="#3d3d3d"
+                      color="#1A1D1F"
                     />
                   )}
                 </InputRightElement>
@@ -226,8 +233,8 @@ export default function SignupForm() {
               <InputGroup>
                 <Input
                   type={showConfirmPassword ? 'text' : 'password'}
-                  focusBorderColor="#ce1567"
-                  bg="#ecedf6"
+                  focusBorderColor="#0B5D57"
+                  bg="white"
                   id="confirmPassword"
                   name="confirmPassword"
                   ref={confirmPasswordRef}
@@ -241,12 +248,12 @@ export default function SignupForm() {
                   {showConfirmPassword ? (
                     <BiHide
                       style={{ width: '20px', height: '20px' }}
-                      color="#3d3d3d"
+                      color="#1A1D1F"
                     />
                   ) : (
                     <BiShow
                       style={{ width: '20px', height: '20px' }}
-                      color="#3d3d3d"
+                      color="#1A1D1F"
                     />
                   )}
                 </InputRightElement>
@@ -258,19 +265,15 @@ export default function SignupForm() {
               Select Role
             </Text>
             <Box bg="#ffffff" borderRadius="0.4rem">
-              <Select
-                focusBorderColor="#ce1567"
-                bg="#ecedf6"
-                id="role"
-                name="role"
-                ref={roleRef}
-              >
-                <option value="" disabled selected>
-                  Select Role
-                </option>
-                <option value="launderer">Launderer</option>
-                <option value="customer">Customer</option>
-              </Select>
+              <Dropdown
+                placeholder="Select role"
+                value={roleChoice}
+                onChange={setRoleChoice}
+                options={[
+                  { value: 'launderer', label: 'Launderer' },
+                  { value: 'customer', label: 'Customer' },
+                ]}
+              />
             </Box>
           </Box>
           <Center>
@@ -285,7 +288,7 @@ export default function SignupForm() {
                 mt={['1rem', '']}
                 px="2rem"
                 fontSize="1rem"
-                bg="#ce1567"
+                bg="#0B5D57"
                 color="white"
                 _hover={{
                   bg: '',
@@ -302,7 +305,7 @@ export default function SignupForm() {
         Already have an account?{' '}
         <span
           style={{
-            color: '#CE1567',
+            color: '#0B5D57',
             fontWeight: 600,
             textDecoration: 'underline',
           }}

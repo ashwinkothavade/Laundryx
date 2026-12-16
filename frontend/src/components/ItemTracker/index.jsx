@@ -2,7 +2,6 @@ import {
   Box,
   Flex,
   HStack,
-  Select,
   Spinner,
   Stack,
   Text,
@@ -11,6 +10,7 @@ import {
 import React from 'react';
 import PropTypes from 'prop-types';
 import { MdCheckCircle, MdLocalLaundryService } from 'react-icons/md';
+import Dropdown from '../Dropdown';
 
 // The stages an item moves through, in order. Mirrors ITEM_STAGES on the
 // server; the order is what makes progress readable as a position rather than
@@ -28,16 +28,16 @@ const STAGE_LABEL = {
 // unrelated colours — the stage names carry identity, not the colour.
 const STAGE_FILL = {
   pending: '#E2E8F0',
-  washing: '#9080C8',
-  ready: '#7260B4',
-  returned: '#55429C',
+  washing: '#74B0A9',
+  ready: '#3F8E86',
+  returned: '#084A45',
 };
 
 const STAGE_TEXT = {
   pending: 'gray.500',
-  washing: '#55429C',
-  ready: '#55429C',
-  returned: '#38296B',
+  washing: '#084A45',
+  ready: '#084A45',
+  returned: '#063B37',
 };
 
 const stageIndex = (stage) => Math.max(0, STAGES.indexOf(stage));
@@ -110,7 +110,7 @@ function ItemTracker({
       <Flex align="center" gap={2}>
         <Box
           as={done === items.length ? MdCheckCircle : MdLocalLaundryService}
-          color={done === items.length ? 'green.500' : '#584BAC'}
+          color={done === items.length ? 'green.500' : '#0B5D57'}
           size={18}
         />
         <Text fontSize="sm" fontWeight={600} color="gray.700">
@@ -174,22 +174,19 @@ function ItemTracker({
               {editable && (
                 <HStack spacing={2} flexShrink={0}>
                   {isPending(key) ? (
-                    <Spinner size="sm" color="#584BAC" />
+                    <Spinner size="sm" color="#0B5D57" />
                   ) : (
-                    <Select
+                    <Dropdown
                       size="sm"
                       w="9.5rem"
-                      borderRadius="0.4rem"
                       value={stage}
                       isDisabled={disabled}
-                      onChange={(e) => onStageChange(item, e.target.value, key)}
-                    >
-                      {STAGES.map((s) => (
-                        <option key={s} value={s}>
-                          {STAGE_LABEL[s]}
-                        </option>
-                      ))}
-                    </Select>
+                      onChange={(next) => onStageChange(item, next, key)}
+                      options={STAGES.map((s) => ({
+                        value: s,
+                        label: STAGE_LABEL[s],
+                      }))}
+                    />
                   )}
                 </HStack>
               )}

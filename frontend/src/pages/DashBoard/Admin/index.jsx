@@ -11,7 +11,6 @@ import {
   Input,
   InputGroup,
   InputLeftElement,
-  Select,
   SimpleGrid,
   Spinner,
   Stat,
@@ -82,6 +81,7 @@ import {
   upsertSetting,
 } from '../../../utils/apis';
 import { useAsyncAction } from '../../../hooks/useAsyncAction';
+import Dropdown from '../../../components/Dropdown';
 
 // Lists the launderers maintain; the admin may look but not touch.
 const LAUNDERER_OWNED = ['locations', 'timeSlots'];
@@ -410,7 +410,7 @@ function AdminDashboard() {
       <>
         <Navbar />
         <Center h="100vh">
-          <Spinner size="xl" color="#584BAC" />
+          <Spinner size="xl" color="#0B5D57" />
         </Center>
       </>
     );
@@ -437,7 +437,7 @@ function AdminDashboard() {
           mb="1.5rem"
         >
           <Box>
-            <Heading size="lg" color="#584BAC">
+            <Heading size="lg" color="#0B5D57">
               Admin Console
             </Heading>
             <Text color="gray.500" fontSize="sm">
@@ -480,7 +480,7 @@ function AdminDashboard() {
                       label="Total Users"
                       value={analytics.totalUsers}
                       icon={MdGroups}
-                      accent="#584BAC"
+                      accent="#0B5D57"
                       help={`${analytics.usersByRole?.customer || 0} customers · ${
                         analytics.usersByRole?.launderer || 0
                       } launderers`}
@@ -510,7 +510,7 @@ function AdminDashboard() {
                       label="Catalog Items"
                       value={analytics.totalCatalogItems}
                       icon={MdInventory2}
-                      accent="#CE1567"
+                      accent="#0B5D57"
                       help="Across all launderers"
                     />
                     <StatCard
@@ -532,7 +532,7 @@ function AdminDashboard() {
                           label: o.launderer,
                           value: o.orders,
                         }))}
-                        defaultColor="#584BAC"
+                        defaultColor="#0B5D57"
                       />
                     </ChartCard>
 
@@ -583,7 +583,7 @@ function AdminDashboard() {
                           {
                             label: 'Picked up',
                             value: derived.statusCounts.pickedup,
-                            color: '#3182CE',
+                            color: '#0B5D57',
                           },
                           {
                             label: 'Delivered',
@@ -633,19 +633,18 @@ function AdminDashboard() {
                   onChange={setUserSearch}
                   placeholder="Search username or email"
                 />
-                <Select
+                <Dropdown
                   size="sm"
                   w={{ base: '100%', md: '10rem' }}
                   value={userRole}
-                  onChange={(e) => setUserRole(e.target.value)}
-                  bg="white"
-                  borderRadius="md"
-                >
-                  <option value="all">All roles</option>
-                  <option value="customer">Customers</option>
-                  <option value="launderer">Launderers</option>
-                  <option value="admin">Admins</option>
-                </Select>
+                  onChange={setUserRole}
+                  options={[
+                    { value: 'all', label: 'All roles' },
+                    { value: 'customer', label: 'Customers' },
+                    { value: 'launderer', label: 'Launderers' },
+                    { value: 'admin', label: 'Admins' },
+                  ]}
+                />
                 <Pager
                   page={usersMeta.page}
                   limit={usersMeta.limit}
@@ -706,21 +705,20 @@ function AdminDashboard() {
                         )}
                       </Td>
                       <Td>
-                        <Select
+                        <Dropdown
                           size="sm"
                           w="9rem"
                           value={u.role}
                           isDisabled={busy}
-                          onChange={(e) =>
-                            run(`role-${u._id}`, () =>
-                              changeRole(u._id, e.target.value)
-                            )
+                          onChange={(next) =>
+                            run(`role-${u._id}`, () => changeRole(u._id, next))
                           }
-                        >
-                          <option value="customer">customer</option>
-                          <option value="launderer">launderer</option>
-                          <option value="admin">admin</option>
-                        </Select>
+                          options={[
+                            { value: 'customer', label: 'customer' },
+                            { value: 'launderer', label: 'launderer' },
+                            { value: 'admin', label: 'admin' },
+                          ]}
+                        />
                       </Td>
                       <Td>
                         <IconButton
@@ -755,32 +753,30 @@ function AdminDashboard() {
                   onChange={setOrderSearch}
                   placeholder="Search customer or launderer"
                 />
-                <Select
+                <Dropdown
                   size="sm"
                   w={{ base: '100%', md: '10rem' }}
                   value={orderStatus}
-                  onChange={(e) => setOrderStatus(e.target.value)}
-                  bg="white"
-                  borderRadius="md"
-                >
-                  <option value="all">All statuses</option>
-                  <option value="pending">Pending</option>
-                  <option value="accepted">Accepted</option>
-                  <option value="pickedup">Picked up</option>
-                  <option value="delivered">Delivered</option>
-                </Select>
-                <Select
+                  onChange={setOrderStatus}
+                  options={[
+                    { value: 'all', label: 'All statuses' },
+                    { value: 'pending', label: 'Pending' },
+                    { value: 'accepted', label: 'Accepted' },
+                    { value: 'pickedup', label: 'Picked up' },
+                    { value: 'delivered', label: 'Delivered' },
+                  ]}
+                />
+                <Dropdown
                   size="sm"
                   w={{ base: '100%', md: '8rem' }}
                   value={orderPaid}
-                  onChange={(e) => setOrderPaid(e.target.value)}
-                  bg="white"
-                  borderRadius="md"
-                >
-                  <option value="all">All</option>
-                  <option value="paid">Paid</option>
-                  <option value="unpaid">Unpaid</option>
-                </Select>
+                  onChange={setOrderPaid}
+                  options={[
+                    { value: 'all', label: 'All' },
+                    { value: 'paid', label: 'Paid' },
+                    { value: 'unpaid', label: 'Unpaid' },
+                  ]}
+                />
                 <Pager
                   page={ordersMeta.page}
                   limit={ordersMeta.limit}
@@ -896,7 +892,7 @@ function AdminDashboard() {
             {/* Coupons */}
             <TabPanel px={0}>
               <Box
-                border="1px solid #e2e2e2"
+                border="1px solid #DDD7CC"
                 borderRadius="0.6rem"
                 p="1rem"
                 mb="1.5rem"
@@ -918,19 +914,17 @@ function AdminDashboard() {
                       setNewCoupon({ ...newCoupon, code: e.target.value })
                     }
                   />
-                  <Select
+                  <Dropdown
                     w={{ base: '100%', md: '9rem' }}
                     value={newCoupon.discountType}
-                    onChange={(e) =>
-                      setNewCoupon({
-                        ...newCoupon,
-                        discountType: e.target.value,
-                      })
+                    onChange={(next) =>
+                      setNewCoupon({ ...newCoupon, discountType: next })
                     }
-                  >
-                    <option value="percent">Percent</option>
-                    <option value="flat">Flat</option>
-                  </Select>
+                    options={[
+                      { value: 'percent', label: 'Percent' },
+                      { value: 'flat', label: 'Flat' },
+                    ]}
+                  />
                   <Input
                     type="number"
                     placeholder="Value"
@@ -950,9 +944,9 @@ function AdminDashboard() {
                     }
                   />
                   <Button
-                    bg="#CE1567"
+                    bg="#0B5D57"
                     color="white"
-                    _hover={{ bg: '#bf0055' }}
+                    _hover={{ bg: '#084A45' }}
                     onClick={createCoupon}
                   >
                     Create
@@ -1028,7 +1022,7 @@ function AdminDashboard() {
               {Object.entries(settings).map(([key, values]) => (
                 <Box
                   key={key}
-                  border="1px solid #e2e2e2"
+                  border="1px solid #DDD7CC"
                   borderRadius="0.6rem"
                   p="1rem"
                   mb="1rem"
@@ -1101,9 +1095,9 @@ function AdminDashboard() {
                 />
                 <Button
                   size="sm"
-                  bg="#CE1567"
+                  bg="#0B5D57"
                   color="white"
-                  _hover={{ bg: '#bf0055' }}
+                  _hover={{ bg: '#084A45' }}
                   onClick={createList}
                 >
                   Create list
@@ -1121,7 +1115,7 @@ function StatCard({ label, value, icon, accent, help }) {
   return (
     <Stat
       position="relative"
-      border="1px solid #e2e2e2"
+      border="1px solid #DDD7CC"
       borderLeft={`4px solid ${accent}`}
       borderRadius="0.6rem"
       p="1.1rem 1.25rem"
@@ -1174,7 +1168,7 @@ StatCard.propTypes = {
 
 StatCard.defaultProps = {
   icon: null,
-  accent: '#584BAC',
+  accent: '#0B5D57',
   help: '',
 };
 

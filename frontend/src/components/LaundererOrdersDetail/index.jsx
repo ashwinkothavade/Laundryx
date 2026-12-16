@@ -319,7 +319,8 @@ function LaundererOrdersDetail() {
                   </Td>
                   <Td textAlign="right">
                     <Button
-                      color="#ce1567"
+                      colorScheme="gray"
+                      color="#0B5D57"
                       onClick={() => handleCardClick(order)}
                     >
                       View Details
@@ -372,8 +373,9 @@ function LaundererOrdersDetail() {
               Deliver by {formatDate(order.deliveryDate)}
             </Text>
             <Button
+              colorScheme="gray"
               w="100%"
-              color="#ce1567"
+              color="#0B5D57"
               onClick={() => handleCardClick(order)}
             >
               View Details

@@ -1,37 +1,67 @@
 import {
-  Badge,
   Box,
+  Button,
   Center,
   Flex,
   HStack,
   Input,
-  Select,
-  SimpleGrid,
+  InputGroup,
+  InputLeftElement,
   Spinner,
   Text,
 } from '@chakra-ui/react';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
-import { AiFillStar } from 'react-icons/ai';
-import { MdLocationOn } from 'react-icons/md';
-import { fetchLaundererDirectory } from '../../utils/apis';
+import { MdChevronRight, MdSearch } from 'react-icons/md';
+import Dropdown from '../Dropdown';
+import LaundererProfile, { Monogram, Stars } from '../LaundererProfile';
 
-function LaundererPicker({ selected, onSelect }) {
-  const [directory, setDirectory] = useState([]);
-  const [loading, setLoading] = useState(true);
+const SORTS = [
+  { value: 'rating', label: 'Top rated' },
+  { value: 'priceLow', label: 'Lowest price' },
+  { value: 'name', label: 'Name (A to Z)' },
+];
+
+function FilterToggle({ active, onClick, children }) {
+  return (
+    <Button
+      size="sm"
+      variant="outline"
+      onClick={onClick}
+      bg={active ? 'lx.ink' : 'transparent'}
+      color={active ? 'white' : 'lx.ink'}
+      borderColor="lx.ink"
+      _hover={{ bg: active ? 'lx.ink' : 'white' }}
+      aria-pressed={active}
+    >
+      {children}
+    </Button>
+  );
+}
+
+FilterToggle.propTypes = {
+  active: PropTypes.bool.isRequired,
+  onClick: PropTypes.func.isRequired,
+  children: PropTypes.node.isRequired,
+};
+
+// Launderers as a ruled list rather than a grid of cards: each row is one
+// launderer, scannable top to bottom, and clicking it opens their profile
+// (ratings, reviews, price list) before the student commits.
+function LaundererPicker({ directory, loading, selected, onSelect }) {
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState('rating');
-
-  useEffect(() => {
-    fetchLaundererDirectory()
-      .then((res) => setDirectory(res.data.launderers || []))
-      .catch(() => setDirectory([]))
-      .finally(() => setLoading(false));
-  }, []);
+  const [expressOnly, setExpressOnly] = useState(false);
+  const [topRated, setTopRated] = useState(false);
+  const [profileFor, setProfileFor] = useState(null);
 
   const visible = useMemo(() => {
-    const filtered = directory.filter((l) =>
-      l.username.toLowerCase().includes(search.trim().toLowerCase())
+    const q = search.trim().toLowerCase();
+    const filtered = directory.filter(
+      (l) =>
+        l.username.toLowerCase().includes(q) &&
+        (!expressOnly || l.expressSurcharge > 0) &&
+        (!topRated || (l.avgRating || 0) >= 4)
     );
     const sorted = [...filtered];
     if (sortBy === 'rating') {
@@ -44,19 +74,19 @@ function LaundererPicker({ selected, onSelect }) {
       sorted.sort((a, b) => a.username.localeCompare(b.username));
     }
     return sorted;
-  }, [directory, search, sortBy]);
+  }, [directory, search, sortBy, expressOnly, topRated]);
 
   if (loading) {
     return (
       <Center py="2rem">
-        <Spinner color="#584BAC" />
+        <Spinner />
       </Center>
     );
   }
 
   if (directory.length === 0) {
     return (
-      <Text color="gray.500" textAlign="center">
+      <Text color="lx.muted" maxW="32rem">
         No launderers currently cover your hostel. Check your hostel is set on
         your profile, or try again once more launderers join.
       </Text>
@@ -64,95 +94,158 @@ function LaundererPicker({ selected, onSelect }) {
   }
 
   return (
-    <Box w="100%" maxW="52rem">
-      <Flex direction={{ base: 'column', sm: 'row' }} gap={3} mb="1rem">
-        <Input
-          placeholder="Search launderers..."
-          focusBorderColor="#584BAC"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <Select
-          w={{ base: '100%', sm: '14rem' }}
-          focusBorderColor="#584BAC"
-          value={sortBy}
-          onChange={(e) => setSortBy(e.target.value)}
-        >
-          <option value="rating">Top rated</option>
-          <option value="priceLow">Lowest price</option>
-          <option value="name">Name (A–Z)</option>
-        </Select>
+    <Box w="100%">
+      <Flex direction={{ base: 'column', md: 'row' }} gap={3} mb="0.75rem">
+        <InputGroup flex={1}>
+          <InputLeftElement pointerEvents="none" color="lx.muted">
+            <MdSearch size={20} />
+          </InputLeftElement>
+          <Input
+            placeholder="Search by name"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </InputGroup>
+        <Box w={{ base: '100%', md: '13rem' }}>
+          <Dropdown
+            aria-label="Sort launderers"
+            value={sortBy}
+            onChange={setSortBy}
+            options={SORTS}
+          />
+        </Box>
       </Flex>
+      <HStack spacing={2} mb="1rem" flexWrap="wrap">
+        <FilterToggle active={topRated} onClick={() => setTopRated((v) => !v)}>
+          Rated 4 and up
+        </FilterToggle>
+        <FilterToggle
+          active={expressOnly}
+          onClick={() => setExpressOnly((v) => !v)}
+        >
+          Offers express
+        </FilterToggle>
+        <Text fontSize="sm" color="lx.muted" ml="auto">
+          {visible.length} of {directory.length}
+        </Text>
+      </HStack>
 
-      <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4}>
+      <Box borderTop="1px solid" borderColor="lx.ink">
+        {visible.length === 0 && (
+          <Text py="2rem" color="lx.muted">
+            No launderers match these filters.
+          </Text>
+        )}
         {visible.map((l) => {
           const isSelected = l.username === selected;
           return (
-            <Box
+            <Flex
               key={l.username}
-              as="button"
-              type="button"
-              textAlign="left"
-              onClick={() => onSelect(l.username)}
-              border="2px solid"
-              borderColor={isSelected ? '#CE1567' : '#e2e2e2'}
-              bg={isSelected ? '#FFF5FA' : 'white'}
-              borderRadius="0.75rem"
-              p="1rem"
-              boxShadow="0px 2px 6px rgba(0,0,0,0.06)"
-              transition="0.15s"
-              _hover={{ borderColor: '#CE1567' }}
+              role="button"
+              tabIndex={0}
+              onClick={() => setProfileFor(l)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setProfileFor(l);
+                }
+              }}
+              align="center"
+              gap={{ base: 3, md: 4 }}
+              py="1rem"
+              px="0.75rem"
+              borderBottom="1px solid"
+              borderColor="lx.line"
+              borderLeft="3px solid"
+              borderLeftColor={isSelected ? 'lx.brand' : 'transparent'}
+              bg={isSelected ? 'lx.brandTint' : 'transparent'}
+              cursor="pointer"
+              transition="background 0.1s"
+              _hover={{ bg: isSelected ? 'lx.brandTint' : 'white' }}
+              _focusVisible={{
+                outline: '2px solid',
+                outlineColor: 'lx.brand',
+                outlineOffset: '-2px',
+              }}
             >
-              <Flex justify="space-between" align="center" mb="0.5rem">
-                <Text fontWeight={700} fontSize="1.1rem">
-                  {l.username}
-                </Text>
-                {isSelected && <Badge colorScheme="pink">Selected</Badge>}
-              </Flex>
-              <HStack spacing={4} color="gray.600" fontSize="0.9rem">
-                <HStack spacing={1}>
-                  <AiFillStar color="#F6AD55" />
-                  <Text>
-                    {l.avgRating ? l.avgRating.toFixed(1) : 'New'}
-                    {l.reviewCount ? ` (${l.reviewCount})` : ''}
+              <Monogram name={l.username} size="2.75rem" />
+              <Box flex={1} minW={0}>
+                <HStack spacing={2} mb="2px">
+                  <Text fontWeight={700} fontSize="1.05rem" noOfLines={1}>
+                    {l.username}
                   </Text>
+                  {isSelected && (
+                    <Text
+                      fontSize="xs"
+                      fontWeight={700}
+                      color="lx.brand"
+                      textTransform="uppercase"
+                      letterSpacing="0.08em"
+                    >
+                      Selected
+                    </Text>
+                  )}
                 </HStack>
-                <Text>
-                  {l.itemCount
-                    ? `₹${l.minPrice}–₹${l.maxPrice}`
-                    : 'No items yet'}
-                </Text>
-                <Text>{l.itemCount} items</Text>
-              </HStack>
-              {/* Coverage, so a student can tell whether a launderer collects
-                  from their block before choosing one. */}
-              <HStack
-                spacing={1}
-                mt="0.5rem"
-                color="gray.500"
-                fontSize="0.8rem"
-              >
-                <MdLocationOn />
-                <Text noOfLines={1}>
+                <HStack spacing={2} fontSize="sm" color="lx.muted">
+                  <Stars value={l.avgRating || 0} size={14} />
+                  <Text>
+                    {l.avgRating
+                      ? `${l.avgRating.toFixed(1)} (${l.reviewCount})`
+                      : 'New'}
+                  </Text>
+                  {l.expressSurcharge > 0 && <Text>· Express</Text>}
+                </HStack>
+                <Text fontSize="sm" color="lx.muted" noOfLines={1} mt="2px">
                   {l.serviceAreas && l.serviceAreas.length
                     ? `Collects from ${l.serviceAreas.join(', ')}`
                     : 'Collects from anywhere on campus'}
                 </Text>
-              </HStack>
-            </Box>
+              </Box>
+              <Box textAlign="right" flexShrink={0}>
+                <Text fontSize="xs" color="lx.muted">
+                  {l.itemCount ? 'from' : ''}
+                </Text>
+                <Text
+                  fontFamily="heading"
+                  fontWeight={600}
+                  fontSize="1.25rem"
+                  lineHeight={1.1}
+                >
+                  {l.itemCount ? `₹${l.minPrice}` : '—'}
+                </Text>
+              </Box>
+              <Box display={{ base: 'none', sm: 'block' }} color="lx.muted">
+                <MdChevronRight size={24} />
+              </Box>
+            </Flex>
           );
         })}
-      </SimpleGrid>
+      </Box>
+
+      <LaundererProfile
+        launderer={profileFor}
+        isOpen={!!profileFor}
+        isSelected={!!profileFor && profileFor.username === selected}
+        onClose={() => setProfileFor(null)}
+        onChoose={(username) => {
+          setProfileFor(null);
+          onSelect(username);
+        }}
+      />
     </Box>
   );
 }
 
 LaundererPicker.propTypes = {
+  directory: PropTypes.arrayOf(PropTypes.shape({ username: PropTypes.string })),
+  loading: PropTypes.bool,
   selected: PropTypes.string,
   onSelect: PropTypes.func.isRequired,
 };
 
 LaundererPicker.defaultProps = {
+  directory: [],
+  loading: false,
   selected: '',
 };
 

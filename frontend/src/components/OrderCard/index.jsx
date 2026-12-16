@@ -2,40 +2,112 @@ import {
   Box,
   Button,
   Center,
-  Divider,
   Flex,
   Grid,
   GridItem,
   HStack,
-  Icon,
-  NumberDecrementStepper,
-  NumberIncrementStepper,
-  NumberInput,
-  NumberInputField,
-  NumberInputStepper,
-  SimpleGrid,
+  IconButton,
   Spinner,
-  Stack,
   Text,
   useToast,
 } from '@chakra-ui/react';
 import React, { useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import { HiArrowLongRight } from 'react-icons/hi2';
-import { LuIndianRupee } from 'react-icons/lu';
-import {
-  MdStorefront,
-  MdEdit,
-  MdShoppingBasket,
-  MdCheck,
-} from 'react-icons/md';
+import { MdAdd, MdRemove } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 import LaundererPicker from '../LaundererPicker';
+import LaundererProfile, { Monogram, Stars } from '../LaundererProfile';
 import useOrderStore from '../Store/OrderStore';
-import { getLaundererCatalog } from '../../utils/apis';
+import { fetchLaundererDirectory, getLaundererCatalog } from '../../utils/apis';
 
-const BRAND = '#584BAC';
-const ACCENT = '#CE1567';
+function SectionHead({ n, title, note, action }) {
+  return (
+    <Flex
+      align="baseline"
+      justify="space-between"
+      gap={3}
+      pb="0.6rem"
+      mb="1.25rem"
+      borderBottom="1px solid"
+      borderColor="lx.ink"
+    >
+      <HStack spacing={3} align="baseline">
+        <Text fontFamily="heading" fontSize="1rem" color="lx.muted">
+          {n}
+        </Text>
+        <Text
+          fontFamily="heading"
+          fontWeight={600}
+          fontSize="1.5rem"
+          lineHeight={1.1}
+        >
+          {title}
+        </Text>
+        {note && (
+          <Text
+            fontSize="sm"
+            color="lx.muted"
+            display={{ base: 'none', sm: 'block' }}
+          >
+            {note}
+          </Text>
+        )}
+      </HStack>
+      {action}
+    </Flex>
+  );
+}
+
+SectionHead.propTypes = {
+  n: PropTypes.string.isRequired,
+  title: PropTypes.string.isRequired,
+  note: PropTypes.string,
+  action: PropTypes.node,
+};
+SectionHead.defaultProps = { note: '', action: null };
+
+function QtyStepper({ value, onChange, label }) {
+  return (
+    <HStack
+      spacing={0}
+      border="1px solid"
+      borderColor={value ? 'lx.ink' : 'lx.line'}
+      borderRadius="md"
+      bg="white"
+    >
+      <IconButton
+        aria-label={`Decrease ${label}`}
+        icon={<MdRemove />}
+        size="sm"
+        variant="ghost"
+        isDisabled={value === 0}
+        onClick={() => onChange(Math.max(0, value - 1))}
+      />
+      <Text
+        w="2rem"
+        textAlign="center"
+        fontWeight={600}
+        sx={{ fontVariantNumeric: 'tabular-nums' }}
+      >
+        {value}
+      </Text>
+      <IconButton
+        aria-label={`Increase ${label}`}
+        icon={<MdAdd />}
+        size="sm"
+        variant="ghost"
+        onClick={() => onChange(value + 1)}
+      />
+    </HStack>
+  );
+}
+
+QtyStepper.propTypes = {
+  value: PropTypes.number.isRequired,
+  onChange: PropTypes.func.isRequired,
+  label: PropTypes.string.isRequired,
+};
 
 function OrderCard() {
   const { order, updateItems, clearItems, setLaunderer } = useOrderStore(
@@ -47,10 +119,13 @@ function OrderCard() {
     })
   );
 
+  const [directory, setDirectory] = useState([]);
+  const [loadingDirectory, setLoadingDirectory] = useState(true);
   const [catalog, setCatalog] = useState([]);
   const [loadingCatalog, setLoadingCatalog] = useState(false);
   const [quantities, setQuantities] = useState({});
   const [changing, setChanging] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const navigate = useNavigate();
   const toast = useToast();
 
@@ -63,6 +138,13 @@ function OrderCard() {
       isClosable: true,
       duration: 2000,
     });
+
+  useEffect(() => {
+    fetchLaundererDirectory()
+      .then((res) => setDirectory(res.data.launderers || []))
+      .catch(() => setDirectory([]))
+      .finally(() => setLoadingDirectory(false));
+  }, []);
 
   // Load the chosen launderer's catalog whenever the selection changes.
   const loadCatalog = async (username) => {
@@ -96,7 +178,7 @@ function OrderCard() {
   };
 
   const setQty = (id, value) =>
-    setQuantities((prev) => ({ ...prev, [id]: parseInt(value, 10) || 0 }));
+    setQuantities((prev) => ({ ...prev, [id]: value }));
 
   // Live preview of what the "Add" button will add.
   const pending = useMemo(() => {
@@ -110,11 +192,16 @@ function OrderCard() {
     return { count, total };
   }, [quantities, catalog]);
 
-  const priceRange = useMemo(() => {
-    if (!catalog.length) return null;
-    const prices = catalog.map((c) => c.price);
-    return { min: Math.min(...prices), max: Math.max(...prices) };
+  const grouped = useMemo(() => {
+    const map = new Map();
+    catalog.forEach((c) => {
+      if (!map.has(c.clothingType)) map.set(c.clothingType, []);
+      map.get(c.clothingType).push(c);
+    });
+    return [...map.entries()];
   }, [catalog]);
+
+  const chosen = directory.find((l) => l.username === order.launderer);
 
   const handleAddItems = () => {
     const newItems = catalog
@@ -156,32 +243,47 @@ function OrderCard() {
       pt={{ base: '5.5rem', md: '6.5rem' }}
       pb="4rem"
     >
-      <Box mb="2rem">
-        <Text fontWeight={700} fontSize={{ base: '1.6rem', md: '2rem' }}>
-          Select &amp; Add Items
+      <Box mb="2.5rem">
+        <Text
+          fontSize="xs"
+          fontWeight={700}
+          letterSpacing="0.12em"
+          textTransform="uppercase"
+          color="lx.brand"
+          mb="0.4rem"
+        >
+          New order
         </Text>
-        <Text color="gray.500">
-          Choose a launderer, then add the items you want cleaned.
+        <Text
+          as="h1"
+          fontFamily="heading"
+          fontWeight={600}
+          fontSize={{ base: '2rem', md: '2.75rem' }}
+          lineHeight={1.05}
+        >
+          Pick who washes, then
+          <br />
+          tell them what.
         </Text>
       </Box>
 
       <Grid
-        templateColumns={{ base: '1fr', lg: '1fr 22rem' }}
-        gap={{ base: '2rem', lg: '2.5rem' }}
+        templateColumns={{ base: '1fr', lg: '1fr 21rem' }}
+        gap={{ base: '2.5rem', lg: '3rem' }}
         alignItems="start"
       >
-        {/* ---- Main column: launderer + catalog ---- */}
-        <GridItem>
-          {/* Step 1 — launderer */}
-          <StepHeader
-            n={1}
-            title="Choose a launderer"
-            done={!!order.launderer && !changing}
+        <GridItem minW={0}>
+          <SectionHead
+            n="01"
+            title="Launderer"
+            note={showPicker ? 'Open one to see ratings and prices' : ''}
           />
 
           {showPicker ? (
-            <Box mb="2.5rem">
+            <Box mb="3rem">
               <LaundererPicker
+                directory={directory}
+                loading={loadingDirectory}
                 selected={order.launderer}
                 onSelect={handleLaundererChange}
               />
@@ -192,153 +294,157 @@ function OrderCard() {
                   variant="ghost"
                   onClick={() => setChanging(false)}
                 >
-                  Cancel
+                  Keep {order.launderer}
                 </Button>
               )}
             </Box>
           ) : (
             <Flex
-              mb="2.5rem"
+              mb="3rem"
               align="center"
               justify="space-between"
-              gap={3}
-              border="1px solid #e2e2e2"
-              borderLeft={`4px solid ${ACCENT}`}
-              borderRadius="0.75rem"
+              gap={4}
+              flexWrap="wrap"
               bg="white"
+              border="1px solid"
+              borderColor="lx.line"
+              borderRadius="md"
               p="1rem 1.25rem"
-              boxShadow="0px 2px 6px rgba(0,0,0,0.05)"
             >
-              <HStack spacing={3}>
-                <Flex
-                  boxSize="2.75rem"
-                  align="center"
-                  justify="center"
-                  borderRadius="0.6rem"
-                  bg="#FFF0F6"
-                  flexShrink={0}
-                >
-                  <Icon as={MdStorefront} boxSize="1.5rem" color={ACCENT} />
-                </Flex>
+              <HStack spacing={4}>
+                <Monogram name={order.launderer} size="3rem" />
                 <Box>
-                  <Text fontWeight={700} fontSize="1.1rem" lineHeight="1.2">
+                  <Text
+                    fontFamily="heading"
+                    fontWeight={600}
+                    fontSize="1.4rem"
+                    lineHeight={1.15}
+                  >
                     {order.launderer}
                   </Text>
-                  <Text fontSize="sm" color="gray.500">
-                    {catalog.length} item{catalog.length === 1 ? '' : 's'}
-                    {priceRange
-                      ? ` · ₹${priceRange.min}–₹${priceRange.max}`
-                      : ''}
-                  </Text>
+                  <HStack spacing={2} fontSize="sm" color="lx.muted">
+                    <Stars value={chosen?.avgRating || 0} size={14} />
+                    <Text>
+                      {chosen?.avgRating
+                        ? `${chosen.avgRating.toFixed(1)} (${chosen.reviewCount})`
+                        : 'No reviews yet'}
+                    </Text>
+                    <Text>· {catalog.length} items</Text>
+                  </HStack>
                 </Box>
               </HStack>
-              <Button
-                size="sm"
-                variant="outline"
-                colorScheme="purple"
-                leftIcon={<MdEdit />}
-                onClick={() => setChanging(true)}
-              >
-                Change
-              </Button>
+              <HStack spacing={2}>
+                {chosen && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setProfileOpen(true)}
+                  >
+                    View profile
+                  </Button>
+                )}
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setChanging(true)}
+                >
+                  Change
+                </Button>
+              </HStack>
             </Flex>
           )}
 
-          {/* Step 2 — items */}
-          <StepHeader n={2} title="Add items" muted={!order.launderer} />
+          <SectionHead
+            n="02"
+            title="Items"
+            note={order.launderer ? 'Set quantities, then add' : ''}
+          />
 
           {!order.launderer ? (
-            <EmptyHint>
-              Select a launderer above to see the clothing types, wash types and
-              prices they offer.
-            </EmptyHint>
+            <Text color="lx.muted" maxW="30rem">
+              Choose a launderer first. Their clothing types, wash types and
+              prices appear here.
+            </Text>
           ) : loadingCatalog ? (
             <Center py="3rem">
-              <Spinner size="lg" color={BRAND} />
+              <Spinner size="lg" />
             </Center>
           ) : catalog.length === 0 ? (
-            <EmptyHint>
+            <Text color="lx.muted">
               This launderer hasn&apos;t added any items to their catalog yet.
-            </EmptyHint>
+            </Text>
           ) : (
             <>
-              <SimpleGrid columns={{ base: 1, sm: 2, xl: 3 }} spacing={4}>
-                {catalog.map((item) => {
-                  const qty = quantities[item._id] || 0;
-                  const active = qty > 0;
-                  return (
-                    <Box
-                      key={item._id}
-                      border="1px solid"
-                      borderColor={active ? ACCENT : '#e2e2e2'}
-                      bg={active ? '#FFF5FA' : 'white'}
-                      borderRadius="0.75rem"
-                      p="1rem"
-                      transition="0.15s"
-                      boxShadow="0px 2px 6px rgba(0,0,0,0.05)"
-                      _hover={{ borderColor: ACCENT }}
+              <Grid
+                templateColumns={{ base: '1fr', xl: '1fr 1fr' }}
+                columnGap="3rem"
+                rowGap="1.75rem"
+              >
+                {grouped.map(([type, rows]) => (
+                  <Box key={type}>
+                    <Text
+                      fontFamily="heading"
+                      fontWeight={600}
+                      fontSize="1.2rem"
+                      mb="0.25rem"
                     >
-                      <Flex justify="space-between" align="start" mb="0.75rem">
-                        <Box pr={2}>
-                          <Text fontWeight={700} noOfLines={1}>
-                            {item.clothingType}
-                          </Text>
-                          <Text
-                            color="gray.500"
-                            fontSize="0.85rem"
-                            noOfLines={1}
-                          >
-                            {item.washType}
-                          </Text>
-                        </Box>
-                        <HStack gap={0} color={ACCENT} flexShrink={0}>
-                          <Icon as={LuIndianRupee} boxSize="0.9rem" />
-                          <Text fontWeight={700}>{item.price}</Text>
-                        </HStack>
-                      </Flex>
-                      <NumberInput
-                        allowMouseWheel
-                        min={0}
-                        size="sm"
-                        value={qty}
-                        onChange={(v) => setQty(item._id, v)}
-                        focusBorderColor={ACCENT}
-                      >
-                        <NumberInputField
-                          placeholder="Qty"
-                          borderColor={active ? ACCENT : '#e2e2e2'}
-                        />
-                        <NumberInputStepper>
-                          <NumberIncrementStepper />
-                          <NumberDecrementStepper />
-                        </NumberInputStepper>
-                      </NumberInput>
-                    </Box>
-                  );
-                })}
-              </SimpleGrid>
+                      {type}
+                    </Text>
+                    {rows.map((item) => {
+                      const qty = quantities[item._id] || 0;
+                      return (
+                        <Flex
+                          key={item._id}
+                          align="center"
+                          justify="space-between"
+                          gap={3}
+                          py="0.6rem"
+                          borderTop="1px solid"
+                          borderColor="lx.line"
+                        >
+                          <Box minW={0}>
+                            <Text noOfLines={1}>{item.washType}</Text>
+                            <Text fontSize="sm" color="lx.muted">
+                              ₹{item.price} each
+                            </Text>
+                          </Box>
+                          <HStack spacing={4}>
+                            {qty > 0 && (
+                              <Text
+                                fontWeight={600}
+                                sx={{ fontVariantNumeric: 'tabular-nums' }}
+                              >
+                                ₹{qty * item.price}
+                              </Text>
+                            )}
+                            <QtyStepper
+                              value={qty}
+                              onChange={(v) => setQty(item._id, v)}
+                              label={`${type} ${item.washType}`}
+                            />
+                          </HStack>
+                        </Flex>
+                      );
+                    })}
+                  </Box>
+                ))}
+              </Grid>
 
               <Button
-                mt="1.5rem"
+                mt="2rem"
                 w={{ base: '100%', sm: 'auto' }}
-                bg={ACCENT}
-                color="white"
-                _hover={{ bg: '#bf0055' }}
-                leftIcon={<MdShoppingBasket />}
+                size="lg"
                 isDisabled={pending.count === 0}
                 onClick={handleAddItems}
               >
                 {pending.count === 0
                   ? 'Add items'
-                  : `Add ${pending.count} item${
-                      pending.count === 1 ? '' : 's'
-                    } · ₹${pending.total}`}
+                  : `Add ${pending.count} item${pending.count === 1 ? '' : 's'} · ₹${pending.total}`}
               </Button>
             </>
           )}
         </GridItem>
 
-        {/* ---- Sidebar: order summary ---- */}
         <GridItem position={{ lg: 'sticky' }} top={{ lg: '6.5rem' }} w="100%">
           <OrderSummary
             order={order}
@@ -350,150 +456,123 @@ function OrderCard() {
           />
         </GridItem>
       </Grid>
+
+      <LaundererProfile
+        launderer={chosen || null}
+        isOpen={profileOpen}
+        isSelected
+        onClose={() => setProfileOpen(false)}
+        onChoose={() => setProfileOpen(false)}
+      />
     </Box>
   );
 }
-
-/* ------------------------- small presentational bits ------------------------ */
-
-function StepHeader({ n, title, done, muted }) {
-  return (
-    <HStack mb="1rem" spacing={3} opacity={muted ? 0.5 : 1}>
-      <Flex
-        boxSize="1.75rem"
-        align="center"
-        justify="center"
-        borderRadius="full"
-        bg={done ? '#38A169' : BRAND}
-        color="white"
-        fontWeight={700}
-        fontSize="0.9rem"
-        flexShrink={0}
-      >
-        {done ? <Icon as={MdCheck} boxSize="1.1rem" /> : n}
-      </Flex>
-      <Text fontWeight={700} fontSize="1.15rem">
-        {title}
-      </Text>
-    </HStack>
-  );
-}
-
-StepHeader.propTypes = {
-  n: PropTypes.number.isRequired,
-  title: PropTypes.string.isRequired,
-  done: PropTypes.bool,
-  muted: PropTypes.bool,
-};
-
-StepHeader.defaultProps = { done: false, muted: false };
-
-function EmptyHint({ children }) {
-  return (
-    <Box
-      border="1px dashed #d9d9d9"
-      borderRadius="0.75rem"
-      p="2rem"
-      textAlign="center"
-    >
-      <Text color="gray.500" maxW="30rem" mx="auto">
-        {children}
-      </Text>
-    </Box>
-  );
-}
-
-EmptyHint.propTypes = {
-  children: PropTypes.node.isRequired,
-};
 
 function OrderSummary({ order, onClear, onCheckout }) {
   const hasItems = order.items.length > 0;
+  const count = order.items.reduce((n, i) => n + i.quantity, 0);
   return (
     <Box
-      border="1px solid #e2e2e2"
-      borderRadius="1rem"
       bg="white"
-      boxShadow="0px 4px 16px rgba(0,0,0,0.06)"
-      overflow="hidden"
+      border="1px solid"
+      borderColor="lx.ink"
+      borderRadius="md"
+      p="1.25rem"
     >
-      <Box bg={BRAND} px="1.25rem" py="1rem">
-        <Text color="white" fontWeight={700} fontSize="1.1rem">
-          Order Summary
+      <Flex justify="space-between" align="baseline" mb="0.25rem">
+        <Text fontFamily="heading" fontWeight={600} fontSize="1.4rem">
+          Your order
         </Text>
-        <Text color="whiteAlpha.800" fontSize="sm">
-          {order.items.reduce((n, i) => n + i.quantity, 0)} item(s)
+        <Text fontSize="sm" color="lx.muted">
+          {count} item{count === 1 ? '' : 's'}
         </Text>
-      </Box>
+      </Flex>
+      {order.launderer && (
+        <Text fontSize="sm" color="lx.muted" mb="1rem">
+          with {order.launderer}
+        </Text>
+      )}
 
-      <Box px="1.25rem" py="1rem">
-        {!hasItems ? (
-          <Text color="gray.400" fontSize="sm" py="1.5rem" textAlign="center">
-            No items yet. Add items from the catalog to build your order.
-          </Text>
-        ) : (
-          <Stack spacing={3} mb="1rem" maxH="18rem" overflowY="auto">
-            {order.items.map((item, i) => (
-              <Flex key={i} justify="space-between" align="start" gap={2}>
-                <Box>
-                  <Text fontSize="sm" fontWeight={600}>
-                    {item.quantity}× {item.name}
-                  </Text>
-                  <Text fontSize="xs" color="gray.500">
-                    {item.washType}
-                  </Text>
-                </Box>
-                <HStack gap={0} flexShrink={0}>
-                  <Icon as={LuIndianRupee} boxSize="0.8rem" color={ACCENT} />
-                  <Text fontSize="sm" fontWeight={600} color={ACCENT}>
-                    {item.quantity * item.pricePerItem}
-                  </Text>
-                </HStack>
-              </Flex>
-            ))}
-          </Stack>
-        )}
+      {!hasItems ? (
+        <Text color="lx.muted" fontSize="sm" py="1.5rem">
+          Nothing here yet. Set quantities on the left and add them.
+        </Text>
+      ) : (
+        <Box mb="1rem" maxH="18rem" overflowY="auto">
+          {order.items.map((item, i) => (
+            <Flex
+              key={i}
+              justify="space-between"
+              align="baseline"
+              gap={3}
+              py="0.5rem"
+              borderTop="1px dotted"
+              borderColor="lx.line"
+            >
+              <Box>
+                <Text fontSize="sm" fontWeight={600}>
+                  {item.quantity} × {item.name}
+                </Text>
+                <Text fontSize="xs" color="lx.muted">
+                  {item.washType}
+                </Text>
+              </Box>
+              <Text
+                fontSize="sm"
+                fontWeight={600}
+                sx={{ fontVariantNumeric: 'tabular-nums' }}
+              >
+                ₹{item.quantity * item.pricePerItem}
+              </Text>
+            </Flex>
+          ))}
+        </Box>
+      )}
 
-        <Divider mb="1rem" />
-        <Flex justify="space-between" align="center" mb="1rem">
-          <Text fontWeight={700}>Total</Text>
-          <HStack gap={0}>
-            <Icon as={LuIndianRupee} boxSize="1rem" color={ACCENT} />
-            <Text fontWeight={700} fontSize="1.2rem" color={ACCENT}>
-              {order.orderTotal}
-            </Text>
-          </HStack>
-        </Flex>
-
-        <Button
-          w="100%"
-          bg={ACCENT}
-          color="white"
-          _hover={{ bg: '#bf0055' }}
-          rightIcon={<HiArrowLongRight size={22} />}
-          isDisabled={!hasItems}
-          onClick={onCheckout}
-          mb="0.5rem"
+      <Flex
+        justify="space-between"
+        align="baseline"
+        borderTop="1px solid"
+        borderColor="lx.ink"
+        pt="0.75rem"
+        mb="1rem"
+      >
+        <Text fontWeight={600}>Subtotal</Text>
+        <Text
+          fontFamily="heading"
+          fontWeight={600}
+          fontSize="1.6rem"
+          sx={{ fontVariantNumeric: 'tabular-nums' }}
         >
-          Proceed to checkout
-        </Button>
-        <Button
-          w="100%"
-          variant="ghost"
-          size="sm"
-          colorScheme="gray"
-          isDisabled={!hasItems}
-          onClick={onClear}
-        >
-          Clear items
-        </Button>
-      </Box>
+          ₹{order.orderTotal}
+        </Text>
+      </Flex>
+
+      <Button
+        w="100%"
+        rightIcon={<HiArrowLongRight size={22} />}
+        isDisabled={!hasItems}
+        onClick={onCheckout}
+        mb="0.5rem"
+      >
+        Proceed to checkout
+      </Button>
+      <Button
+        w="100%"
+        variant="ghost"
+        size="sm"
+        isDisabled={!hasItems}
+        onClick={onClear}
+      >
+        Clear items
+      </Button>
     </Box>
   );
 }
 
 OrderSummary.propTypes = {
   order: PropTypes.shape({
+    launderer: PropTypes.string,
     items: PropTypes.arrayOf(
       PropTypes.shape({
         name: PropTypes.string,

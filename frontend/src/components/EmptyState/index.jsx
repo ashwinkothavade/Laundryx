@@ -31,9 +31,9 @@ function EmptyState({ title, description, action, onAction }) {
           <Button
             mt={3}
             size="sm"
-            bg="#584BAC"
+            bg="#0B5D57"
             color="white"
-            _hover={{ bg: '#4c4196' }}
+            _hover={{ bg: '#084A45' }}
             onClick={onAction}
           >
             {action}
