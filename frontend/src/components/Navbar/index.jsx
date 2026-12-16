@@ -211,7 +211,7 @@ function Navbar() {
     >
       <Link to={isAuth ? '/dashboard' : '/'}>
         <Text
-          color="#584BAC"
+          color="#0B5D57"
           fontWeight="600"
           fontSize={['1.5rem', '1.7rem', '2.3rem', '2.7rem']}
           ml={['20px', '30px', '40px', '50px']}
@@ -237,12 +237,12 @@ function Navbar() {
                   size="sm"
                   fontSize="1rem"
                   fontWeight={isCurrent(link.to) ? 700 : 500}
-                  color={isCurrent(link.to) ? '#CE1567' : '#584BAC'}
+                  color={isCurrent(link.to) ? '#0B5D57' : '#0B5D57'}
                   aria-current={isCurrent(link.to) ? 'page' : undefined}
                   borderBottom="2px solid"
-                  borderColor={isCurrent(link.to) ? '#CE1567' : 'transparent'}
+                  borderColor={isCurrent(link.to) ? '#0B5D57' : 'transparent'}
                   borderRadius="0"
-                  _hover={{ color: '#CE1567', bg: 'transparent' }}
+                  _hover={{ color: '#0B5D57', bg: 'transparent' }}
                 >
                   {link.label}
                 </Button>
@@ -259,9 +259,9 @@ function Navbar() {
                 <BiBell
                   className={unreadCount > 0 ? 'bell-icon' : ''}
                   size={28}
-                  color="#584bac"
+                  color="#0B5D57"
                   _hover={{
-                    color: '#ce1567',
+                    color: '#0B5D57',
                   }}
                 />
                 {unreadCount > 0 && (
@@ -279,7 +279,7 @@ function Navbar() {
                 )}
               </MenuButton>
               <MenuList
-                border="2px solid #ce1584"
+                border="2px solid #0B5D57"
                 borderRadius="0.5rem"
                 p="1rem"
               >
@@ -288,7 +288,7 @@ function Navbar() {
                     {userNotifications.map((notification, index) => (
                       <ListItem key={index}>
                         <Flex align="center">
-                          <ListIcon as={BiBell} color="#ce1584" />
+                          <ListIcon as={BiBell} color="#0B5D57" />
                           {notification.message}
                           <Button
                             size="md"
@@ -332,12 +332,12 @@ function Navbar() {
                   <Avatar name={userName} size="sm" ml={-1} mr={2} />
                   <TagLabel>
                     <Text
-                      color="#584BAC"
+                      color="#0B5D57"
                       fontWeight="600"
                       fontSize={['0.4rem', '0.5rem', '0.8rem', '1.2rem']}
                       _hover={{
                         bg: '#dbdbdb',
-                        color: '#ce1567',
+                        color: '#0B5D57',
                       }}
                     >
                       Account
@@ -347,13 +347,14 @@ function Navbar() {
               </Tag>
             </Link>
             <Button
+              colorScheme="gray"
               borderRadius="0.5rem"
               fontSize="1.1rem"
               px="2rem"
-              color="#584BAC"
+              color="#0B5D57"
               _hover={{
                 bg: '#dbdbdb',
-                color: '#ce1567',
+                color: '#0B5D57',
               }}
               onClick={confirmLogout.onOpen}
             >
@@ -363,23 +364,22 @@ function Navbar() {
         ) : (
           <Flex>
             <Button
+              variant="ghost"
               borderRadius="0.5rem"
               fontSize="1.1rem"
               px="2rem"
-              _hover={{
-                color: '#ce1567',
-              }}
+              color="#0B5D57"
               onClick={() => navigate('/login')}
             >
               Log In
             </Button>
             <Button
-              bg="#ce1567"
+              bg="#0B5D57"
               color="#ffffff"
               fontSize="1.1rem"
               px="2rem"
               ml="1.5rem"
-              _hover={{ bg: '#bf0055' }}
+              _hover={{ bg: '#084A45' }}
               onClick={() => navigate('/signup')}
             >
               Sign Up
@@ -395,7 +395,7 @@ function Navbar() {
             as={IconButton}
             aria-label="Options"
             border="none"
-            icon={<GiHamburgerMenu size={30} color="#584bac" />}
+            icon={<GiHamburgerMenu size={30} color="#0B5D57" />}
             variant="outline"
             bg="transparent"
           />
@@ -406,7 +406,7 @@ function Navbar() {
                   key={link.to}
                   onClick={() => navigate(link.to)}
                   fontWeight={isCurrent(link.to) ? 700 : 500}
-                  color={isCurrent(link.to) ? '#CE1567' : undefined}
+                  color={isCurrent(link.to) ? '#0B5D57' : undefined}
                 >
                   {link.label}
                 </MenuItem>
@@ -427,9 +427,9 @@ function Navbar() {
                     <BiBell
                       className={unreadCount > 0 ? 'bell-icon' : ''}
                       size={24}
-                      color="#584bac"
+                      color="#0B5D57"
                       _hover={{
-                        color: '#ce1567',
+                        color: '#0B5D57',
                       }}
                     />
                     {unreadCount > 0 && (
@@ -462,7 +462,7 @@ function Navbar() {
                         {userNotifications.map((notification, index) => (
                           <ListItem key={index}>
                             <Flex align="center">
-                              <ListIcon as={BiBell} color="#ce1584" />
+                              <ListIcon as={BiBell} color="#0B5D57" />
                               {notification.message}
                               <Button
                                 size="md"
@@ -493,7 +493,7 @@ function Navbar() {
               </Drawer>
 
               <MenuItem
-                icon={<BiLogOut size={24} color="#584bac" />}
+                icon={<BiLogOut size={24} color="#0B5D57" />}
                 onClick={confirmLogout.onOpen}
               >
                 Logout
@@ -502,13 +502,13 @@ function Navbar() {
           ) : (
             <MenuList>
               <MenuItem
-                icon={<BiUserCheck size={24} color="#584bac" />}
+                icon={<BiUserCheck size={24} color="#0B5D57" />}
                 onClick={() => navigate('/login')}
               >
                 Log In
               </MenuItem>
               <MenuItem
-                icon={<BiUserPlus size={24} color="#584bac" />}
+                icon={<BiUserPlus size={24} color="#0B5D57" />}
                 onClick={() => navigate('/signup')}
               >
                 Sign Up
@@ -541,9 +541,9 @@ function Navbar() {
                 Stay signed in
               </Button>
               <Button
-                bg="#CE1567"
+                bg="#0B5D57"
                 color="white"
-                _hover={{ bg: '#b01256' }}
+                _hover={{ bg: '#B3261E' }}
                 onClick={logOut}
                 isLoading={loggingOut}
                 loadingText="Signing out"

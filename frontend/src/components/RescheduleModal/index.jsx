@@ -9,7 +9,6 @@ import {
   ModalFooter,
   ModalHeader,
   ModalOverlay,
-  Select,
   Stack,
   Text,
   useToast,
@@ -19,6 +18,7 @@ import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { getSettings, rescheduleOrder } from '../../utils/apis';
 import { formatDate } from '../../utils/format';
+import Dropdown from '../Dropdown';
 
 function RescheduleModal({ isOpen, onClose, order, onRescheduled }) {
   const [timeSlots, setTimeSlots] = useState([]);
@@ -106,47 +106,29 @@ function RescheduleModal({ isOpen, onClose, order, onRescheduled }) {
           <Stack gap={4}>
             <FormControl>
               <FormLabel>Pickup date</FormLabel>
-              <Select
-                focusBorderColor="#584BAC"
+              <Dropdown
                 value={pickupDate}
-                onChange={(e) => setPickupDate(e.target.value)}
-              >
-                {dateOptions.map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </Select>
+                onChange={setPickupDate}
+                options={dateOptions.map((d) => ({ value: d, label: d }))}
+              />
             </FormControl>
             <FormControl>
               <FormLabel>Pickup time</FormLabel>
-              <Select
+              <Dropdown
                 placeholder="Select time"
-                focusBorderColor="#584BAC"
                 value={pickupTime}
-                onChange={(e) => setPickupTime(e.target.value)}
-              >
-                {timeSlots.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </Select>
+                onChange={setPickupTime}
+                options={timeSlots.map((t) => ({ value: t, label: t }))}
+              />
             </FormControl>
             <FormControl>
               <FormLabel>Delivery time</FormLabel>
-              <Select
+              <Dropdown
                 placeholder="Select time"
-                focusBorderColor="#584BAC"
                 value={deliveryTime}
-                onChange={(e) => setDeliveryTime(e.target.value)}
-              >
-                {timeSlots.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </Select>
+                onChange={setDeliveryTime}
+                options={timeSlots.map((t) => ({ value: t, label: t }))}
+              />
             </FormControl>
           </Stack>
         </ModalBody>
@@ -155,9 +137,9 @@ function RescheduleModal({ isOpen, onClose, order, onRescheduled }) {
             Cancel
           </Button>
           <Button
-            bg="#CE1567"
+            bg="#0B5D57"
             color="white"
-            _hover={{ bg: '#bf0055' }}
+            _hover={{ bg: '#084A45' }}
             isLoading={saving}
             isDisabled={unchanged || incomplete}
             onClick={submit}

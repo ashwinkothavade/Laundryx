@@ -1,17 +1,13 @@
 import {
   Box,
   Button,
-  Flex,
   FormControl,
   FormLabel,
   Input,
-  Stack,
   Text,
   Textarea,
   useToast,
 } from '@chakra-ui/react';
-import { DotLottiePlayer } from '@dotlottie/react-player';
-import '@dotlottie/react-player/dist/index.css';
 import emailjs from '@emailjs/browser';
 import React, { useRef, useState } from 'react';
 import { HiArrowLongRight } from 'react-icons/hi2';
@@ -78,120 +74,88 @@ function ContactSection() {
   };
 
   return (
-    <Flex align="center" gap={{ base: '2rem', '2xl': '3rem' }}>
-      <Stack align="center">
-        <Stack align="center" gap="1rem" mb="3rem">
-          <Text
-            color="#584BAC"
-            fontWeight={600}
-            fontSize={{ base: '2.1rem', sm: '2.5rem', '2xl': '3rem' }}
-          >
-            Reach Out to Us
-          </Text>
-          <Text
-            fontWeight={600}
-            fontSize={{ base: '1rem', sm: '1.2rem', '2xl': '1.3rem' }}
-            textAlign="center"
-            w={{ base: '20rem', sm: '30rem', md: '35rem', '2xl': '40rem' }}
-          >
-            Whether you have inquiries, feedback, or need support, we're just a
-            message away.
-          </Text>
-        </Stack>
-        <Stack gap="2rem">
-          <Flex
-            gap={{ base: '2rem', md: '3rem' }}
-            flexDirection={{ base: 'column', md: 'row' }}
-            align={{ base: 'center', md: '' }}
-          >
-            <Box>
-              <FormControl>
-                <FormLabel fontSize="1.2rem">Name</FormLabel>
-                <Input
-                  type="text"
-                  ref={senderNameRef}
-                  placeholder="Enter your name"
-                  pl={0}
-                  w={{
-                    base: '20rem',
-                    sm: '25rem',
-                    md: '16rem',
-                    '2xl': '18rem',
-                  }}
-                  border="none"
-                  borderBottom="2px solid #584BAC"
-                  borderRadius={0}
-                  _hover={{ borderBottom: '2px solid #584BAC' }}
-                  _focusVisible={{ outline: 'none' }}
-                />
-              </FormControl>
-            </Box>
-            <Box>
-              <FormControl>
-                <FormLabel fontSize="1.2rem">Email</FormLabel>
-                <Input
-                  type="email"
-                  ref={senderMailRef}
-                  placeholder="Enter your email"
-                  pl={0}
-                  w={{
-                    base: '20rem',
-                    sm: '25rem',
-                    md: '16rem',
-                    '2xl': '18rem',
-                  }}
-                  border="none"
-                  borderBottom="2px solid #584BAC"
-                  borderRadius={0}
-                  _hover={{ borderBottom: '2px solid #584BAC' }}
-                  _focusVisible={{ outline: 'none' }}
-                />
-              </FormControl>
-            </Box>
-          </Flex>
-          <Box>
-            <FormControl>
-              <FormLabel fontSize="1.2rem">Message</FormLabel>
-              <Textarea
-                w={{ base: '20rem', sm: '25rem', md: '35rem', '2xl': '39rem' }}
-                ref={messageRef}
-                placeholder="Enter the message"
-                pl={0}
-                border="none"
-                borderBottom="2px solid #584BAC"
-                borderRadius={0}
-                _hover={{ borderBottom: '2px solid #584BAC' }}
-                _focusVisible={{ outline: 'none' }}
-              />
-            </FormControl>
-          </Box>
-        </Stack>
+    <Box
+      id="contact"
+      maxW="72rem"
+      mx="auto"
+      px={{ base: '1.25rem', md: '2rem' }}
+      py={{ base: '3rem', md: '5rem' }}
+      display="grid"
+      gridTemplateColumns={{ base: '1fr', md: '1fr 1.3fr' }}
+      gap={{ base: '2rem', md: '4rem' }}
+    >
+      <Box>
+        <Text
+          fontSize="xs"
+          fontWeight={700}
+          letterSpacing="0.12em"
+          textTransform="uppercase"
+          color="lx.brand"
+          mb="0.5rem"
+        >
+          Contact
+        </Text>
+        <Text
+          as="h2"
+          fontFamily="heading"
+          fontWeight={600}
+          fontSize={{ base: '2rem', md: '2.6rem' }}
+          lineHeight={1.1}
+          mb="1rem"
+        >
+          Question, feedback
+          <br />
+          or something broken?
+        </Text>
+        <Text color="lx.muted" maxW="22rem">
+          Write to us and a person will reply. If it is about an order, include
+          the order number from your order list.
+        </Text>
+      </Box>
+      <Box>
+        <Box
+          display="grid"
+          gridTemplateColumns={{ base: '1fr', sm: '1fr 1fr' }}
+          gap="1.5rem"
+          mb="1.5rem"
+        >
+          <FormControl>
+            <FormLabel fontSize="sm" fontWeight={600}>
+              Name
+            </FormLabel>
+            <Input type="text" ref={senderNameRef} placeholder="Your name" />
+          </FormControl>
+          <FormControl>
+            <FormLabel fontSize="sm" fontWeight={600}>
+              Email
+            </FormLabel>
+            <Input
+              type="email"
+              ref={senderMailRef}
+              placeholder="you@example.com"
+            />
+          </FormControl>
+        </Box>
+        <FormControl mb="1.5rem">
+          <FormLabel fontSize="sm" fontWeight={600}>
+            Message
+          </FormLabel>
+          <Textarea
+            ref={messageRef}
+            rows={5}
+            placeholder="How can we help?"
+            bg="white"
+          />
+        </FormControl>
         <Button
-          color="#FFFFFF"
-          fontSize="1.2rem"
-          bg="#584BAC"
+          rightIcon={<HiArrowLongRight size={22} />}
           size="lg"
-          mt="2rem"
-          rightIcon={<HiArrowLongRight color="#ffffff" size={30} />}
-          _hover={{ bg: '#4c4196' }}
           onClick={handleClick}
         >
-          Send Mail
+          Send message
         </Button>
-      </Stack>
-      <Box
-        display={{ base: 'none', xl: 'block' }}
-        boxSize={{ base: 0, xl: '35rem', '2xl': '45rem' }}
-      >
-        <DotLottiePlayer
-          src="/Contact.lottie"
-          autoplay
-          loop
-          playMode="bounce"
-          speed={0.75}
-        />
       </Box>
-    </Flex>
+    </Box>
   );
 }
 

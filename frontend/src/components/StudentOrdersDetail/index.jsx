@@ -176,7 +176,7 @@ function OrderDetail() {
           address: 'IIIT Jabalpur',
         },
         theme: {
-          color: '#584BAC',
+          color: '#0B5D57',
         },
       };
       const rzp1 = new window.Razorpay(options);
@@ -299,14 +299,19 @@ function OrderDetail() {
   // action cannot appear in one layout and be missing from the other.
   const orderActions = (order) => (
     <>
-      <Button size="sm" color="#ce1567" onClick={() => handleCardClick(order)}>
+      <Button
+        colorScheme="gray"
+        size="sm"
+        color="#0B5D57"
+        onClick={() => handleCardClick(order)}
+      >
         View Details
       </Button>
       <Button
         size="sm"
         variant="outline"
-        color="#584BAC"
-        borderColor="#584BAC"
+        color="#0B5D57"
+        borderColor="#0B5D57"
         onClick={() => {
           setOrderForInvoice(order);
           invoice.onOpen();

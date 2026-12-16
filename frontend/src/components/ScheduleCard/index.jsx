@@ -5,7 +5,6 @@ import {
   Flex,
   HStack,
   Input,
-  Select,
   Stack,
   Switch,
   Text,
@@ -28,6 +27,7 @@ import {
   previewCoupon,
 } from '../../utils/apis';
 import { useAsyncAction } from '../../hooks/useAsyncAction';
+import Dropdown from '../Dropdown';
 
 function ScheduleCard() {
   const {
@@ -214,17 +214,17 @@ function ScheduleCard() {
         px={{ base: '1.5rem', md: '2.5rem' }}
         gap={3}
       >
-        <Text color="#CE1567" fontWeight={600}>
+        <Text color="#0B5D57" fontWeight={600}>
           How would you like to hand over your laundry?
         </Text>
         <Flex gap={3} direction={{ base: 'column', sm: 'row' }}>
           <Button
             flex="1"
             variant={isHomePickup ? 'solid' : 'outline'}
-            bg={isHomePickup ? '#584BAC' : 'transparent'}
-            color={isHomePickup ? 'white' : '#584BAC'}
-            borderColor="#584BAC"
-            _hover={{ bg: isHomePickup ? '#4c4196' : '#f0edfa' }}
+            bg={isHomePickup ? '#0B5D57' : 'transparent'}
+            color={isHomePickup ? 'white' : '#0B5D57'}
+            borderColor="#0B5D57"
+            _hover={{ bg: isHomePickup ? '#084A45' : '#E6F0EE' }}
             onClick={() => setFulfilmentMode('home_pickup')}
           >
             Home pickup
@@ -232,10 +232,10 @@ function ScheduleCard() {
           <Button
             flex="1"
             variant={!isHomePickup ? 'solid' : 'outline'}
-            bg={!isHomePickup ? '#584BAC' : 'transparent'}
-            color={!isHomePickup ? 'white' : '#584BAC'}
-            borderColor="#584BAC"
-            _hover={{ bg: !isHomePickup ? '#4c4196' : '#f0edfa' }}
+            bg={!isHomePickup ? '#0B5D57' : 'transparent'}
+            color={!isHomePickup ? 'white' : '#0B5D57'}
+            borderColor="#0B5D57"
+            _hover={{ bg: !isHomePickup ? '#084A45' : '#E6F0EE' }}
             onClick={() => setFulfilmentMode('self_dropoff')}
           >
             Drop off at launderer
@@ -265,45 +265,28 @@ function ScheduleCard() {
           gap={{ base: 4, md: '' }}
         >
           <Flex align="center" gap={2}>
-            <FaTruckPickup color="#CE1567" size="25" />
-            <Text color="#CE1567" fontWeight={600}>
+            <FaTruckPickup color="#0B5D57" size="25" />
+            <Text color="#0B5D57" fontWeight={600}>
               Pickup Schedule
             </Text>
           </Flex>
-          <Select
-            placeholder="Select Date"
-            border="2px solid #584BAC"
-            w="auto"
+          <Dropdown
+            placeholder="Select date"
+            w="11rem"
             value={order.pickupDate}
-            onChange={(e) => setPickupDate(e.target.value)}
-            _hover={{ border: '2px solid #584BAC' }}
-            _focus={{ border: '2px solid #584BAC' }}
-          >
-            <option value={moment().format('ddd, D MMM YYYY')}>
-              {moment().format('ddd, D MMM YYYY')}
-            </option>
-            <option value={moment().add(1, 'days').format('ddd, D MMM YYYY')}>
-              {moment().add(1, 'days').format('ddd, D MMM YYYY')}
-            </option>
-            <option value={moment().add(2, 'days').format('ddd, D MMM YYYY')}>
-              {moment().add(2, 'days').format('ddd, D MMM YYYY')}
-            </option>
-          </Select>
-          <Select
-            placeholder="Select Time"
-            border="2px solid #584BAC"
-            w="auto"
+            onChange={setPickupDate}
+            options={[0, 1, 2].map((n) => {
+              const d = moment().add(n, 'days').format('ddd, D MMM YYYY');
+              return { value: d, label: d };
+            })}
+          />
+          <Dropdown
+            placeholder="Select time"
+            w="11rem"
             value={order.pickupTime}
-            onChange={(e) => setPickupTime(e.target.value)}
-            _hover={{ border: '2px solid #584BAC' }}
-            _focus={{ border: '2px solid #584BAC' }}
-          >
-            {timeSlots.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </Select>
+            onChange={setPickupTime}
+            options={timeSlots.map((t) => ({ value: t, label: t }))}
+          />
         </Flex>
         <Divider
           orientation={{ base: 'horizontal', md: 'vertical' }}
@@ -317,27 +300,19 @@ function ScheduleCard() {
           gap={{ base: 4, md: '' }}
         >
           <Flex align="center" gap={2}>
-            <TbTruckDelivery color="#CE1567" size="25" />
-            <Text color="#CE1567" fontWeight={600}>
+            <TbTruckDelivery color="#0B5D57" size="25" />
+            <Text color="#0B5D57" fontWeight={600}>
               Delivery Schedule
             </Text>
           </Flex>
           <Text>{order.deliveryDate}</Text>
-          <Select
-            placeholder="Select Time"
-            border="2px solid #584BAC"
-            w="auto"
+          <Dropdown
+            placeholder="Select time"
+            w="11rem"
             value={order.deliveryTime}
-            onChange={(e) => setDeliveryTime(e.target.value)}
-            _hover={{ border: '2px solid #584BAC' }}
-            _focus={{ border: '2px solid #584BAC' }}
-          >
-            {timeSlots.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </Select>
+            onChange={setDeliveryTime}
+            options={timeSlots.map((t) => ({ value: t, label: t }))}
+          />
         </Flex>
       </Flex>
       <Stack
@@ -354,65 +329,49 @@ function ScheduleCard() {
             <Flex align="center" justify="space-between">
               <HStack gap={2}>
                 <Box display={{ base: 'none', md: 'block' }}>
-                  <FaLocationDot color="#CE1567" size="20" />
+                  <FaLocationDot color="#0B5D57" size="20" />
                 </Box>
-                <Text color="#CE1567" fontWeight={600}>
+                <Text color="#0B5D57" fontWeight={600}>
                   Pickup Address
                 </Text>
               </HStack>
-              <Select
+              <Dropdown
                 placeholder="Select location"
-                border="2px solid #584BAC"
-                w={{ base: '9rem', md: 'auto' }}
+                w={{ base: '9rem', md: '12rem' }}
                 value={order.pickupAddress}
-                onChange={(e) => setPickupAddress(e.target.value)}
-                _hover={{ border: '2px solid #584BAC' }}
-                _focus={{ border: '2px solid #584BAC' }}
-              >
-                {locations.map((loc) => (
-                  <option key={loc} value={loc}>
-                    {loc}
-                  </option>
-                ))}
-              </Select>
+                onChange={setPickupAddress}
+                options={locations.map((loc) => ({ value: loc, label: loc }))}
+              />
             </Flex>
             <Flex align="center" justify="space-between">
               <HStack gap={2}>
                 <Box display={{ base: 'none', md: 'block' }}>
-                  <FaLocationCrosshairs color="#CE1567" size="20" />
+                  <FaLocationCrosshairs color="#0B5D57" size="20" />
                 </Box>
-                <Text color="#CE1567" fontWeight={600}>
+                <Text color="#0B5D57" fontWeight={600}>
                   Delivery Address
                 </Text>
               </HStack>
-              <Select
+              <Dropdown
                 placeholder="Select location"
-                border="2px solid #584BAC"
-                w={{ base: '9rem', md: 'auto' }}
+                w={{ base: '9rem', md: '12rem' }}
                 value={order.deliveryAddress}
-                onChange={(e) => setDeliveryAddress(e.target.value)}
-                _hover={{ border: '2px solid #584BAC' }}
-                _focus={{ border: '2px solid #584BAC' }}
-              >
-                {locations.map((loc) => (
-                  <option key={loc} value={loc}>
-                    {loc}
-                  </option>
-                ))}
-              </Select>
+                onChange={setDeliveryAddress}
+                options={locations.map((loc) => ({ value: loc, label: loc }))}
+              />
             </Flex>
           </>
         )}
         <Flex align="center" justify="space-between">
           <HStack gap={2}>
             <Box display={{ base: 'none', md: 'block' }}>
-              <FaUser color="#CE1567" size="20" />
+              <FaUser color="#0B5D57" size="20" />
             </Box>
-            <Text color="#CE1567" fontWeight={600}>
+            <Text color="#0B5D57" fontWeight={600}>
               Launderer
             </Text>
           </HStack>
-          <Text fontWeight={600} color="#584BAC">
+          <Text fontWeight={600} color="#0B5D57">
             {order.launderer || 'Not selected'}
           </Text>
         </Flex>
@@ -426,7 +385,7 @@ function ScheduleCard() {
         px={{ base: '1.5rem', md: '2.5rem' }}
         gap={3}
       >
-        <Text color="#CE1567" fontWeight={600}>
+        <Text color="#0B5D57" fontWeight={600}>
           Extras
         </Text>
         {expressSurcharge > 0 && (
@@ -442,7 +401,7 @@ function ScheduleCard() {
         <Flex gap={2}>
           <Input
             placeholder="Coupon code"
-            focusBorderColor="#584BAC"
+            focusBorderColor="#0B5D57"
             value={order.couponCode}
             onChange={(e) => {
               setCouponCode(e.target.value);
@@ -493,17 +452,17 @@ function ScheduleCard() {
       </Stack>
       <HStack gap={{ base: 4, sm: 6, md: 8 }}>
         <Button
-          bg="#CE1567"
+          bg="#0B5D57"
           color="#FFFFFF"
-          _hover={{ bg: '#bf0055' }}
+          _hover={{ bg: '#084A45' }}
           onClick={handleConfirmSchedule}
         >
           Confirm Schedule
         </Button>
         <Button
-          bg="#CE1567"
+          bg="#0B5D57"
           color="#FFFFFF"
-          _hover={{ bg: '#bf0055' }}
+          _hover={{ bg: '#084A45' }}
           isLoading={isPending('place-order')}
           loadingText="Placing order"
           isDisabled={busy}

@@ -139,7 +139,7 @@ function LaundererCatalog() {
   if (loading) {
     return (
       <Center w="100%" py="4rem">
-        <Spinner size="xl" color="#584BAC" />
+        <Spinner size="xl" color="#0B5D57" />
       </Center>
     );
   }
@@ -157,11 +157,11 @@ function LaundererCatalog() {
           e.preventDefault();
           run('add-item', () => handleAdd(e));
         }}
-        border="2px solid #584BAC"
+        border="2px solid #0B5D57"
         borderRadius="0.8rem"
         p={{ base: '1rem', md: '1.5rem' }}
       >
-        <Text fontWeight={600} mb="1rem" color="#584BAC">
+        <Text fontWeight={600} mb="1rem" color="#0B5D57">
           Add a new item
         </Text>
         <Flex
@@ -173,7 +173,7 @@ function LaundererCatalog() {
             <FormLabel>Clothing type</FormLabel>
             <Input
               placeholder="e.g. Shirt"
-              focusBorderColor="#584BAC"
+              focusBorderColor="#0B5D57"
               value={form.clothingType}
               onChange={(e) =>
                 setForm({ ...form, clothingType: e.target.value })
@@ -184,7 +184,7 @@ function LaundererCatalog() {
             <FormLabel>Wash type</FormLabel>
             <Input
               placeholder="e.g. Simple Wash"
-              focusBorderColor="#584BAC"
+              focusBorderColor="#0B5D57"
               value={form.washType}
               onChange={(e) => setForm({ ...form, washType: e.target.value })}
             />
@@ -195,7 +195,7 @@ function LaundererCatalog() {
               type="number"
               min={0}
               placeholder="0"
-              focusBorderColor="#584BAC"
+              focusBorderColor="#0B5D57"
               value={form.price}
               onChange={(e) => setForm({ ...form, price: e.target.value })}
             />
@@ -205,9 +205,9 @@ function LaundererCatalog() {
             isLoading={isPending('add-item')}
             loadingText="Adding"
             isDisabled={busy}
-            bg="#CE1567"
+            bg="#0B5D57"
             color="white"
-            _hover={{ bg: '#bf0055' }}
+            _hover={{ bg: '#084A45' }}
             minW={{ base: '100%', md: '8rem' }}
           >
             Add Item
@@ -229,7 +229,7 @@ function LaundererCatalog() {
               templateColumns={{ base: '1fr', md: '1fr 1fr 0.6fr auto' }}
               gap={3}
               alignItems="center"
-              border="1px solid #e2e2e2"
+              border="1px solid #DDD7CC"
               borderRadius="0.6rem"
               p="0.8rem 1rem"
               boxShadow="0px 2px 4px rgba(0,0,0,0.06)"
@@ -239,7 +239,7 @@ function LaundererCatalog() {
                   <Input
                     size="sm"
                     value={editForm.clothingType}
-                    focusBorderColor="#584BAC"
+                    focusBorderColor="#0B5D57"
                     onChange={(e) =>
                       setEditForm({ ...editForm, clothingType: e.target.value })
                     }
@@ -247,7 +247,7 @@ function LaundererCatalog() {
                   <Input
                     size="sm"
                     value={editForm.washType}
-                    focusBorderColor="#584BAC"
+                    focusBorderColor="#0B5D57"
                     onChange={(e) =>
                       setEditForm({ ...editForm, washType: e.target.value })
                     }
@@ -257,7 +257,7 @@ function LaundererCatalog() {
                     type="number"
                     min={0}
                     value={editForm.price}
-                    focusBorderColor="#584BAC"
+                    focusBorderColor="#0B5D57"
                     onChange={(e) =>
                       setEditForm({ ...editForm, price: e.target.value })
                     }
@@ -283,7 +283,7 @@ function LaundererCatalog() {
                 <>
                   <GridItem fontWeight={600}>{item.clothingType}</GridItem>
                   <GridItem color="gray.600">{item.washType}</GridItem>
-                  <GridItem color="#584BAC" fontWeight={600}>
+                  <GridItem color="#0B5D57" fontWeight={600}>
                     ₹{item.price}
                   </GridItem>
                   <HStack justify="end">
@@ -291,7 +291,7 @@ function LaundererCatalog() {
                       aria-label="Edit"
                       size="sm"
                       variant="ghost"
-                      color="#584BAC"
+                      color="#0B5D57"
                       icon={<MdEdit size={20} />}
                       onClick={() => startEdit(item)}
                     />

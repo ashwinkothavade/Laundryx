@@ -6,7 +6,6 @@ import {
   Center,
   Flex,
   HStack,
-  Select,
   Spinner,
   Stack,
   Text,
@@ -17,8 +16,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { AiFillStar } from 'react-icons/ai';
 import { createFeedback, getMyFeedback } from '../../utils/apis';
 import { getApiErrorMessage } from '../../utils/errors';
+import Dropdown from '../Dropdown';
 
-const BRAND = '#584BAC';
+const BRAND = '#0B5D57';
 
 // Private feedback about a launderer you have used. It goes to the admins, not
 // onto the launderer's public profile — that is what a rating on an order is
@@ -102,7 +102,7 @@ function StudentFeedback() {
   return (
     <Stack gap={6} maxW="42rem" w="100%">
       <Box
-        border="1px solid #e2e2e2"
+        border="1px solid #DDD7CC"
         borderRadius="0.75rem"
         p={{ base: '1rem', md: '1.5rem' }}
         bg="white"
@@ -123,17 +123,16 @@ function StudentFeedback() {
           </Alert>
         ) : (
           <Stack gap={4}>
-            <Select
+            <Dropdown
               placeholder="Choose a launderer"
               value={launderer}
-              onChange={(e) => setLaunderer(e.target.value)}
-            >
-              {launderers.map((l) => (
-                <option key={l.username} value={l.username}>
-                  {l.username} ({l.orders} order{l.orders === 1 ? '' : 's'})
-                </option>
-              ))}
-            </Select>
+              onChange={setLaunderer}
+              options={launderers.map((l) => ({
+                value: l.username,
+                label: l.username,
+                hint: `${l.orders} order${l.orders === 1 ? '' : 's'}`,
+              }))}
+            />
             <HStack spacing={1} aria-label="Rating">
               {[1, 2, 3, 4, 5].map((n) => (
                 <Box
@@ -163,7 +162,7 @@ function StudentFeedback() {
               <Button
                 bg={BRAND}
                 color="white"
-                _hover={{ bg: '#473a93' }}
+                _hover={{ bg: '#084A45' }}
                 onClick={submit}
                 isLoading={sending}
                 loadingText="Sending"
@@ -184,7 +183,7 @@ function StudentFeedback() {
             {history.map((f) => (
               <Box
                 key={f._id}
-                border="1px solid #e2e2e2"
+                border="1px solid #DDD7CC"
                 borderRadius="0.6rem"
                 p="0.75rem 1rem"
                 bg="white"

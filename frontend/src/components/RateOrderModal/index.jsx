@@ -18,7 +18,7 @@ import PropTypes from 'prop-types';
 import { AiFillStar } from 'react-icons/ai';
 import { createReview } from '../../utils/apis';
 
-const BRAND = '#584BAC';
+const BRAND = '#0B5D57';
 const LABELS = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
 
 function RateOrderModal({ isOpen, onClose, order, onRated }) {
@@ -140,9 +140,9 @@ function RateOrderModal({ isOpen, onClose, order, onRated }) {
             Cancel
           </Button>
           <Button
-            bg="#CE1567"
+            bg="#0B5D57"
             color="white"
-            _hover={{ bg: '#bf0055' }}
+            _hover={{ bg: '#084A45' }}
             isLoading={submitting}
             isDisabled={rating < 1}
             onClick={submit}

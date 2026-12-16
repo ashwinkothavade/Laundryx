@@ -100,13 +100,13 @@ function LaundererAvailability() {
 
   return (
     <Box
-      border="1px solid #e2e2e2"
+      border="1px solid #DDD7CC"
       borderRadius="0.6rem"
       p={{ base: '1rem', md: '1.25rem' }}
       w="100%"
       maxW="60rem"
     >
-      <Text fontWeight={600} mb="0.25rem" color="#584BAC">
+      <Text fontWeight={600} mb="0.25rem" color="#0B5D57">
         Your available time slots
       </Text>
       <Text fontSize="sm" color="gray.500" mb="0.75rem">
@@ -166,7 +166,7 @@ function LaundererAvailability() {
         <Input
           size="sm"
           placeholder="Or a custom time, e.g. 09:00 AM"
-          focusBorderColor="#584BAC"
+          focusBorderColor="#0B5D57"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && add()}
@@ -183,7 +183,7 @@ function LaundererAvailability() {
       </HStack>
 
       <Divider my="1rem" />
-      <Text fontWeight={600} mb="0.25rem" color="#584BAC">
+      <Text fontWeight={600} mb="0.25rem" color="#0B5D57">
         Express service
       </Text>
       <Text fontSize="sm" color="gray.500" mb="0.75rem">
@@ -195,7 +195,7 @@ function LaundererAvailability() {
           type="number"
           min={0}
           placeholder="e.g. 50"
-          focusBorderColor="#584BAC"
+          focusBorderColor="#0B5D57"
           value={express}
           onChange={(e) => setExpress(e.target.value)}
         />

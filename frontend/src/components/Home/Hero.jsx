@@ -1,39 +1,90 @@
-import {
-  Box,
-  Flex,
-  Heading,
-  Image,
-  Text,
-  chakra,
-  useToast,
-} from '@chakra-ui/react';
-import { motion } from 'framer-motion';
+import { Box, Button, Flex, HStack, Text, useToast } from '@chakra-ui/react';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import Landing from '../../../public/assets/laundry_hero.png';
 import useAuthStore from '../Store/AuthStore';
 
-const LandingButton = chakra('button', {
-  baseStyle: {
-    px: '6',
-    mt: '2',
-    py: '3',
-    bg: '#584BAC', // Adjust background color for dimmer effect
-    fontSize: '1.2rem',
-    fontWeight: '600',
-    color: 'white',
-    borderRadius: 'lg ',
-    _hover: {
-      bg: '#4c4196',
-    },
-    _active: {
-      bg: '#3f3680',
-      transform: 'scale(0.98)',
-    },
-  },
-});
+const STAGES = ['Received', 'Washing', 'Ready', 'Returned'];
 
-const AnimatedBox = motion.div;
+// Not an illustration: a slice of the product itself. It shows the thing the
+// app is actually for, an order whose items can be followed one by one.
+function OrderTicket() {
+  const rows = [
+    ['4 × Shirt', 'Wash & Iron', 120, 'Ready'],
+    ['2 × Trouser', 'Wash & Iron', 80, 'Washing'],
+    ['1 × Bedsheet', 'Wash & Fold', 70, 'Washing'],
+  ];
+  return (
+    <Box
+      bg="white"
+      border="1px solid"
+      borderColor="lx.ink"
+      borderRadius="md"
+      p="1.5rem"
+      w="100%"
+      maxW="26rem"
+      transform={{ base: 'none', lg: 'rotate(1.2deg)' }}
+      boxShadow="8px 8px 0 0 var(--chakra-colors-lx-brand)"
+    >
+      <Flex justify="space-between" align="baseline" mb="1rem">
+        <Text fontFamily="heading" fontWeight={600} fontSize="1.3rem">
+          Order #4F2A1C
+        </Text>
+        <Text
+          fontSize="xs"
+          fontWeight={700}
+          letterSpacing="0.1em"
+          color="lx.brand"
+        >
+          IN PROGRESS
+        </Text>
+      </Flex>
+      {rows.map(([name, wash, price, stage]) => (
+        <Flex
+          key={name}
+          justify="space-between"
+          align="center"
+          py="0.6rem"
+          borderTop="1px dotted"
+          borderColor="lx.line"
+          fontSize="sm"
+        >
+          <Box>
+            <Text fontWeight={600}>{name}</Text>
+            <Text color="lx.muted" fontSize="xs">
+              {wash}
+            </Text>
+          </Box>
+          <HStack spacing={4}>
+            <Text
+              fontSize="xs"
+              fontWeight={700}
+              px="0.5rem"
+              py="2px"
+              borderRadius="sm"
+              bg={stage === 'Ready' ? 'lx.brand' : 'lx.paper'}
+              color={stage === 'Ready' ? 'white' : 'lx.ink'}
+            >
+              {stage}
+            </Text>
+            <Text fontWeight={600} w="3rem" textAlign="right">
+              ₹{price}
+            </Text>
+          </HStack>
+        </Flex>
+      ))}
+      <Flex mt="1.25rem" gap="4px">
+        {STAGES.map((s, i) => (
+          <Box key={s} flex={1}>
+            <Box h="4px" bg={i < 2 ? 'lx.brand' : 'lx.line'} mb="0.35rem" />
+            <Text fontSize="10px" color="lx.muted" letterSpacing="0.04em">
+              {s}
+            </Text>
+          </Box>
+        ))}
+      </Flex>
+    </Box>
+  );
+}
 
 function Hero() {
   const navigate = useNavigate();
@@ -43,116 +94,85 @@ function Hero() {
     userRole: state.userRole,
   }));
 
-  const contentVariant = {
-    initial: { opacity: 0, transform: 'translateX(-50px)' },
-    animate: { opacity: 1, transform: 'translateX(0)' },
-    transition: { duration: 0.9, ease: 'easeInOut' },
+  const go = () => {
+    if (!isAuth) {
+      toast({
+        title:
+          userRole === 'customer'
+            ? 'Please login to place an order'
+            : 'Login required',
+        status: 'error',
+        duration: 3000,
+        isClosable: true,
+        position: 'top',
+      });
+      navigate('/login');
+      return;
+    }
+    navigate(userRole === 'customer' ? '/dashboard/place-order' : '/dashboard');
   };
 
   return (
     <Flex
-      w={{ base: '100%', xl: '' }}
-      h={{ base: '100%', xl: '' }}
-      bgImage={{ base: "url('public/assets/laundry_hero.png')", xl: '' }}
-      bgPosition=""
-      bgRepeat="no-repeat"
-      alignItems="center"
-      justifyContent="center"
-      gap={{ base: '2.1rem', xl: '2rem', '2xl': '8rem' }}
+      maxW="72rem"
+      mx="auto"
+      px={{ base: '1.25rem', md: '2rem' }}
+      pt={{ base: '2rem', md: '4rem' }}
+      pb={{ base: '3rem', md: '5rem' }}
+      align="center"
+      justify="space-between"
+      gap={{ base: '3rem', lg: '4rem' }}
       direction={{ base: 'column', lg: 'row' }}
-      px="1rem"
-      mx="1rem"
     >
-      <AnimatedBox
-        variants={contentVariant}
-        animate="animate"
-        initial="initial"
-      >
-        <Box
-          maxW="32rem"
-          minW={{ base: 'auto', md: '29rem' }}
-          display="flex"
-          flexDirection="column"
-          alignItems="center"
-          justifyContent="center"
-          order={{ base: '1', md: '0' }}
+      <Box maxW="34rem">
+        <Text
+          fontSize="xs"
+          fontWeight={700}
+          letterSpacing="0.12em"
+          textTransform="uppercase"
+          color="lx.brand"
+          mb="1rem"
         >
-          <Heading
-            color="lxPurple"
-            mb="2rem"
-            textAlign="center"
-            fontSize={{ base: '2.1rem', sm: '2.5rem', '2xl': '3.2rem' }}
+          Campus laundry, run properly
+        </Text>
+        <Text
+          as="h1"
+          fontFamily="heading"
+          fontWeight={600}
+          fontSize={{ base: '2.8rem', md: '4rem' }}
+          lineHeight={1.02}
+          letterSpacing="-0.02em"
+          mb="1.5rem"
+        >
+          Clothes collected.
+          <br />
+          Washed. Returned.
+        </Text>
+        <Text
+          fontSize={{ base: '1.05rem', md: '1.2rem' }}
+          color="lx.muted"
+          mb="2rem"
+          maxW="28rem"
+        >
+          Pick a launderer, read what other students said about them, book a
+          pickup and follow every item until it is back at your door.
+        </Text>
+        <HStack spacing={4}>
+          <Button size="lg" onClick={go}>
+            {userRole === 'customer' ? 'Place an order' : 'Go to dashboard'}
+          </Button>
+          <Button
+            as="a"
+            href="#how"
+            size="lg"
+            variant="ghost"
+            textDecoration="underline"
           >
-            Laundry and Dry Cleaning, Done.
-          </Heading>
-          <Text
-            fontWeight={600}
-            fontSize={{ base: '1rem', sm: '1.2rem', '2xl': '1.3rem' }}
-            textAlign="center"
-            w={{ base: '20rem', sm: '25rem', md: '28rem', '2xl': '35rem' }}
-            mb="2rem"
-          >
-            LaundriX picks up, cleans and delivers. Amazingly awesome,
-            ridiculously simple.
-          </Text>
-
-          {userRole === 'customer' ? (
-            <LandingButton
-              onClick={() => {
-                if (isAuth) {
-                  navigate('/dashboard/place-order');
-                } else {
-                  toast({
-                    title: 'Please login to place an order',
-                    status: 'error',
-                    duration: 3000,
-                    isClosable: true,
-                    position: 'top',
-                  });
-                  navigate('/login');
-                }
-              }}
-            >
-              Place Order
-            </LandingButton>
-          ) : (
-            <LandingButton
-              onClick={() => {
-                if (isAuth) {
-                  navigate('/dashboard');
-                } else {
-                  toast({
-                    title: 'Login required',
-                    status: 'error',
-                    duration: 3000,
-                    isClosable: true,
-                    position: 'top',
-                  });
-                  navigate('/login');
-                }
-              }}
-              w="auto"
-            >
-              Go to Dashboard
-            </LandingButton>
-          )}
-        </Box>
-      </AnimatedBox>
-      <Box>
-        <Image
-          src={Landing}
-          height={{
-            base: '0',
-            xl: '530px',
-            '2xl': '600px',
-          }}
-          width={{
-            base: '0',
-            xl: '700px',
-            '2xl': '850px',
-          }}
-        />
+            How it works
+          </Button>
+        </HStack>
       </Box>
+      <OrderTicket />
     </Flex>
   );
 }

@@ -37,7 +37,7 @@ import {
 import ItemTracker from '../ItemTracker';
 import OrderTimeline from '../OrderTimeline';
 
-const BRAND = '#584BAC';
+const BRAND = '#0B5D57';
 
 // A titled block. Every part of the modal is one of these, so the eye learns
 // the shape once instead of parsing a new layout per section.
@@ -372,7 +372,7 @@ function OrderDetailModal({
           <Button
             bg={BRAND}
             color="white"
-            _hover={{ bg: '#473a93' }}
+            _hover={{ bg: '#084A45' }}
             onClick={onClose}
           >
             Close

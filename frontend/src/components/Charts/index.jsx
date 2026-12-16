@@ -25,16 +25,16 @@ import PropTypes from 'prop-types';
 //   - values are never locked behind a tooltip — a table view twin exists
 //   - text wears text colours, never the series colour
 
-export const BRAND = '#584BAC';
-export const ACCENT = '#CE1567';
+export const BRAND = '#0B5D57';
+export const ACCENT = '#0B5D57';
 const SURFACE = '#ffffff';
-const GRID = '#eceaf3';
+const GRID = '#EDF1EF';
 
 // Brand-derived categorical palette, validated for CVD separation. Identity is
 // always reinforced with a direct value label, never colour alone.
 export const CATEGORY_COLORS = {
-  customer: '#584BAC',
-  launderer: '#CE1567',
+  customer: '#0B5D57',
+  launderer: '#0B5D57',
   admin: '#0E9AA7',
 };
 
@@ -42,11 +42,11 @@ export const CATEGORY_COLORS = {
 // bands). Validated light->dark: monotone lightness, visible step gaps, and a
 // light end that still clears the surface.
 export const ORDINAL_PURPLE = [
-  '#AFA2D9',
-  '#9080C8',
-  '#7260B4',
-  '#55429C',
-  '#38296B',
+  '#A5CCC7',
+  '#74B0A9',
+  '#3F8E86',
+  '#084A45',
+  '#063B37',
 ];
 
 export const formatINR = (n) =>
@@ -83,7 +83,7 @@ const useMeasure = () => {
 export function ChartCard({ title, subtitle, action, children }) {
   return (
     <Box
-      border="1px solid #e2e2e2"
+      border="1px solid #DDD7CC"
       borderRadius="0.75rem"
       p={{ base: '1rem', md: '1.25rem' }}
       bg={SURFACE}

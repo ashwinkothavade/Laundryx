@@ -57,7 +57,7 @@ function OrderItemsAccordion() {
             <AccordionItem key={washType} border="none" my={5}>
               <AccordionButton
                 justifyContent="space-between"
-                color="#584BAC"
+                color="#0B5D57"
                 fontSize="1.2rem"
                 fontWeight={600}
                 borderRadius={25}
@@ -79,8 +79,8 @@ function OrderItemsAccordion() {
                       {item.name}
                     </Text>
                     <HStack gap={0}>
-                      <LuIndianRupee color="#CE1567" />
-                      <Text color="#CE1567" fontWeight={600}>
+                      <LuIndianRupee color="#0B5D57" />
+                      <Text color="#0B5D57" fontWeight={600}>
                         {item.quantity * item.pricePerItem}
                       </Text>
                     </HStack>
@@ -93,15 +93,15 @@ function OrderItemsAccordion() {
         <HStack justify="space-between" fontWeight={600} fontSize="1.2rem">
           <Text>Total:</Text>
           <HStack gap={0}>
-            <LuIndianRupee color="#CE1567" />
-            <Text color="#CE1567">{order.orderTotal}</Text>
+            <LuIndianRupee color="#0B5D57" />
+            <Text color="#0B5D57">{order.orderTotal}</Text>
           </HStack>
         </HStack>
       </Stack>
       <Button
         color="#FFFFFF"
-        bg="#CE1567"
-        _hover={{ bg: '#bf0055' }}
+        bg="#0B5D57"
+        _hover={{ bg: '#084A45' }}
         onClick={handleClear}
       >
         Clear Items

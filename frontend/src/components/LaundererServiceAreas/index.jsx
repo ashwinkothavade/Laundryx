@@ -19,7 +19,7 @@ import { getMe, getSettings, setLaundererAreas } from '../../utils/apis';
 import { getApiErrorMessage } from '../../utils/errors';
 import { useAsyncAction } from '../../hooks/useAsyncAction';
 
-const BRAND = '#584BAC';
+const BRAND = '#0B5D57';
 
 // Where this launderer is willing to collect from and deliver to.
 //
@@ -118,7 +118,7 @@ function LaundererServiceAreas() {
     <Box
       w="100%"
       maxW="42rem"
-      border="1px solid #e2e2e2"
+      border="1px solid #DDD7CC"
       borderRadius="0.75rem"
       p={{ base: '1rem', md: '1.5rem' }}
       bg="white"
@@ -182,7 +182,7 @@ function LaundererServiceAreas() {
             <Button
               bg={BRAND}
               color="white"
-              _hover={{ bg: '#473a93' }}
+              _hover={{ bg: '#084A45' }}
               onClick={save}
               isLoading={isPending('save')}
               loadingText="Saving"
