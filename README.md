@@ -105,7 +105,7 @@ cd backend
 npm install
 npm run server        # nodemon on :4000  (npm start for plain node)
 npm run seed:admin    # once, to create the admin
-npm test              # 103 integration tests against an in-memory MongoDB
+npm test              # 237 integration tests against an in-memory MongoDB
 npm run verify        # drive every role's full journey against a running server
 ```
 
@@ -141,6 +141,10 @@ ones) — so every screen has realistic data:
 ```bash
 cd backend && npm run seed:data
 ```
+
+For dashboards that look lived-in (12 launderers, 90 students, about 60 days of orders, reviews, feedback), run
+`npm run seed:demo` for a dry run and `npm run seed:demo -- --yes` to write. It only creates and removes
+accounts on `@demo.laundrix.in` and its own four coupon codes; every demo account uses `Password@123`.
 
 It seeds **3 launderers** (all admin-approved), **4 customers**, **3 coupons**,
 **6 orders** (2 reviewed), and a 5% `taxPercent` setting. The script is
