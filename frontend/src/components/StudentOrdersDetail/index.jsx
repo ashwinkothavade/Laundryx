@@ -374,7 +374,9 @@ function OrderDetail() {
         bgColor="#584BAC"
         _hover={{ bgColor: '#A0A0AE' }}
         display={
-          order.deliveredStatus && !reviewedIds.includes(order._id)
+          order.deliveredStatus &&
+          !order.reviewed &&
+          !reviewedIds.includes(order._id)
             ? 'block'
             : 'none'
         }

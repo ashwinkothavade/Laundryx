@@ -47,6 +47,16 @@ describe('The hot order queries use an index', () => {
     expect(scan).toBe('IXSCAN');
   });
 
+  test("a student's list, newest first — { user } sorted, no in-memory sort", async () => {
+    const user = await models.User.findOne({ username: student.username });
+    const { scan, index } = await planFor(
+      { user: user._id },
+      { createdAt: -1 }
+    );
+    expect(scan).toBe('IXSCAN');
+    expect(index).toBe('user_1_createdAt_-1');
+  });
+
   test('scoped launderer history — { user, launderer }', async () => {
     const user = await models.User.findOne({ username: student.username });
     const laundererId = new mongoose.Types.ObjectId();

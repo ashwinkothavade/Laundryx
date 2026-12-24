@@ -2,6 +2,7 @@ const Order = require('../models/orderModel');
 const User = require('../models/userModel');
 const CatalogItem = require('../models/catalogModel');
 const Setting = require('../models/settingModel');
+const Review = require('../models/reviewModel');
 const logger = require('../utils/logger');
 const { validateCouponFor } = require('./couponController');
 const { isNonEmptyString } = require('../utils/validators');
@@ -37,11 +38,25 @@ const getStudentOrders = async (req, resp) => {
   try {
     const decodedToken = req.user;
     const studentId = decodedToken.user_id; // avoiding database call by storing the user_id in the token
-    const result = await Order.find({
-      user: studentId,
-    }).populate('launderer', 'username phone_number');
+    // Newest first: without a sort, Mongo returns natural order, so a student
+    // with a few dozen orders saw them in no order a person could rely on.
+    const result = await Order.find({ user: studentId })
+      .sort({ createdAt: -1 })
+      .populate('launderer', 'username phone_number')
+      .lean();
+    // The client used to learn which orders were rated only from the ones it
+    // rated in the current session, so every already-rated order offered a
+    // "Rate" button that could only end in a 409.
+    const reviews = await Review.find(
+      { student: studentId, order: { $in: result.map((o) => o._id) } },
+      'order'
+    ).lean();
+    const reviewed = new Set(reviews.map((r) => String(r.order)));
     resp.status(200).json({
-      orders: result,
+      orders: result.map((o) => ({
+        ...o,
+        reviewed: reviewed.has(String(o._id)),
+      })),
     });
   } catch (err) {
     logger.error(err.message, { stack: err.stack });
