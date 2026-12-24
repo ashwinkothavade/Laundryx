@@ -9,6 +9,11 @@ LaundriX is a two-service application:
   (the app is exported); locally/in Docker it binds a port.
 - **`frontend/`** — a React (Vite) SPA using Chakra UI, with Zustand for client
   state (persisted to `sessionStorage`). Served by nginx in Docker/production.
+  Visual assets are reused through shared components: `Loader` (the Lottie loader
+  used for page loads), `ClothingIcon` (a garment name to its line icon) and the
+  illustrations in `public/assets` on the landing page, auth screens and empty
+  states. Long lists are paged in the browser with `ClientPager`; the API still
+  returns whole lists for those screens.
 
 ```
 Customer / Launderer / Admin  ──►  React SPA (Chakra UI)

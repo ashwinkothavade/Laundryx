@@ -15,6 +15,8 @@ Laundryx/
 │   ├── middlewares/           # verifyUser / verifyStudentDetails / verifyLaunderer / verifyAdmin
 │   ├── utils/                 # logger (winston), auth helpers
 │   ├── scripts/seedAdmin.js   # `npm run seed:admin`
+│   ├── scripts/seedData.js    # `npm run seed:data` (small demo set)
+│   ├── scripts/seedDemoBulk.js # `npm run seed:demo` (12 launderers, 90 students, ~585 orders; dry run unless `--yes`)
 │   └── views/                 # EJS reset-password page
 ├── frontend/
 │   └── src/
@@ -39,6 +41,10 @@ See the [README](../README.md) for Docker and manual setup. TL;DR:
 docker compose up --build
 docker compose exec backend npm run seed:admin
 ```
+
+For dashboards with realistic data, run `npm run seed:demo` (a dry run that prints the
+target database) and then `npm run seed:demo -- --yes`. It only creates and removes
+accounts on `@demo.laundrix.in` and its own coupon codes.
 
 ## State management (frontend)
 

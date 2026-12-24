@@ -80,8 +80,9 @@ Open the navbar menu → **Profile**, and fill in **hostel**, **room number** an
 The dashboard lists every **admin-approved** launderer that **covers your
 hostel**, with their average rating, number of catalog items, price range and
 the areas they collect from. You can search by name and sort by **rating**,
-**lowest price** or **name**. Pick the one you want — the catalog you order
-from is that launderer's own.
+**lowest price** or **name**. Long lists are paged. Open a launderer's profile to
+read their ratings and reviews and see their price list before you choose. The
+catalog you order from is that launderer's own.
 
 > If the list is empty, check your hostel is set on your profile. Launderers
 > choose which areas they serve, so one who does not cover your block will not
@@ -142,10 +143,13 @@ stay *not started* until they accept the order.
 
 Before pickup you can also:
 
-- **Reschedule** — change pickup/delivery date or time.
+- **Reschedule** — change pickup/delivery date or time. Only the time slots that
+  launderer offers can be chosen.
 - **Cancel** — withdraw the order entirely.
 
-Both are blocked once the order has been picked up.
+Both are blocked once the order has been picked up. A paid order cannot be
+cancelled or deleted, because paid orders are financial records; ask the
+launderer or an admin if something went wrong.
 
 ### 6. Pay
 
