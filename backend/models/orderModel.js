@@ -156,6 +156,9 @@ const orderSchema = new mongoose.Schema(
 // A compound index serves both, because a query on a prefix of the key uses it.
 orderSchema.index({ user: 1, launderer: 1 });
 
+// A student's own list, newest first, so that sort is served by the index too.
+orderSchema.index({ user: 1, createdAt: -1 });
+
 // A launderer's own queue, newest first — the sort is part of the index so
 // the server does not have to collect and sort the whole result set.
 orderSchema.index({ launderer: 1, createdAt: -1 });

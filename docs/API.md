@@ -50,7 +50,7 @@ other route returns **503** with a pointer to `/ready`.
 
 | Method | Path | Auth | Body / notes |
 |---|---|:---:|---|
-| GET | `/student/orders` | 🎓 | The customer's orders. `launderer` is populated as `{ username, phone_number }` |
+| GET | `/student/orders` | 🎓 | The customer's orders, newest first. `launderer` is populated as `{ username, phone_number }`, and each order carries `reviewed` (true once this customer has rated it) |
 | GET | `/student/launderers` | 🔒 | Approved launderers that cover the caller's hostel, with their areas, slots and express fee |
 | POST | `/student/createorder` | 🎓 | `{ items, launderer, pickup/delivery date/time/address }` — **prices computed server-side from the catalog** |
 | PUT | `/student/updatepickupstatus/:order_id` | 🎓 | Owner only |

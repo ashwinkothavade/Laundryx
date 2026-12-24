@@ -52,7 +52,10 @@ function OrderItemsAccordion() {
         border="2px solid gray"
         boxShadow="none"
       >
-        <Accordion allowToggle>
+        <Accordion
+          allowMultiple
+          defaultIndex={Object.keys(segregateItems).map((_, i) => i)}
+        >
           {Object.keys(segregateItems).map((washType) => (
             <AccordionItem key={washType} border="none" my={5}>
               <AccordionButton

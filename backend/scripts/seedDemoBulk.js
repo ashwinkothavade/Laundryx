@@ -243,16 +243,28 @@ const REVIEW_COMMENTS = {
   ],
   1: ['Missing a sock and the order came back damp.'],
 };
-const FEEDBACK_MESSAGES = [
-  'Pickup slots fill up very early, could they add an evening slot?',
-  'Great service overall. Item tracking helped me know when to be in my room.',
-  'My jacket came back with a loose button. Reported to the launderer too.',
-  'Prices on the list were exactly what I paid, which I appreciate.',
-  'Delivery was a day late during exam week. Otherwise happy.',
-  'Would love an option to pay on delivery.',
-  'The express service is worth it when you are in a hurry.',
-  'Very helpful when one shirt had a stain, they re-washed it for free.',
-];
+// Keyed by rating so a two-star entry never reads like a compliment.
+const FEEDBACK_MESSAGES = {
+  5: [
+    'Great service overall. Item tracking helped me know when to be in my room.',
+    'Prices on the list were exactly what I paid, which I appreciate.',
+    'The express service is worth it when you are in a hurry.',
+  ],
+  4: [
+    'Very helpful when one shirt had a stain, they re-washed it for free.',
+    'Pickup slots fill up very early, could they add an evening slot?',
+    'Would love an option to pay on delivery.',
+  ],
+  3: [
+    'Delivery was a day late during exam week. Otherwise fine.',
+    'Clothes were clean but I had to ask twice for an update.',
+  ],
+  2: [
+    'My jacket came back with a loose button. Reported to the launderer too.',
+    'Delivery slipped by two days and there was no message about it.',
+  ],
+  1: ['A shirt was missing from the bag and nobody replied for a day.'],
+};
 
 const COUPONS = [
   {
@@ -709,16 +721,12 @@ const run = async () => {
       });
     };
     if (state !== 'pending') {
-      note(
-        student._id,
-        `Your order with Order ID: ${code} has been accepted.`,
-        int(1, 5)
-      );
+      note(student._id, `Your order #${code} has been accepted.`, int(1, 5));
     }
     if (delivered) {
       note(
         student._id,
-        `Your order ${code} has been delivered. Do not forget to rate it.`,
+        `Your order #${code} has been delivered. Do not forget to rate it.`,
         48
       );
     }
@@ -764,7 +772,7 @@ const run = async () => {
       student: student._id,
       launderer: l.doc._id,
       rating,
-      message: pick(FEEDBACK_MESSAGES),
+      message: pick(FEEDBACK_MESSAGES[rating]),
       createdAt: at,
       updatedAt: at,
     });

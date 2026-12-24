@@ -137,7 +137,7 @@ function LaundererOrdersDetail() {
       if (response.status === 200) {
         const notification = {
           launderer: userName,
-          message: `Your order with Order ID: ${order_id} has been accepted.`,
+          message: `Your order ${shortOrderRef(order_id)} has been accepted.`,
           student: '', // need to query the student username from the order_id
           orderId: order_id,
         };
@@ -170,7 +170,7 @@ function LaundererOrdersDetail() {
       if (response.status === 200) {
         const notification = {
           launderer: userName,
-          message: `Your order with Order ID: ${order_id} has been delivered.`,
+          message: `Your order ${shortOrderRef(order_id)} has been delivered.`,
           student: '', // need to query the student username from the order_id
           orderId: order_id,
         };
@@ -447,40 +447,51 @@ function LaundererOrdersDetail() {
             onStageChange: changeItemStage,
           }}
           actions={
-            <>
-              {!selectedOrder.acceptedStatus && (
-                <Button
-                  size="sm"
-                  colorScheme="purple"
-                  isLoading={isPending('accept')}
-                  isDisabled={busy}
-                  onClick={() =>
-                    run('accept', () =>
-                      handleUpdateAcceptedStatus(selectedOrder._id)
-                    )
-                  }
-                >
-                  Accept order
-                </Button>
-              )}
-              {selectedOrder.acceptedStatus &&
-                selectedOrder.pickUpStatus &&
-                !selectedOrder.deliveredStatus && (
+            // The OrderDetailModal draws a "Next step" box whenever it is
+            // given anything, so an empty fragment produced an empty box on
+            // delivered orders and on accepted ones awaiting pickup.
+            selectedOrder.deliveredStatus ? null : (
+              <>
+                {selectedOrder.acceptedStatus &&
+                  !selectedOrder.pickUpStatus && (
+                    <Text fontSize="sm" color="gray.600">
+                      Waiting for the customer to confirm pickup.
+                    </Text>
+                  )}
+                {!selectedOrder.acceptedStatus && (
                   <Button
                     size="sm"
-                    colorScheme="green"
-                    isLoading={isPending('deliver')}
+                    colorScheme="purple"
+                    isLoading={isPending('accept')}
                     isDisabled={busy}
                     onClick={() =>
-                      run('deliver', () =>
-                        handleUpdateDeliveredStatus(selectedOrder._id)
+                      run('accept', () =>
+                        handleUpdateAcceptedStatus(selectedOrder._id)
                       )
                     }
                   >
-                    Mark delivered
+                    Accept order
                   </Button>
                 )}
-            </>
+                {selectedOrder.acceptedStatus &&
+                  selectedOrder.pickUpStatus &&
+                  !selectedOrder.deliveredStatus && (
+                    <Button
+                      size="sm"
+                      colorScheme="green"
+                      isLoading={isPending('deliver')}
+                      isDisabled={busy}
+                      onClick={() =>
+                        run('deliver', () =>
+                          handleUpdateDeliveredStatus(selectedOrder._id)
+                        )
+                      }
+                    >
+                      Mark delivered
+                    </Button>
+                  )}
+              </>
+            )
           }
         />
       )}

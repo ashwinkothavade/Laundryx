@@ -53,7 +53,7 @@ function Dropdown({
             borderColor={isInvalid ? 'red.500' : isOpen ? 'lx.ink' : 'lx.line'}
             borderRadius="0.6rem"
             fontSize={size === 'sm' ? 'sm' : 'md'}
-            isDisabled={isDisabled}
+            disabled={isDisabled}
             aria-label={ariaLabel}
             transition="border-color 0.12s"
             _hover={{ borderColor: isDisabled ? 'lx.line' : 'lx.ink' }}

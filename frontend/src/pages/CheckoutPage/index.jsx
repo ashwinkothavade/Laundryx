@@ -43,7 +43,7 @@ function CheckoutPage() {
       <Flex
         direction={{ base: 'column-reverse', xl: 'row' }}
         justify="center"
-        align="center"
+        align={{ base: 'center', xl: 'flex-start' }}
         gap={{ base: '4rem', xl: '8rem' }}
         mt={{ base: '2rem', md: '3rem' }}
         pb={{ base: '4rem', xl: '2rem' }}
