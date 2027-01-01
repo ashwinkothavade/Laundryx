@@ -7,6 +7,7 @@ const Order = require('../models/orderModel');
 const WebhookEvent = require('../models/webhookEventModel');
 const logger = require('../utils/logger');
 const { isObjectId } = require('../utils/validators');
+const { toPaise } = require('../utils/money');
 
 // Lazily create the Razorpay client on first use. Building it at module load
 // throws when the keys are unset, which would crash the entire server at boot
@@ -32,6 +33,18 @@ const signatureMatches = (expected, received) => {
   const b = Buffer.from(received, 'utf8');
   if (a.length !== b.length) return false;
   return crypto.timingSafeEqual(a, b);
+};
+
+// Mark an order paid exactly once. The filter on paid:false makes this a
+// compare-and-set in MongoDB, so two deliveries racing past an in-memory
+// `if (!order.paid)` check cannot both write: the loser matches nothing and
+// the first payment id is kept. Returns true only for the request that won.
+const markPaid = async (orderId, paymentId) => {
+  const updated = await Order.findOneAndUpdate(
+    { _id: orderId, paid: false },
+    { $set: { paid: true, paymentId } }
+  );
+  return Boolean(updated);
 };
 
 // @desc    Start a payment for one of the caller's own orders
@@ -64,7 +77,7 @@ const createOrder = async (req, resp) => {
     }
 
     // Paise, derived server-side. Never from the request body.
-    const amount = Math.round(Number(order.orderTotal) * 100);
+    const amount = toPaise(order.orderTotal);
     if (!Number.isFinite(amount) || amount <= 0) {
       logger.error(`Order ${order._id} has an unpayable total`, {
         orderTotal: order.orderTotal,
@@ -160,16 +173,20 @@ const validatePayment = async (req, resp) => {
 
     // Idempotent: a retry, a double-click, or a later webhook must not
     // re-apply the transition or report failure.
+    let { paymentId } = order;
     if (!order.paid) {
-      order.paid = true;
-      order.paymentId = razorpay_payment_id;
-      await order.save();
+      if (await markPaid(order._id, razorpay_payment_id)) {
+        paymentId = razorpay_payment_id;
+      } else {
+        // The webhook settled it between our read and write: report its id.
+        ({ paymentId } = await Order.findById(order._id).select('paymentId'));
+      }
     }
 
     return resp.json({
       message: 'Payment successful',
       orderId: order._id,
-      paymentId: order.paymentId,
+      paymentId,
     });
   } catch (err) {
     logger.error(`Payment validation failed: ${err.message}`, {
@@ -284,7 +301,7 @@ const handleWebhook = async (req, resp) => {
     // Reconcile what was actually paid against what we asked for. A mismatch
     // is not a rounding problem, it is either a bug or tampering, so the
     // order is left unpaid and the event is recorded for investigation.
-    const expected = Math.round(Number(order.orderTotal) * 100);
+    const expected = toPaise(order.orderTotal);
     if (amount !== null && amount !== expected) {
       logger.error(
         `Payment amount mismatch on order ${order._id}: ` +
@@ -294,10 +311,7 @@ const handleWebhook = async (req, resp) => {
       return resp.status(200).json({ status: 'amount_mismatch' });
     }
 
-    if (!order.paid) {
-      order.paid = true;
-      order.paymentId = razorpayPaymentId;
-      await order.save();
+    if (!order.paid && (await markPaid(order._id, razorpayPaymentId))) {
       logger.info(`Order ${order._id} marked paid by webhook ${event}`);
     }
     await record('applied', order);

@@ -117,6 +117,16 @@ Student builds order ─► placed (acceptedStatus=false)
   price from the chosen launderer's catalog and computes `orderTotal` itself,
   and validates locations/times against the dynamic settings — the client
   cannot tamper with prices or invent options.
+- **Money is calculated in integer paise** (`utils/money.js`): subtotal,
+  express charge, coupon discount and tax are summed and rounded (half up, to
+  a whole paisa) as integers, then converted to rupees for storage and the
+  API. Adding rupee floats drifted (`0.1 + 0.2`) and the drift could reach the
+  amount charged. Stored fields are still rupees; moving them to paise is a
+  schema change that needs a migration (see the roadmap).
+- **Marking an order paid is a compare-and-set.** The webhook and
+  `/payment/validate` both call `markPaid`, which updates only where
+  `paid: false`, so two confirmations racing each other settle the order once
+  and the first payment id is kept.
 - Orders are never deleted on a schedule. A daily job used to remove paid,
   completed orders, which destroyed financial records, orphaned the reviews
   that reference them and made the revenue figure decay; it was removed.
@@ -153,7 +163,6 @@ Anything a real marketplace differs on is data, not code:
    along automatically.
 3. Protected routes run `verifyUser` → `req.user`.
 4. `GET /me` lets the client validate/hydrate the current user from the cookie.
-
 ## Logging & security
 
 - **Logging:** Winston (structured JSON in prod, pretty in dev) + Morgan HTTP

@@ -6,6 +6,7 @@ const Review = require('../models/reviewModel');
 const logger = require('../utils/logger');
 const { validateCouponFor } = require('./couponController');
 const { isNonEmptyString } = require('../utils/validators');
+const { toPaise, toRupees, percentOfPaise } = require('../utils/money');
 
 // A paid, picked-up or delivered order is a financial/fulfilment record
 // (rule 15): it may no longer be deleted, cancelled or rescheduled.
@@ -190,7 +191,7 @@ const createStudentOrder = async (req, resp) => {
     const priceOf = new Map(
       catalog.map((c) => [`${c.clothingType}||${c.washType}`, c.price])
     );
-    let subtotal = 0;
+    let subtotalPaise = 0;
     const pricedItems = [];
     for (let i = 0; i < items.length; i += 1) {
       const { name, washType, quantity } = items[i];
@@ -211,19 +212,31 @@ const createStudentOrder = async (req, resp) => {
           message: `"${name} (${washType})" is not offered by this launderer`,
         });
       }
-      subtotal += price * qty;
+      subtotalPaise += toPaise(price) * qty;
       pricedItems.push({ name, washType, quantity: qty, pricePerItem: price });
     }
 
     // Express surcharge (only if the launderer offers it) and coupon discount
     // are both resolved server-side; the client can't set the price.
     const wantsExpress = express === true && laundererUser.expressSurcharge > 0;
-    const expressCharge = wantsExpress ? laundererUser.expressSurcharge : 0;
+    const expressPaise = wantsExpress
+      ? toPaise(laundererUser.expressSurcharge)
+      : 0;
+    const subtotal = toRupees(subtotalPaise);
     const couponResult = await validateCouponFor(couponCode, subtotal);
-    const discount = couponResult.valid ? couponResult.discount : 0;
-    const taxable = Math.max(0, subtotal + expressCharge - discount);
-    const tax = Math.round(((taxable * taxPercent) / 100) * 100) / 100;
-    const orderTotal = Math.max(0, taxable + tax);
+    const discountPaise = couponResult.valid
+      ? toPaise(couponResult.discount)
+      : 0;
+    const taxablePaise = Math.max(
+      0,
+      subtotalPaise + expressPaise - discountPaise
+    );
+    const taxPaise = percentOfPaise(taxablePaise, taxPercent);
+
+    const expressCharge = toRupees(expressPaise);
+    const discount = toRupees(discountPaise);
+    const tax = toRupees(taxPaise);
+    const orderTotal = toRupees(taxablePaise + taxPaise);
 
     const order = new Order({
       user: studentId,

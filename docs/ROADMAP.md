@@ -35,8 +35,12 @@ Legend: `[ ]` todo · `[~]` partially done · `[x]` done.
 ## 2. Payments & billing
 
 - [~] **[P0]** Harden the Razorpay integration — **webhook confirmation,
-  amount reconciliation and event de-duplication are done**; refunds and
+  amount reconciliation and event de-duplication are done**, and concurrent
+  confirmations settle an order once (compare-and-set on `paid`); refunds and
   pending-payment reconciliation remain.
+- [ ] **[P1]** Store money as integer paise (schema + migration). Totals,
+  tax and coupon discounts are already *calculated* in integer paise
+  (`utils/money.js`), but the stored and API values are still rupee `Number`s.
 - [ ] **[P1]** Configurable payment timing (pay-on-order vs pay-on-delivery).
 - [ ] **[P1]** Payout/settlement flow to launderers (marketplace take-rate,
   ledger, statements).
@@ -94,7 +98,7 @@ Legend: `[ ]` todo · `[~]` partially done · `[x]` done.
 - [ ] **[P1]** Browser E2E tests (Playwright) for signup → order → pay → rate.
 - [ ] **[P1]** Coverage reporting + a threshold gate in CI.
 - [ ] **[P2]** Contract/API tests and load tests.
-- [x] Backend integration suite (Jest + supertest, 241 tests in 23 suites) in CI.
+- [x] Backend integration suite (Jest + supertest, 249 tests in 24 suites) in CI.
 - [x] Manual end-to-end test guide ([E2E_TESTING.md](E2E_TESTING.md)) for every role, and `npm run seed:demo` for
       realistic dashboard data (dry run unless `--yes`).
 - [x] End-to-end flow verification (`npm run verify`) covering every role's

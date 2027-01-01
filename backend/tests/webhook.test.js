@@ -128,6 +128,31 @@ describe('Razorpay webhook', () => {
     expect(await WebhookEvent.countDocuments({ eventId: 'evt_e' })).toBe(1);
   });
 
+  test('a delivery that raced past the paid check does not overwrite the first payment', async () => {
+    const order = await linkedOrder('order_wh_race');
+    // Simulate the race deterministically: this request read the order while
+    // it was still unpaid, then another delivery settled it before we wrote.
+    const stale = await models.Order.findById(order._id);
+    await models.Order.updateOne(
+      { _id: order._id },
+      { $set: { paid: true, paymentId: 'pay_first' } }
+    );
+    const spy = jest
+      .spyOn(models.Order, 'findOne')
+      .mockResolvedValueOnce(stale);
+
+    const res = await deliver(
+      captured('order_wh_race', order.orderTotal * 100, 'pay_second'),
+      { eventId: 'evt_race' }
+    );
+    spy.mockRestore();
+
+    expect(res.status).toBe(200);
+    expect((await models.Order.findById(order._id)).paymentId).toBe(
+      'pay_first'
+    );
+  });
+
   test('refuses to settle an order for the wrong amount', async () => {
     const order = await linkedOrder('order_wh_f', 500); // total 1000 -> 100000 paise
     const res = await deliver(captured('order_wh_f', 100), {
