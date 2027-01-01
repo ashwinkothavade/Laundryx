@@ -127,6 +127,11 @@ one normal and one private window) so two roles stay logged in together.
 **Feedback**
 - Choose a launderer you have ordered from, set stars, write a message, send. The entry appears under "Your previous feedback". An empty message or no rating is rejected.
 
+## Two accounts in one browser
+
+- Sign in as a student in tab A. In tab B of the same browser, sign in as a launderer. Switch back to tab A: within a moment it shows the launderer dashboard (not the student one), the student's cart is gone, and the navbar shows the launderer's name.
+- Use a private window to keep two accounts side by side; a normal window shares one login cookie.
+
 ## Launderer scenarios
 
 **Orders**

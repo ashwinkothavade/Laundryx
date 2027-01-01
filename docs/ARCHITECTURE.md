@@ -163,6 +163,15 @@ Anything a real marketplace differs on is data, not code:
    along automatically.
 3. Protected routes run `verifyUser` → `req.user`.
 4. `GET /me` lets the client validate/hydrate the current user from the cookie.
+5. The cookie is shared by every tab of the browser, but the client's
+   identity (username, role, cart) is per tab. `ProtectedRoute` therefore
+   re-asks `/me` when a tab regains focus and replaces the whole identity
+   with the server's answer, dropping the previous account's cart and
+   notifications. Without it, signing in as a second user in another tab left
+   this tab showing one user's screens while every request ran as the other.
+   Requests are still made as whoever holds the cookie, so two accounts in one
+   browser profile remain unsupported; use a private window for the second.
+
 ## Logging & security
 
 - **Logging:** Winston (structured JSON in prod, pretty in dev) + Morgan HTTP
