@@ -38,7 +38,6 @@ import {
   formatCurrency,
   formatDate,
   orderStatus,
-  paidStatus,
   shortOrderRef,
 } from '../../utils/format';
 import { getApiErrorMessage } from '../../utils/errors';
@@ -212,7 +211,6 @@ function LaundererOrdersDetail() {
       if (value === 'accepted') return order.acceptedStatus;
       if (value === 'pickedUp') return order.pickUpStatus;
       if (value === 'delivered') return order.deliveredStatus;
-      if (value === 'paid') return order.paid;
       return true;
     });
   });
@@ -274,15 +272,9 @@ function LaundererOrdersDetail() {
           >
             Delivered
           </Checkbox>
-          <Checkbox
-            onChange={() => handleFilterChange('paid')}
-            isChecked={selectedFilters.includes('paid')}
-          >
-            Paid
-          </Checkbox>
         </Wrap>
       </CheckboxGroup>
-      {/* Eight columns will not fit a phone, so below md the same orders
+      {/* Seven columns will not fit a phone, so below md the same orders
           render as cards. */}
       <Box
         w="100%"
@@ -300,7 +292,6 @@ function LaundererOrdersDetail() {
                 <Th>Hostel</Th>
                 <Th>Delivery</Th>
                 <Th>Status</Th>
-                <Th>Payment</Th>
                 <Th textAlign="right">Actions</Th>
               </Tr>
             </Thead>
@@ -324,11 +315,6 @@ function LaundererOrdersDetail() {
                   <Td>
                     <Tag size="sm" colorScheme={orderStatus(order).scheme}>
                       {orderStatus(order).label}
-                    </Tag>
-                  </Td>
-                  <Td>
-                    <Tag size="sm" colorScheme={paidStatus(order).scheme}>
-                      {paidStatus(order).label}
                     </Tag>
                   </Td>
                   <Td textAlign="right">
@@ -378,9 +364,6 @@ function LaundererOrdersDetail() {
             <Wrap spacing={2} mb="0.6rem" shouldWrapChildren>
               <Tag size="sm" colorScheme={orderStatus(order).scheme}>
                 {orderStatus(order).label}
-              </Tag>
-              <Tag size="sm" colorScheme={paidStatus(order).scheme}>
-                {paidStatus(order).label}
               </Tag>
             </Wrap>
             <Text fontSize="sm" color="gray.500" mb="0.75rem">

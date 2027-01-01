@@ -130,7 +130,7 @@ one normal and one private window) so two roles stay logged in together.
 ## Launderer scenarios
 
 **Orders**
-- The list shows only this launderer's orders. Filters and paging work as for customers.
+- The list shows only this launderer's orders. Filters (All, Accepted, Picked Up, Delivered) and paging work as for customers. There is no payment column, Paid filter or Pay button: payment is the customer's step.
 - Accept, picked up and delivered can only move forward, in order. A delivered order cannot be reverted.
 - A banner counts today's home pickups.
 - An order belonging to another launderer is never reachable, even by editing the URL or request.
