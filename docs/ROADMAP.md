@@ -103,7 +103,7 @@ Legend: `[ ]` todo · `[~]` partially done · `[x]` done.
 - [ ] **[P1]** Browser E2E tests (Playwright) for signup → order → pay → rate.
 - [ ] **[P1]** Coverage reporting + a threshold gate in CI.
 - [ ] **[P2]** Contract/API tests and load tests.
-- [x] Backend integration suite (Jest + supertest, 291 tests in 26 suites) in CI.
+- [x] Backend integration suite (Jest + supertest, 297 tests in 27 suites) in CI.
 - [x] Manual end-to-end test guide ([E2E_TESTING.md](E2E_TESTING.md)) for every role, and `npm run seed:demo` for
       realistic dashboard data (dry run unless `--yes`).
 - [x] End-to-end flow verification (`npm run verify`) covering every role's

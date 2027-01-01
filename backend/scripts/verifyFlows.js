@@ -13,10 +13,15 @@
 //   node scripts/verifyFlows.js --url https://...     # any deployment
 //   node scripts/verifyFlows.js --keep                # skip cleanup
 //
+//   node scripts/verifyFlows.js --purge-leftovers     # report old vf_ accounts
+//   node scripts/verifyFlows.js --purge-leftovers --yes   # and delete them
+//
 // Exits non-zero if any step fails, so it can gate a deploy.
 
 const fs = require('fs');
 const path = require('path');
+const { ObjectId } = require('mongodb');
+const { purgeTestAccounts, findTestAccountIds } = require('./purgeTestData');
 
 const args = process.argv.slice(2);
 const argOf = (name, fallback) => {
@@ -28,6 +33,13 @@ const BASE = argOf(
   process.env.VERIFY_URL || 'http://localhost:4000'
 ).replace(/\/$/, '');
 const KEEP = args.includes('--keep');
+const PURGE_LEFTOVERS = args.includes('--purge-leftovers');
+const APPLY = args.includes('--yes');
+// Direct cleanup reaches the database named by MONGO_URI, which is only known
+// to be the one under test when the target is this machine.
+const IS_LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(
+  new URL(BASE).hostname
+);
 const RUN_ID = Date.now().toString(36);
 const LOG_PATH = argOf(
   '--log',
@@ -152,6 +164,20 @@ const ADMIN = {
 
 // --- the flows -------------------------------------------------------------
 
+// Opens the database named by MONGO_URI, runs `work(db)`, closes it.
+const withDatabase = async (work) => {
+  // eslint-disable-next-line global-require
+  require('dotenv').config();
+  // eslint-disable-next-line global-require
+  const mongoose = require('mongoose');
+  await mongoose.connect(process.env.MONGO_URI);
+  try {
+    return await work(mongoose.connection.db);
+  } finally {
+    await mongoose.disconnect();
+  }
+};
+
 const cleanup = async () => {
   if (KEEP) {
     log(
@@ -162,6 +188,8 @@ const cleanup = async () => {
   }
   flow('Cleanup');
   await step('removes everything this run created', async () => {
+    // What the API allows first, so the delete endpoints still get exercised.
+    // A delivered order and any user who has orders are refused by design.
     await created.orders.reduce(
       (chain, id) =>
         chain.then(() =>
@@ -174,14 +202,46 @@ const cleanup = async () => {
         chain.then(() => call('admin', 'DELETE', `/admin/users/${id}`)),
       Promise.resolve()
     );
-    const users = expect(
-      await call('admin', 'GET', '/admin/users?q=vf_&limit=100'),
-      200,
-      'admin users'
+
+    const mine = new Set([
+      names.customer,
+      names.launderer,
+      `vf_rival_${RUN_ID}`,
+    ]);
+    const remaining = async () =>
+      expect(
+        await call('admin', 'GET', `/admin/users?q=${RUN_ID}&limit=100`),
+        200,
+        'admin users'
+      ).users.filter((u) => mine.has(u.username));
+
+    let left = await remaining();
+    if (left.length && IS_LOCAL && process.env.MONGO_URI !== '') {
+      // The rest are test fixtures, not financial records (see
+      // purgeTestData.js), so remove them directly, by exact id.
+      await withDatabase((db) =>
+        purgeTestAccounts(
+          db,
+          created.users.map((id) => new ObjectId(id)),
+          { apply: true }
+        )
+      );
+      left = await remaining();
+    }
+    if (!left.length) return;
+    if (IS_LOCAL) {
+      throw new Error(
+        `${left.length} test user(s) left behind: ${left.map((u) => u.username).join(', ')}`
+      );
+    }
+    // A deployment: the records cannot be removed from here, and failing every
+    // run on that would make verify useless as a deploy gate. Say so instead.
+    log(
+      `    note: ${left.length} test account(s) remain on ${BASE} (${left
+        .map((u) => u.username)
+        .join(', ')}); a delivered order cannot be deleted through the API`,
+      C.warn
     );
-    const leftover = users.users.filter((u) => u.username.startsWith('vf_'));
-    if (leftover.length)
-      throw new Error(`${leftover.length} test user(s) left behind`);
   });
 };
 
@@ -202,7 +262,24 @@ const finish = () => {
   process.exitCode = failed.length ? 1 : 0;
 };
 
+// Clears accounts left by earlier runs on this machine's database. Report-only
+// unless --yes, and refuses anything that is not a verify account.
+const purgeLeftovers = async () => {
+  if (!IS_LOCAL) {
+    throw new Error('--purge-leftovers only works against a local target');
+  }
+  const counts = await withDatabase(async (db) =>
+    purgeTestAccounts(db, await findTestAccountIds(db), { apply: APPLY })
+  );
+  log(
+    `${APPLY ? 'Removed' : 'Would remove'}: ${JSON.stringify(counts)}`,
+    C.dim
+  );
+  if (!APPLY) log('Report only. Re-run with --yes to delete.', C.warn);
+};
+
 const run = async () => {
+  if (PURGE_LEFTOVERS) return purgeLeftovers();
   log(`\nLaundriX flow verification`, C.dim);
   log(`target ${BASE}   run ${RUN_ID}   log ${LOG_PATH}`, C.dim);
 
