@@ -44,6 +44,7 @@ import {
 import {
   formatCurrency,
   formatDate,
+  isClosedOrder,
   orderStatus,
   paidStatus,
   shortOrderRef,
@@ -273,8 +274,11 @@ function OrderDetail() {
       const response = await cancelOrder(order_id);
       if (response.status === 200) {
         handleToast('Order Cancelled', '', 'success');
+        // Kept and marked, as on the server: the order stays in the history.
         setOrders((prevOrders) =>
-          prevOrders.filter((order) => order._id !== order_id)
+          prevOrders.map((order) =>
+            order._id === order_id ? { ...order, status: 'cancelled' } : order
+          )
         );
         onClose();
       }
@@ -357,7 +361,10 @@ function OrderDetail() {
         // A paid order has nothing left to pay; a permanently greyed-out Pay
         // button next to every settled order just looks broken.
         display={
-          order.paid || !order.acceptedStatus || !order.pickUpStatus
+          order.paid ||
+          isClosedOrder(order) ||
+          !order.acceptedStatus ||
+          !order.pickUpStatus
             ? 'none'
             : 'block'
         }
@@ -391,7 +398,9 @@ function OrderDetail() {
         size="sm"
         variant="outline"
         colorScheme="purple"
-        display={!order.pickUpStatus ? 'block' : 'none'}
+        display={
+          !order.pickUpStatus && !isClosedOrder(order) ? 'block' : 'none'
+        }
         onClick={() => {
           setOrderToReschedule(order);
           reschedule.onOpen();
@@ -403,7 +412,11 @@ function OrderDetail() {
         size="sm"
         variant="outline"
         colorScheme="orange"
-        display={order.acceptedStatus && !order.pickUpStatus ? 'block' : 'none'}
+        display={
+          order.acceptedStatus && !order.pickUpStatus && !isClosedOrder(order)
+            ? 'block'
+            : 'none'
+        }
         isLoading={isPending(`cancel-${order._id}`)}
         isDisabled={busy}
         onClick={() =>
@@ -420,7 +433,7 @@ function OrderDetail() {
         // Paid orders are financial records and are never deleted (the server
         // refuses too); an accepted order is in the launderer's hands.
         display={order.paid ? 'none' : 'inline-flex'}
-        isDisabled={order.acceptedStatus}
+        isDisabled={order.acceptedStatus && !isClosedOrder(order)}
         onClick={() => {
           setOrderToDelete(order);
           confirmDelete.onOpen();
@@ -608,7 +621,9 @@ function OrderDetail() {
           }}
           trackerHint="Where each garment is right now."
           actions={
-            selectedOrder.acceptedStatus && !selectedOrder.pickUpStatus ? (
+            selectedOrder.acceptedStatus &&
+            !selectedOrder.pickUpStatus &&
+            !isClosedOrder(selectedOrder) ? (
               <Button
                 size="sm"
                 colorScheme="purple"

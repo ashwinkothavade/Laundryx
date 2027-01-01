@@ -1,4 +1,10 @@
 import {
+  AlertDialog,
+  AlertDialogBody,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogOverlay,
   Flex,
   Stack,
   Wrap,
@@ -21,7 +27,7 @@ import {
   useDisclosure,
   useToast,
 } from '@chakra-ui/react';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import moment from 'moment';
 import Loader from '../Loader';
 import PageTitle from '../PageTitle';
@@ -30,6 +36,7 @@ import useAuthStore from '../Store/AuthStore';
 import {
   getAllOrders,
   postNotif,
+  rejectOrder,
   updateAcceptedStatus,
   updateDeliveryStatus,
   updateItemStage,
@@ -37,6 +44,7 @@ import {
 import {
   formatCurrency,
   formatDate,
+  isClosedOrder,
   orderStatus,
   shortOrderRef,
 } from '../../utils/format';
@@ -159,6 +167,43 @@ function LaundererOrdersDetail() {
       }
     } catch (err) {
       handleToast('Some Error Occurred', getApiErrorMessage(err), 'error');
+    }
+  };
+
+  const [orderToReject, setOrderToReject] = useState(null);
+  const confirmReject = useDisclosure();
+  const keepOrderRef = useRef(null);
+
+  const handleRejectOrder = async (order_id) => {
+    try {
+      const response = await rejectOrder(order_id);
+      if (response.status === 201) {
+        const notification = {
+          launderer: userName,
+          message: `Your order ${shortOrderRef(order_id)} has been rejected.`,
+          student: '', // the server resolves the student from the order
+          orderId: order_id,
+        };
+        setOrders((prevOrders) =>
+          prevOrders.map((order) =>
+            order._id === order_id
+              ? { ...order, acceptedStatus: false, status: 'rejected' }
+              : order
+          )
+        );
+        onClose();
+        try {
+          await postNotif(notification);
+        } catch (err) {
+          // Best-effort: the status change is already saved.
+        }
+      }
+    } catch (err) {
+      handleToast(
+        'Could not reject the order',
+        getApiErrorMessage(err),
+        'error'
+      );
     }
   };
 
@@ -425,7 +470,10 @@ function LaundererOrdersDetail() {
           }
           trackerProps={{
             editable: true,
-            disabled: !selectedOrder.acceptedStatus || busy,
+            disabled:
+              !selectedOrder.acceptedStatus ||
+              isClosedOrder(selectedOrder) ||
+              busy,
             isPending,
             onStageChange: changeItemStage,
           }}
@@ -433,7 +481,8 @@ function LaundererOrdersDetail() {
             // The OrderDetailModal draws a "Next step" box whenever it is
             // given anything, so an empty fragment produced an empty box on
             // delivered orders and on accepted ones awaiting pickup.
-            selectedOrder.deliveredStatus ? null : (
+            selectedOrder.deliveredStatus ||
+            isClosedOrder(selectedOrder) ? null : (
               <>
                 {selectedOrder.acceptedStatus &&
                   !selectedOrder.pickUpStatus && (
@@ -454,6 +503,20 @@ function LaundererOrdersDetail() {
                     }
                   >
                     Accept order
+                  </Button>
+                )}
+                {!selectedOrder.pickUpStatus && !selectedOrder.paid && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    colorScheme="red"
+                    isDisabled={busy}
+                    onClick={() => {
+                      setOrderToReject(selectedOrder);
+                      confirmReject.onOpen();
+                    }}
+                  >
+                    Reject order
                   </Button>
                 )}
                 {selectedOrder.acceptedStatus &&
@@ -478,6 +541,43 @@ function LaundererOrdersDetail() {
           }
         />
       )}
+
+      <AlertDialog
+        isOpen={confirmReject.isOpen}
+        leastDestructiveRef={keepOrderRef}
+        onClose={confirmReject.onClose}
+        isCentered
+      >
+        <AlertDialogOverlay>
+          <AlertDialogContent>
+            <AlertDialogHeader fontSize="lg" fontWeight="bold">
+              Reject order {shortOrderRef(orderToReject?._id)}?
+            </AlertDialogHeader>
+            <AlertDialogBody>
+              The customer is told you will not do this order, and it cannot be
+              reopened.
+            </AlertDialogBody>
+            <AlertDialogFooter gap={3}>
+              <Button ref={keepOrderRef} onClick={confirmReject.onClose}>
+                Keep order
+              </Button>
+              <Button
+                colorScheme="red"
+                isLoading={isPending('reject')}
+                loadingText="Rejecting"
+                onClick={() => {
+                  const id = orderToReject?._id;
+                  confirmReject.onClose();
+                  setOrderToReject(null);
+                  if (id) run('reject', () => handleRejectOrder(id));
+                }}
+              >
+                Reject order
+              </Button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialogOverlay>
+      </AlertDialog>
     </VStack>
   );
 }

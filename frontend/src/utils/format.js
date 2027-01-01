@@ -41,8 +41,17 @@ export const shortOrderRef = (id) =>
 
 // One lifecycle position instead of two independent booleans. The admin
 // console already presents orders this way.
+// Rejected and cancelled are stored on the order; every other stage is read
+// from the booleans below, so an order the server has not re-saved still shows
+// the right stage.
+export const isClosedOrder = (order) =>
+  order?.status === 'rejected' || order?.status === 'cancelled';
+
 export const orderStatus = (order) => {
   if (!order) return { label: '—', scheme: 'gray' };
+  if (order.status === 'rejected') return { label: 'Rejected', scheme: 'red' };
+  if (order.status === 'cancelled')
+    return { label: 'Cancelled', scheme: 'gray' };
   if (order.deliveredStatus) return { label: 'Delivered', scheme: 'green' };
   if (order.pickUpStatus) return { label: 'Picked up', scheme: 'blue' };
   if (order.acceptedStatus) return { label: 'Accepted', scheme: 'orange' };

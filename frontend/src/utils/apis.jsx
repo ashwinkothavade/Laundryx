@@ -129,6 +129,9 @@ const updatePickupStatus = (order_id) => {
 const updateAcceptedStatus = (order_id) => {
   return axios.put(`${API_URL}/acceptorder/${order_id}`);
 };
+const rejectOrder = (order_id) => {
+  return axios.put(`${API_URL}/rejectorder/${order_id}`);
+};
 const updateDeliveryStatus = (order_id) => {
   return axios.put(`${API_URL}/updatedeliveredstatus/${order_id}`);
 };
@@ -220,6 +223,7 @@ export {
   setLaundererAreas,
   updateItemStage,
   updateAcceptedStatus,
+  rejectOrder,
   updateDeliveryStatus,
   getLaundererAnalytics,
   getMyCatalog,
