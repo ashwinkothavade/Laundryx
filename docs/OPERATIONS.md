@@ -108,17 +108,22 @@ It needs admin credentials, taken from `ADMIN_USERNAME` / `ADMIN_PASSWORD`
 | Launderer onboarding | register, hidden until approved, **cannot self-approve**, admin approves, publish catalog, publish availability and express pricing, becomes visible |
 | Customer ordering | register, read options, complete profile and re-sign-in, read catalog, **order priced by the server not the client**, appears in their list, reschedule |
 | Fulfilment | launderer sees and accepts, customer confirms pickup, launderer delivers, customer rates, rating reaches the directory |
+| Rejecting and cancelling | a launderer rejects one order and a customer cancels another: each stays, marked `rejected` / `cancelled`; a rejected order cannot be accepted or paid for; a cancelled order cannot be cancelled again |
 | Notifications | customer messages their launderer, launderer receives it |
 | Signing out | `/logout` ends the session; `/me` then returns 401 |
 | Guards | anonymous payment refused, client-set price refused, admin routes refused, removed user listing stays removed, **cross-tenant order control refused** |
-| Cleanup | removes everything the run created, and fails if anything is left |
+| Cleanup | deletes what it can and reports what is left. **It currently fails on every run**: the delivered order is a financial record and cannot be deleted, and a user who has orders cannot be deleted either, so one customer and one launderer (`vf_…`) remain |
 
 Each step is timed, printed, and appended to `backend/flow-verification.log`
 with timestamps and a `SUMMARY` line. The process **exits non-zero** if any
 step fails, so it can gate a deploy.
 
 Everything it creates is prefixed `vf_` and uniquely suffixed per run, so
-concurrent runs do not collide and leftovers are obvious.
+concurrent runs do not collide and leftovers are obvious. Because of the cleanup
+limit above, each run leaves two permanent test users behind: point it at a
+scratch database, not at one with real or demo data you care about. (A proper
+fix is a test-only way to remove financial records, or a verify run that skips
+the delivery step; neither exists yet.)
 
 <br>
 

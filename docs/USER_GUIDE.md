@@ -129,6 +129,12 @@ placed ──▶ accepted ──▶ picked up ──▶ delivered ──▶ paid
          (launderer)    (you)      (you or them)   (you)   (you)
 ```
 
+An order can also end early: the launderer can **reject** it, or you can
+**cancel** it, at any point before pickup and while it is unpaid. Either way it
+stays in your list, marked *Rejected* or *Cancelled*, and cannot be accepted,
+rescheduled or paid for afterwards. A paid order cannot be rejected or
+cancelled, because refunds are not supported yet.
+
 Open an order to see **your items** tracked individually. The timeline above
 tells you where the *order* is; the item list tells you where each garment is,
 which is usually the thing you actually want to know:
