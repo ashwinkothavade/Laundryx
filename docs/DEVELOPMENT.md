@@ -152,10 +152,11 @@ notification reaching the other party; signing out; and the authorization
 guards that should still refuse (anonymous payment, client-set price, cross-tenant order
 control, the removed user listing).
 
-Everything it creates is uniquely named (`vf_…`) and it tries to remove it at
-the end, but the delivered order is a financial record that cannot be deleted,
-so each run currently leaves one customer and one launderer behind and the
-cleanup step reports a failure. Use a scratch database. Each step is timed and written to
+Everything it creates is uniquely named (`vf_…`) and removed at the end. A
+delivered order cannot be deleted through the API, so against your own machine
+the run removes the rest directly, by exact id, and refuses to touch anything
+that is not a verify account (see [OPERATIONS.md](OPERATIONS.md#verifying-the-flows)).
+Against a deployment the accounts remain and the run says so. Each step is timed and written to
 `backend/flow-verification.log`; the process exits non-zero if any step
 fails, so it can gate a deploy.
 

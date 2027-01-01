@@ -112,18 +112,32 @@ It needs admin credentials, taken from `ADMIN_USERNAME` / `ADMIN_PASSWORD`
 | Notifications | customer messages their launderer, launderer receives it |
 | Signing out | `/logout` ends the session; `/me` then returns 401 |
 | Guards | anonymous payment refused, client-set price refused, admin routes refused, removed user listing stays removed, **cross-tenant order control refused** |
-| Cleanup | deletes what it can and reports what is left. **It currently fails on every run**: the delivered order is a financial record and cannot be deleted, and a user who has orders cannot be deleted either, so one customer and one launderer (`vf_…`) remain |
+| Cleanup | tries the API first (so the delete endpoints are exercised), then removes what the API refuses, directly and by exact id (see below). Fails if this run's accounts are still there |
 
 Each step is timed, printed, and appended to `backend/flow-verification.log`
 with timestamps and a `SUMMARY` line. The process **exits non-zero** if any
 step fails, so it can gate a deploy.
 
 Everything it creates is prefixed `vf_` and uniquely suffixed per run, so
-concurrent runs do not collide and leftovers are obvious. Because of the cleanup
-limit above, each run leaves two permanent test users behind: point it at a
-scratch database, not at one with real or demo data you care about. (A proper
-fix is a test-only way to remove financial records, or a verify run that skips
-the delivery step; neither exists yet.)
+concurrent runs do not collide and leftovers are obvious.
+
+**Cleanup.** The run delivers and rates an order, and a delivered order is a
+financial record that the API refuses to delete (as does it a user who has
+orders), so the API alone cannot clean up after it. The fixtures are test data,
+not financial records, so when the target is **this machine**
+(`localhost`/`127.0.0.1`) the run removes what the API refused directly from
+the database named by `MONGO_URI`, by the exact ids it created. It will not run
+if any of those accounts is not a verify account (`vf_cust_`, `vf_laund_`,
+`vf_rival_`), or if an order connects one of them to anyone else, for example a
+real customer who ordered from the test launderer while it was approved.
+Against a **deployment** (`--url https://…`) it cannot reach that database, so
+the accounts remain; the run then prints a note naming them instead of failing,
+so verify still works as a deploy gate.
+
+```bash
+node scripts/verifyFlows.js --purge-leftovers         # report accounts left by earlier runs
+node scripts/verifyFlows.js --purge-leftovers --yes   # and delete them (local only)
+```
 
 <br>
 

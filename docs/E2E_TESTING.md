@@ -71,7 +71,7 @@ meaningless.
 | Frontend build | `cd frontend && npm run build` | the bundle compiles |
 | API journeys | `cd backend && npm run verify` | each role's flow against a running server |
 
-`npm run verify` accepts `--url <server>` to check a deployment and `--keep` to
+`npm run verify` accepts `--url <server>` to check a deployment, `--purge-leftovers [--yes]` to clear accounts left by older runs on this machine, and `--keep` to
 skip cleanup. It exits non-zero on any failed step, so it can gate a deploy.
 
 ## Golden path: one order across all three roles
