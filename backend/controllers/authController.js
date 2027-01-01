@@ -13,7 +13,7 @@ const {
 // Roles a visitor may pick for themselves. Admins come only from seed:admin.
 const SIGNUP_ROLES = ['customer', 'launderer'];
 
-const maxAge = 86400; // 3 days in seconds
+const maxAge = 86400; // 24 hours in seconds
 
 // @desc    Get all launderers
 // @route   GET /launderers

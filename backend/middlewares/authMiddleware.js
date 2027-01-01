@@ -55,7 +55,7 @@ const requireRole = (role) => (req, resp, next) => {
   return next();
 };
 
-// A launderer's JWT lives 3 days, so the token alone cannot say whether the
+// A launderer's JWT lives 24 hours, so the token alone cannot say whether the
 // account was since deleted, demoted or had its approval revoked. One lean,
 // single-field query confirms against the database.
 //   requireApproved: true  - acts on orders; must be an approved launderer.
