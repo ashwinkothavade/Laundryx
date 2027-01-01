@@ -146,13 +146,16 @@ registering, being invisible until approved, failing to approve itself, being
 approved, publishing a catalog and availability, and appearing to customers;
 a customer registering, completing their profile, re-signing-in, ordering at
 server-derived prices and rescheduling; the launderer accepting, the customer
-confirming pickup, the launderer delivering, the customer rating; a
+confirming pickup, the launderer delivering, the customer rating; one order
+rejected and another cancelled, each kept and marked; a
 notification reaching the other party; signing out; and the authorization
 guards that should still refuse (anonymous payment, client-set price, cross-tenant order
 control, the removed user listing).
 
-Everything it creates is uniquely named and removed at the end, and the run
-fails if anything is left behind. Each step is timed and written to
+Everything it creates is uniquely named (`vf_…`) and it tries to remove it at
+the end, but the delivered order is a financial record that cannot be deleted,
+so each run currently leaves one customer and one launderer behind and the
+cleanup step reports a failure. Use a scratch database. Each step is timed and written to
 `backend/flow-verification.log`; the process exits non-zero if any step
 fails, so it can gate a deploy.
 
