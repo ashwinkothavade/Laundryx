@@ -85,7 +85,7 @@ const handleLogInError = (err) => {
   return errors;
 };
 
-const maxAge = 86400; // 3 days in seconds
+const maxAge = 86400; // 24 hours in seconds
 const createToken = (username, role, userId, hostel) => {
   return jwt.sign(
     {
