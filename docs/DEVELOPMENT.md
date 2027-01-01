@@ -90,6 +90,13 @@ against a real Mongo instead, set `TEST_MONGO_URI`:
 TEST_MONGO_URI=mongodb://localhost:27017/laundrix_test npm test
 ```
 
+The test server is bound explicitly to `127.0.0.1` (see `tests/helpers.js`).
+supertest's default binds a random port on all addresses, and on a machine that
+runs other local services that port can already be taken by one of them on
+`127.0.0.1`; requests then reached the other program and the suite failed at
+random (a 404 on `/health`, a login with no cookie). If a suite ever fails
+with a response that cannot have come from this app, check that first.
+
 CI runs `npm test` on every push/PR. Frontend component/e2e tests are the next
 addition (recommended: Vitest + React Testing Library, and Playwright for
 browser E2E).

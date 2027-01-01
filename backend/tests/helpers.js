@@ -1,4 +1,5 @@
-const request = require('supertest');
+const http = require('http');
+const supertest = require('supertest');
 const app = require('../app');
 const User = require('../models/userModel');
 const CatalogItem = require('../models/catalogModel');
@@ -6,6 +7,37 @@ const Setting = require('../models/settingModel');
 const Order = require('../models/orderModel');
 
 const PASSWORD = 'Test@1234';
+
+// supertest starts a server per request on a random port and, given a bare
+// app, binds it to the wildcard address. On a machine that also runs other
+// local services, that port can already be held by one of them on 127.0.0.1,
+// and the OS lets both bind: requests to 127.0.0.1 then reach the OTHER
+// program. That was the "random" suite failure (a 404 on /health that never
+// reached the app, a login with no cookie, a just-created user that
+// "vanished"). It only happened on developer machines, never in CI, and never
+// when a suite ran alone. Binding explicitly to 127.0.0.1 makes ours the more
+// specific listener, so it always wins.
+//
+// The bind completes asynchronously, so the server is started in beforeAll
+// rather than per request. Node's client pools sockets by default, and a
+// server that rejects a request (403) without reading its body resets a pooled
+// socket, so pooling is switched off for the test process.
+http.globalAgent = new http.Agent({ keepAlive: false });
+const server = http.createServer(app);
+beforeAll(
+  () =>
+    new Promise((resolve) => {
+      server.listen(0, '127.0.0.1', resolve);
+    })
+);
+afterAll(
+  () =>
+    new Promise((resolve) => {
+      server.close(resolve);
+      server.closeAllConnections();
+    })
+);
+const request = (target) => supertest(target === app ? server : target);
 
 let seq = 0;
 const uniq = () => {
