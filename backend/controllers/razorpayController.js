@@ -8,6 +8,7 @@ const WebhookEvent = require('../models/webhookEventModel');
 const logger = require('../utils/logger');
 const { isObjectId } = require('../utils/validators');
 const { toPaise } = require('../utils/money');
+const { isTerminalOrder, resolveOrderStatus } = require('../utils/orderUtils');
 
 // Lazily create the Razorpay client on first use. Building it at module load
 // throws when the keys are unset, which would crash the entire server at boot
@@ -74,6 +75,12 @@ const createOrder = async (req, resp) => {
     }
     if (order.paid) {
       return resp.status(409).json({ message: 'Order is already paid' });
+    }
+    // Nothing is owed on work that will not happen.
+    if (isTerminalOrder(order)) {
+      return resp.status(409).json({
+        message: `A ${resolveOrderStatus(order)} order cannot be paid for`,
+      });
     }
 
     // Paise, derived server-side. Never from the request body.

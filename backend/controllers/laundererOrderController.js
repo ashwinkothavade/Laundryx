@@ -4,6 +4,11 @@ const CatalogItem = require('../models/catalogModel');
 const Review = require('../models/reviewModel');
 const Setting = require('../models/settingModel');
 const logger = require('../utils/logger');
+const {
+  canTransition,
+  isTerminalOrder,
+  resolveOrderStatus,
+} = require('../utils/orderUtils');
 
 // How many days of history the trend series carries.
 const TREND_DAYS = 14;
@@ -72,8 +77,11 @@ const getLaundererAnalytics = async (req, resp) => {
 
     // Work already done but not yet paid for. This is the number a launderer
     // actually chases, and nothing in the old response showed it.
+    // Rejected and cancelled orders are not owed anything.
     const outstanding = money(
-      orders.filter((o) => !o.paid).reduce((s, o) => s + (o.orderTotal || 0), 0)
+      orders
+        .filter((o) => !o.paid && !isTerminalOrder(o))
+        .reduce((s, o) => s + (o.orderTotal || 0), 0)
     );
 
     const avgRating = reviews.length
@@ -163,8 +171,14 @@ const getLaundererAnalytics = async (req, resp) => {
       analytics: {
         // Unchanged keys — existing callers keep working.
         totalOrders: orders.length,
-        pending: orders.filter((o) => !o.acceptedStatus).length,
-        inProgress: orders.filter((o) => o.acceptedStatus && !o.deliveredStatus)
+        pending: orders.filter((o) => !o.acceptedStatus && !isTerminalOrder(o))
+          .length,
+        inProgress: orders.filter(
+          (o) => o.acceptedStatus && !o.deliveredStatus && !isTerminalOrder(o)
+        ).length,
+        rejected: orders.filter((o) => resolveOrderStatus(o) === 'rejected')
+          .length,
+        cancelled: orders.filter((o) => resolveOrderStatus(o) === 'cancelled')
           .length,
         delivered: funnel.delivered,
         revenue,
@@ -263,6 +277,11 @@ const updateItemStage = async (req, resp) => {
     const { order } = req;
     // Tracking an order nobody has agreed to do yet would show students
     // progress on work that is not happening.
+    if (isTerminalOrder(order)) {
+      return resp.status(409).json({
+        message: `A ${resolveOrderStatus(order)} order cannot be tracked`,
+      });
+    }
     if (!order.acceptedStatus) {
       return resp
         .status(409)
@@ -393,6 +412,11 @@ const getOrdersByStudent = async (req, resp) => {
 const updateOrderAccept = async (req, resp) => {
   try {
     const { order } = req;
+    if (isTerminalOrder(order)) {
+      return resp.status(409).json({
+        message: `A ${resolveOrderStatus(order)} order cannot be accepted.`,
+      });
+    }
     if (order.acceptedStatus) {
       return resp.status(400).json({ message: 'Order is already accepted.' });
     }
@@ -407,9 +431,13 @@ const updateOrderAccept = async (req, resp) => {
   }
 };
 
-// @desc    Reject a previously accepted order
+// @desc    Reject an order (pending or accepted, not yet picked up)
 // @route   PUT /rejectorder/:order_id
 // @access  Private (launderer, own order)
+//
+// Rejecting used to only clear acceptedStatus, which put the order straight
+// back to "pending": the student saw nothing had happened and the launderer's
+// queue kept it. It is now a terminal state of its own.
 const updateOrderReject = async (req, resp) => {
   try {
     const { order } = req;
@@ -418,7 +446,23 @@ const updateOrderReject = async (req, resp) => {
         .status(400)
         .json({ message: 'Order is picked up, cannot be rejected.' });
     }
+    if (isTerminalOrder(order)) {
+      return resp.status(409).json({
+        message: `Order is already ${resolveOrderStatus(order)}.`,
+      });
+    }
+    // Rejecting a paid order would leave money taken for work that will not
+    // happen, and there is no refund flow yet.
+    if (order.paid) {
+      return resp.status(409).json({
+        message: 'A paid order cannot be rejected; refunds are not supported.',
+      });
+    }
+    if (!canTransition(resolveOrderStatus(order), 'rejected')) {
+      return resp.status(409).json({ message: 'Order cannot be rejected.' });
+    }
     order.acceptedStatus = false;
+    order.status = 'rejected';
     await order.save();
     return resp
       .status(201)
@@ -437,6 +481,11 @@ const updateOrderReject = async (req, resp) => {
 const updateDeliveredStatus = async (req, resp) => {
   try {
     const { order } = req;
+    if (isTerminalOrder(order)) {
+      return resp.status(409).json({
+        message: `A ${resolveOrderStatus(order)} order cannot be delivered.`,
+      });
+    }
     if (!order.acceptedStatus) {
       return resp.status(400).json({ message: 'Order is not accepted yet.' });
     }

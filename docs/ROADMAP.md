@@ -38,10 +38,11 @@ Legend: `[ ]` todo · `[~]` partially done · `[x]` done.
   amount reconciliation and event de-duplication are done**, and concurrent
   confirmations settle an order once (compare-and-set on `paid`); refunds and
   pending-payment reconciliation remain.
-- [~] **[P1]** Order `status`: derived on the server from the four lifecycle
-  booleans and returned on every order (`deriveOrderStatus`). Still to do: store
-  it as an enum with a transition table, and add `rejected` and `cancelled`
-  (a rejected order currently looks pending again).
+- [x] **[P1]** Order `status` enum (`pending`, `accepted`, `picked_up`,
+  `delivered`, `rejected`, `cancelled`) with a transition table. Rejecting and
+  cancelling are now real terminal states, and cancelling keeps the order.
+  Still to do: drop the three lifecycle booleans once nothing reads them, and a
+  refund flow so a paid order can be rejected or cancelled.
 - [ ] **[P1]** Store money as integer paise (schema + migration). Totals,
   tax and coupon discounts are already *calculated* in integer paise
   (`utils/money.js`), but the stored and API values are still rupee `Number`s.
@@ -102,7 +103,7 @@ Legend: `[ ]` todo · `[~]` partially done · `[x]` done.
 - [ ] **[P1]** Browser E2E tests (Playwright) for signup → order → pay → rate.
 - [ ] **[P1]** Coverage reporting + a threshold gate in CI.
 - [ ] **[P2]** Contract/API tests and load tests.
-- [x] Backend integration suite (Jest + supertest, 257 tests in 25 suites) in CI.
+- [x] Backend integration suite (Jest + supertest, 291 tests in 26 suites) in CI.
 - [x] Manual end-to-end test guide ([E2E_TESTING.md](E2E_TESTING.md)) for every role, and `npm run seed:demo` for
       realistic dashboard data (dry run unless `--yes`).
 - [x] End-to-end flow verification (`npm run verify`) covering every role's

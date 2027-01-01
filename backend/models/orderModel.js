@@ -1,5 +1,9 @@
 const mongoose = require('mongoose');
-const { deriveOrderStatus } = require('../utils/orderUtils');
+const {
+  ORDER_STATUSES,
+  deriveOrderStatus,
+  resolveOrderStatus,
+} = require('../utils/orderUtils');
 
 // Ordered: an item moves forward through these, and the UI reads progress
 // from the index rather than from a pile of booleans.
@@ -119,6 +123,19 @@ const orderSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    // No schema default, on purpose: a default is applied when an old row with
+    // no `status` is read, which would report every existing accepted order as
+    // pending. New orders get theirs in the pre-validate hook below.
+    //
+    // The getter is what makes the booleans and this field impossible to
+    // disagree: only rejected/cancelled are read from storage.
+    status: {
+      type: String,
+      enum: ORDER_STATUSES,
+      get(stored) {
+        return resolveOrderStatus({ ...this.toObject(), status: stored });
+      },
+    },
     // The Razorpay order this order's payment was initiated against. Payment
     // confirmation looks our order up by THIS value rather than trusting an
     // order id supplied by the client, so a signature obtained for one payment
@@ -148,13 +165,36 @@ const orderSchema = new mongoose.Schema(
     // Expose the derived `status` in API responses. `id` is switched off so
     // turning virtuals on does not also add a duplicate of `_id` to every order.
     id: false,
-    toJSON: { virtuals: true },
+    toJSON: { getters: true },
   }
 );
 
-// Derived, not stored: no migration, and it cannot drift from the booleans.
-orderSchema.virtual('status').get(function status() {
-  return deriveOrderStatus(this);
+// A new order starts from whatever its booleans say (normally pending; a
+// seeded or imported order may already be further along). Existing orders are
+// filled in by scripts/backfillOrderStatus.js.
+orderSchema.pre('validate', function setInitialStatus(next) {
+  if (this.isNew && !this.get('status', null, { getters: false })) {
+    this.status = deriveOrderStatus(this);
+  }
+  next();
+});
+
+// Keep the stored copy in step with the booleans whenever they are saved, so
+// it can be queried. Terminal states are never overwritten.
+orderSchema.pre('save', function syncStatus(next) {
+  const stored = this.get('status', null, { getters: false });
+  if (
+    !this.isNew &&
+    (this.isModified('acceptedStatus') ||
+      this.isModified('pickUpStatus') ||
+      this.isModified('deliveredStatus')) &&
+    !this.isModified('status') &&
+    stored !== 'rejected' &&
+    stored !== 'cancelled'
+  ) {
+    this.status = deriveOrderStatus(this);
+  }
+  next();
 });
 
 // The two access patterns that carry all the traffic, neither of which was
@@ -176,6 +216,9 @@ orderSchema.index({ launderer: 1, createdAt: -1 });
 // The admin console lists every order newest first, with no filter to narrow
 // it; without this that sort reads the whole collection.
 orderSchema.index({ createdAt: -1 });
+
+// The admin console filters orders by status, newest first.
+orderSchema.index({ status: 1, createdAt: -1 });
 
 const Order = mongoose.model('Order', orderSchema);
 

@@ -160,10 +160,12 @@ describe('Order lifecycle', () => {
       .set('Cookie', student.cookie);
     expect(res.status).toBe(200);
 
+    // Kept and marked, not deleted: the order stays in the student's history.
     const list = await request(app)
       .get('/student/orders')
       .set('Cookie', student.cookie);
-    expect(list.body.orders).toHaveLength(0);
+    expect(list.body.orders).toHaveLength(1);
+    expect(list.body.orders[0].status).toBe('cancelled');
   });
 
   test('a different student cannot cancel someone else’s order (403)', async () => {

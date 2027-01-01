@@ -180,6 +180,8 @@ describe('Admin analytics carries the figures the lists no longer can', () => {
       accepted: 0,
       pickedup: 0,
       delivered: 0,
+      rejected: 0,
+      cancelled: 0,
     });
   });
 });
