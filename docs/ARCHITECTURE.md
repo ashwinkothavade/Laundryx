@@ -123,6 +123,12 @@ Student builds order ─► placed (acceptedStatus=false)
   API. Adding rupee floats drifted (`0.1 + 0.2`) and the drift could reach the
   amount charged. Stored fields are still rupees; moving them to paise is a
   schema change that needs a migration (see the roadmap).
+- **Order `status` is derived on the server** (`utils/orderUtils.js`,
+  `deriveOrderStatus`): `pending`, `accepted`, `picked_up` or `delivered`, read
+  from the existing lifecycle flags (furthest stage wins) and returned with every
+  order. Nothing new is stored, so there is no migration. The flags remain the
+  source of truth; replacing them with a stored status and a transition table is
+  still open on the roadmap.
 - **Marking an order paid is a compare-and-set.** The webhook and
   `/payment/validate` both call `markPaid`, which updates only where
   `paid: false`, so two confirmations racing each other settle the order once

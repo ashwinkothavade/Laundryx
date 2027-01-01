@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { deriveOrderStatus } = require('../utils/orderUtils');
 
 // Ordered: an item moves forward through these, and the UI reads progress
 // from the index rather than from a pile of booleans.
@@ -144,8 +145,17 @@ const orderSchema = new mongoose.Schema(
   {
     timestamps: true,
     collection: 'Order',
+    // Expose the derived `status` in API responses. `id` is switched off so
+    // turning virtuals on does not also add a duplicate of `_id` to every order.
+    id: false,
+    toJSON: { virtuals: true },
   }
 );
+
+// Derived, not stored: no migration, and it cannot drift from the booleans.
+orderSchema.virtual('status').get(function status() {
+  return deriveOrderStatus(this);
+});
 
 // The two access patterns that carry all the traffic, neither of which was
 // indexed — every student opening their orders and every launderer opening
