@@ -1,15 +1,19 @@
 const Coupon = require('../models/couponModel');
 const logger = require('../utils/logger');
 const { isObjectId } = require('../utils/validators');
+const { toPaise, toRupees, percentOfPaise } = require('../utils/money');
 
 // Pure helper: the discount a coupon yields on a given subtotal.
 const computeDiscount = (coupon, subtotal) => {
+  const subtotalPaise = toPaise(subtotal);
   if (coupon.discountType === 'flat') {
-    return Math.min(coupon.value, subtotal);
+    return toRupees(Math.min(toPaise(coupon.value), subtotalPaise));
   }
-  let discount = (subtotal * coupon.value) / 100;
-  if (coupon.maxDiscount > 0) discount = Math.min(discount, coupon.maxDiscount);
-  return Math.round(discount * 100) / 100;
+  let discount = percentOfPaise(subtotalPaise, coupon.value);
+  if (coupon.maxDiscount > 0) {
+    discount = Math.min(discount, toPaise(coupon.maxDiscount));
+  }
+  return toRupees(discount);
 };
 
 // Shared validation used by both the preview endpoint and order creation.
@@ -143,6 +147,7 @@ const deleteCoupon = async (req, resp) => {
 
 module.exports = {
   validateCouponFor,
+  computeDiscount,
   previewCoupon,
   createCoupon,
   listCoupons,
