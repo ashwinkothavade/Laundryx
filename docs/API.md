@@ -63,7 +63,7 @@ other route returns **503** with a pointer to `/ready`.
 
 | Method | Path | Auth | Body / notes |
 |---|---|:---:|---|
-| GET | `/allorders` | 🧺 | Orders addressed to this launderer |
+| GET | `/allorders` | 🧺 | Orders addressed to this launderer. Like every order the API returns, each carries a derived `status` (`pending` \| `accepted` \| `picked_up` \| `delivered`) computed on the server from the lifecycle flags; payment (`paid`) is separate |
 | GET | `/orders/:username` | 🧺 | A given student's orders |
 | PUT | `/acceptorder/:order_id` | 🧺 | |
 | PUT | `/rejectorder/:order_id` | 🧺 | |

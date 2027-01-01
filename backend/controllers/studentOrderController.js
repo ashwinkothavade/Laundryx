@@ -7,6 +7,7 @@ const logger = require('../utils/logger');
 const { validateCouponFor } = require('./couponController');
 const { isNonEmptyString } = require('../utils/validators');
 const { toPaise, toRupees, percentOfPaise } = require('../utils/money');
+const { deriveOrderStatus } = require('../utils/orderUtils');
 
 // A paid, picked-up or delivered order is a financial/fulfilment record
 // (rule 15): it may no longer be deleted, cancelled or rescheduled.
@@ -56,6 +57,8 @@ const getStudentOrders = async (req, resp) => {
     resp.status(200).json({
       orders: result.map((o) => ({
         ...o,
+        // lean() skips the model's derived `status`, so add it here.
+        status: deriveOrderStatus(o),
         reviewed: reviewed.has(String(o._id)),
       })),
     });
