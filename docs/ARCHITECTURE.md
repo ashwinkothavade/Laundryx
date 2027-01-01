@@ -104,14 +104,21 @@ Messages between students and launderers about order events.
 ## Order lifecycle
 
 ```
-Student builds order ─► placed (acceptedStatus=false)
+Student builds order ─► placed (status: pending)
                           │
-        Launderer accepts ▼ (or rejects)
+        Launderer accepts ▼
                        accepted ─► picked up ─► delivered
                           │            │            │
               Student pays ▼            │   Student can rate ▼
                         paid            │          Review created
+
+pending or accepted ──► rejected   (launderer; not paid, not picked up)
+pending or accepted ──► cancelled  (student;   not paid, not picked up)
 ```
+
+`rejected` and `cancelled` are terminal: nothing can be accepted, picked up,
+delivered, rescheduled, tracked or paid for afterwards, and the order is kept
+as a record of what happened (cancelling used to delete it).
 
 - **Pricing is server-side.** On order creation the API looks up each item's
   price from the chosen launderer's catalog and computes `orderTotal` itself,
@@ -123,12 +130,15 @@ Student builds order ─► placed (acceptedStatus=false)
   API. Adding rupee floats drifted (`0.1 + 0.2`) and the drift could reach the
   amount charged. Stored fields are still rupees; moving them to paise is a
   schema change that needs a migration (see the roadmap).
-- **Order `status` is derived on the server** (`utils/orderUtils.js`,
-  `deriveOrderStatus`): `pending`, `accepted`, `picked_up` or `delivered`, read
-  from the existing lifecycle flags (furthest stage wins) and returned with every
-  order. Nothing new is stored, so there is no migration. The flags remain the
-  source of truth; replacing them with a stored status and a transition table is
-  still open on the roadmap.
+- **Order `status` is stored** (`pending`, `accepted`, `picked_up`,
+  `delivered`, `rejected`, `cancelled`) with a transition table in
+  `utils/orderUtils.js`. The three lifecycle booleans remain, because the UI
+  and the existing queries read them, so the two must never disagree: only the
+  terminal `rejected`/`cancelled` are read from storage, and every other state
+  is derived from the booleans when read (`resolveOrderStatus`) and re-synced
+  when they are saved. A row written before `status` existed therefore reads
+  correctly with no migration; `npm run migrate:order-status` only fills the
+  stored value in so it can be queried. Dropping the booleans is a later step.
 - **Marking an order paid is a compare-and-set.** The webhook and
   `/payment/validate` both call `markPaid`, which updates only where
   `paid: false`, so two confirmations racing each other settle the order once

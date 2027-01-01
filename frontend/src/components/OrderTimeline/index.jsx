@@ -6,13 +6,23 @@ import { BsCircle } from 'react-icons/bs';
 
 // Visualises an order's lifecycle from its status booleans.
 function OrderTimeline({ order }) {
-  const steps = [
-    { label: 'Placed', done: true },
-    { label: 'Accepted', done: !!order.acceptedStatus },
-    { label: 'Picked up', done: !!order.pickUpStatus },
-    { label: 'Delivered', done: !!order.deliveredStatus },
-    { label: 'Paid', done: !!order.paid },
+  // A rejected or cancelled order never reaches the later steps, so showing
+  // them greyed out would read as "still to come".
+  const closedLabel = { rejected: 'Rejected', cancelled: 'Cancelled' }[
+    order.status
   ];
+  const steps = closedLabel
+    ? [
+        { label: 'Placed', done: true },
+        { label: closedLabel, done: true },
+      ]
+    : [
+        { label: 'Placed', done: true },
+        { label: 'Accepted', done: !!order.acceptedStatus },
+        { label: 'Picked up', done: !!order.pickUpStatus },
+        { label: 'Delivered', done: !!order.deliveredStatus },
+        { label: 'Paid', done: !!order.paid },
+      ];
 
   return (
     <HStack align="start" spacing={0} w="100%" overflowX="auto" py={2}>
@@ -70,6 +80,7 @@ function OrderTimeline({ order }) {
 
 OrderTimeline.propTypes = {
   order: PropTypes.shape({
+    status: PropTypes.string,
     acceptedStatus: PropTypes.bool,
     pickUpStatus: PropTypes.bool,
     deliveredStatus: PropTypes.bool,

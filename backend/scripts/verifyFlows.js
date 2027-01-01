@@ -499,6 +499,75 @@ const run = async () => {
     if (!row || row.reviewCount < 1) throw new Error('review not reflected');
   });
 
+  flow('Rejecting and cancelling');
+  const placeAnother = async () => {
+    const d = expect(
+      await call('customer', 'POST', '/student/createorder', {
+        launderer: names.launderer,
+        items: [
+          { name: item.clothingType, washType: item.washType, quantity: 1 },
+        ],
+        pickupDate: 'Mon, 1 Jan 2035',
+        pickupTime: settings.timeSlots[0],
+        deliveryDate: 'Wed, 3 Jan 2035',
+        deliveryTime: settings.timeSlots[0],
+        pickupAddress: settings.locations[0],
+        deliveryAddress: settings.locations[0],
+      }),
+      201,
+      'create order'
+    );
+    created.orders.push(d.order._id);
+    return d.order._id;
+  };
+  const statusIn = async (id) => {
+    const d = expect(
+      await call('customer', 'GET', '/student/orders'),
+      200,
+      'orders'
+    );
+    return d.orders.find((o) => o._id === id)?.status;
+  };
+  const rejectedId = await step('customer places a second order', placeAnother);
+  await step('launderer rejects it; it stays, marked rejected', async () => {
+    expect(
+      await call('launderer', 'PUT', `/rejectorder/${rejectedId}`),
+      201,
+      'reject'
+    );
+    const status = await statusIn(rejectedId);
+    if (status !== 'rejected') throw new Error(`status is ${status}`);
+  });
+  await step('a rejected order cannot be accepted or paid for', async () => {
+    expect(
+      await call('launderer', 'PUT', `/acceptorder/${rejectedId}`),
+      409,
+      'accept rejected'
+    );
+    expect(
+      await call('customer', 'POST', '/payment', { orderId: rejectedId }),
+      409,
+      'pay rejected'
+    );
+  });
+  const cancelledId = await step('customer places a third order', placeAnother);
+  await step('customer cancels it; it stays, marked cancelled', async () => {
+    expect(
+      await call('customer', 'PUT', `/student/cancelorder/${cancelledId}`),
+      200,
+      'cancel'
+    );
+    const status = await statusIn(cancelledId);
+    if (status !== 'cancelled') throw new Error(`status is ${status}`);
+  });
+  await step('a cancelled order cannot be cancelled again', async () => {
+    expect(
+      await call('customer', 'PUT', `/student/cancelorder/${cancelledId}`),
+      409,
+      'cancel twice'
+    );
+  });
+
   flow('Notifications');
   await step('customer messages the launderer they ordered from', async () => {
     expect(

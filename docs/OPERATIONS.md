@@ -146,6 +146,21 @@ manual step. If `autoIndex` is disabled in your environment, run
 `Model.syncIndexes()` once for those models (or create them in Atlas) during a
 quiet period; building an index on a large collection takes a lock.
 
+### `npm run migrate:order-status`
+
+Stores `Order.status` on orders written before that field existed. Nothing
+breaks without it: those orders already read the right status from their
+lifecycle flags. It only makes the value queryable (the admin console's
+status filter). **Report-only by default.**
+
+```bash
+npm run migrate:order-status          # report what it would set, change nothing
+npm run migrate:order-status -- --yes # apply
+```
+
+Safe to re-run: only orders with no stored status are touched, and rejected or
+cancelled orders (which only exist with a stored status) are never overwritten.
+
 ### `npm run migrate:launderer-refs`
 
 Converts `Order.launderer` and `Notification.launderer` from the launderer's

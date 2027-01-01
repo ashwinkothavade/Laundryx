@@ -4,6 +4,7 @@ const Order = require('../models/orderModel');
 const CatalogItem = require('../models/catalogModel');
 const Notification = require('../models/notificationModel');
 const logger = require('../utils/logger');
+const { TERMINAL_STATUSES } = require('../utils/orderUtils');
 const { checkOrderRefs } = require('../utils/dataIntegrity');
 const { isObjectId } = require('../utils/validators');
 
@@ -212,11 +213,17 @@ const getAllOrders = async (req, resp) => {
 
     // Status is stored as three booleans, so the named stages are ranges over
     // them, in the same precedence the UI reads them in.
+    // Rejected and cancelled are stored, and are excluded from the others: a
+    // cancelled order that had been accepted still has acceptedStatus set.
+    // $nin also matches rows written before `status` existed.
+    const live = { status: { $nin: TERMINAL_STATUSES } };
     const byStatus = {
-      pending: { acceptedStatus: false },
-      accepted: { acceptedStatus: true, pickUpStatus: false },
-      pickedup: { pickUpStatus: true, deliveredStatus: false },
-      delivered: { deliveredStatus: true },
+      pending: { acceptedStatus: false, ...live },
+      accepted: { acceptedStatus: true, pickUpStatus: false, ...live },
+      pickedup: { pickUpStatus: true, deliveredStatus: false, ...live },
+      delivered: { deliveredStatus: true, ...live },
+      rejected: { status: 'rejected' },
+      cancelled: { status: 'cancelled' },
     };
     if (byStatus[req.query.status])
       Object.assign(filter, byStatus[req.query.status]);
@@ -327,23 +334,43 @@ const getAnalytics = async (req, resp) => {
       ]),
       User.countDocuments({ role: 'launderer', approved: false }),
       Order.aggregate([
-        { $match: { paid: false } },
+        { $match: { paid: false, status: { $nin: TERMINAL_STATUSES } } },
         { $group: { _id: null, total: { $sum: '$orderTotal' } } },
       ]),
       Order.countDocuments({ paid: true }),
       // Mutually exclusive, in the precedence the UI reads them in: an order
       // that was delivered is not also counted as accepted.
       Promise.all([
-        Order.countDocuments({ acceptedStatus: false }),
-        Order.countDocuments({ acceptedStatus: true, pickUpStatus: false }),
-        Order.countDocuments({ pickUpStatus: true, deliveredStatus: false }),
-        Order.countDocuments({ deliveredStatus: true }),
-      ]).then(([pending, accepted, pickedup, delivered]) => ({
-        pending,
-        accepted,
-        pickedup,
-        delivered,
-      })),
+        Order.countDocuments({
+          acceptedStatus: false,
+          status: { $nin: TERMINAL_STATUSES },
+        }),
+        Order.countDocuments({
+          acceptedStatus: true,
+          pickUpStatus: false,
+          status: { $nin: TERMINAL_STATUSES },
+        }),
+        Order.countDocuments({
+          pickUpStatus: true,
+          deliveredStatus: false,
+          status: { $nin: TERMINAL_STATUSES },
+        }),
+        Order.countDocuments({
+          deliveredStatus: true,
+          status: { $nin: TERMINAL_STATUSES },
+        }),
+        Order.countDocuments({ status: 'rejected' }),
+        Order.countDocuments({ status: 'cancelled' }),
+      ]).then(
+        ([pending, accepted, pickedup, delivered, rejected, cancelled]) => ({
+          pending,
+          accepted,
+          pickedup,
+          delivered,
+          rejected,
+          cancelled,
+        })
+      ),
     ]);
 
     const paidRevenue = revenueAgg[0] ? revenueAgg[0].revenue : 0;

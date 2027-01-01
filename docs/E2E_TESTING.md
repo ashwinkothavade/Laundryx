@@ -121,7 +121,7 @@ one normal and one private window) so two roles stay logged in together.
 - More than 10 orders: pager shows "1 to 10 of N". Narrowing a filter while on page 3 lands on a valid page, never an empty one.
 - **View details** opens the progress bar, item tracker, schedule and totals.
 - **Reschedule**: allowed before pickup. Save is disabled until something changes. After picked up, the action is hidden or rejected.
-- **Cancel or delete**: asks for confirmation. A paid or completed order cannot be deleted (financial records are never removed).
+- **Cancel or delete**: asks for confirmation. A paid or completed order cannot be deleted (financial records are never removed). **Cancel** keeps the order in the list with a *Cancelled* tag and no Pay, Reschedule, Cancel or Confirm-pickup buttons; the bin icon (delete) is the only action that removes it.
 - **Rate** appears only for delivered orders without a review. Submitting twice shows an error and then hides Rate. **Pay** is hidden once an order is paid.
 
 **Feedback**
@@ -138,6 +138,7 @@ one normal and one private window) so two roles stay logged in together.
 - The list shows only this launderer's orders. Filters (All, Accepted, Picked Up, Delivered) and paging work as for customers. There is no payment column, Paid filter or Pay button: payment is the customer's step.
 - Accept, picked up and delivered can only move forward, in order. A delivered order cannot be reverted.
 - A banner counts today's home pickups.
+- **Reject order** is offered on a pending or accepted order that is not picked up or paid. It asks for confirmation; afterwards the order shows *Rejected*, has no actions, and the customer sees *Rejected* too (and cannot pay). Accepted-then-cancelled orders show *Cancelled* and are excluded from pending, in-progress and outstanding figures on Overview.
 - An order belonging to another launderer is never reachable, even by editing the URL or request.
 
 **Catalog**

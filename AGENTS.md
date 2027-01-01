@@ -22,6 +22,7 @@ npm run lint:fix
 npm run verify           # drives every role's flow against a running server
 npm run seed:admin
 npm run migrate:launderer-refs
+npm run migrate:order-status    # report-only unless --yes
 
 # frontend
 cd frontend

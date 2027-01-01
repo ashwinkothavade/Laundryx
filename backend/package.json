@@ -12,7 +12,8 @@
     "lint": "eslint .  --ext js --report-unused-disable-directives --max-warnings 0 --ignore-pattern coverage",
     "lint:fix": "eslint  . --ext js --fix --report-unused-disable-directives --max-warnings 0 --ignore-pattern coverage",
     "verify": "node scripts/verifyFlows.js",
-    "migrate:launderer-refs": "node scripts/migrateLaundererRefs.js"
+    "migrate:launderer-refs": "node scripts/migrateLaundererRefs.js",
+    "migrate:order-status": "node scripts/backfillOrderStatus.js"
   },
   "keywords": [],
   "author": "",

@@ -105,7 +105,7 @@ cd backend
 npm install
 npm run server        # nodemon on :4000  (npm start for plain node)
 npm run seed:admin    # once, to create the admin
-npm test              # 257 integration tests against an in-memory MongoDB
+npm test              # 291 integration tests against an in-memory MongoDB
 npm run verify        # drive every role's full journey against a running server
 ```
 

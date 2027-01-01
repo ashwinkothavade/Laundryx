@@ -7,7 +7,7 @@ const logger = require('../utils/logger');
 const { validateCouponFor } = require('./couponController');
 const { isNonEmptyString } = require('../utils/validators');
 const { toPaise, toRupees, percentOfPaise } = require('../utils/money');
-const { deriveOrderStatus } = require('../utils/orderUtils');
+const { isTerminalOrder, resolveOrderStatus } = require('../utils/orderUtils');
 
 // A paid, picked-up or delivered order is a financial/fulfilment record
 // (rule 15): it may no longer be deleted, cancelled or rescheduled.
@@ -57,8 +57,8 @@ const getStudentOrders = async (req, resp) => {
     resp.status(200).json({
       orders: result.map((o) => ({
         ...o,
-        // lean() skips the model's derived `status`, so add it here.
-        status: deriveOrderStatus(o),
+        // lean() skips the model's getter, so resolve it here.
+        status: resolveOrderStatus(o),
         reviewed: reviewed.has(String(o._id)),
       })),
     });
@@ -249,6 +249,7 @@ const createStudentOrder = async (req, resp) => {
       deliveryTime,
       pickupAddress: resolvedPickupAddress,
       deliveryAddress: resolvedDeliveryAddress,
+      status: 'pending',
       subtotal,
       express: wantsExpress,
       expressCharge,
@@ -282,6 +283,11 @@ const createStudentOrder = async (req, resp) => {
 const updatePickupStatus = async (req, resp) => {
   try {
     const { order } = req;
+    if (isTerminalOrder(order)) {
+      return resp.status(409).json({
+        message: `A ${resolveOrderStatus(order)} order cannot be picked up`,
+      });
+    }
     if (order.acceptedStatus === false) {
       return resp.status(400).json({
         message: 'Order not accepted yet',
@@ -343,6 +349,11 @@ const deleteOrder = async (req, resp) => {
 const updateDeliveryStatus = async (req, resp) => {
   try {
     const { order } = req;
+    if (isTerminalOrder(order)) {
+      return resp.status(409).json({
+        message: `A ${resolveOrderStatus(order)} order cannot be delivered`,
+      });
+    }
     if (order.pickUpStatus === false) {
       return resp.status(400).json({
         message: 'Order not picked up yet',
@@ -379,6 +390,11 @@ const updateDeliveryStatus = async (req, resp) => {
 const rescheduleOrder = async (req, resp) => {
   try {
     const { order } = req;
+    if (isTerminalOrder(order)) {
+      return resp.status(409).json({
+        message: `A ${resolveOrderStatus(order)} order cannot be rescheduled`,
+      });
+    }
     if (isLockedOrder(order)) {
       // 400 (not 409 like cancel/delete) keeps the status this route already
       // returned for a picked-up order.
@@ -430,13 +446,22 @@ const rescheduleOrder = async (req, resp) => {
 const cancelOrder = async (req, resp) => {
   try {
     const { order } = req;
+    if (isTerminalOrder(order)) {
+      return resp.status(409).json({
+        message: `Order is already ${resolveOrderStatus(order)}`,
+      });
+    }
     if (isLockedOrder(order)) {
       return resp.status(409).json({
         message: 'A paid, picked-up or delivered order cannot be cancelled',
       });
     }
+    // Cancelling used to delete the order, so the launderer and the student's
+    // own history simply lost it. It is kept and marked instead; deleting is a
+    // separate, explicit action (deleteOrder).
+    order.status = 'cancelled';
+    await order.save();
     await order.populate('launderer', 'username phone_number');
-    await Order.findByIdAndDelete(order._id);
     return resp.status(200).json({ message: 'Order cancelled', order });
   } catch (err) {
     logger.error(`cancelOrder error: ${err.message}`, { stack: err.stack });

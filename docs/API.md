@@ -57,16 +57,16 @@ other route returns **503** with a pointer to `/ready`.
 | PUT | `/student/updatedeliverystatus/:order_id` | 🎓 | Owner only |
 | DELETE | `/student/deleteorder/:order_id` | 🎓 | Owner only. **409 once the order is paid, picked up or delivered** (financial record) |
 | PUT | `/student/reschedule/:order_id` | 🎓 | `{ pickupDate?, pickupTime?, deliveryDate?, deliveryTime? }` — owner only, blocked (400) once paid, picked up or delivered. Times must be in the launderer's available slots (else the global list); all fields must be non-empty strings |
-| PUT | `/student/cancelorder/:order_id` | 🎓 | Owner only. **409 once the order is paid, picked up or delivered** |
+| PUT | `/student/cancelorder/:order_id` | 🎓 | Owner only. The order is **kept** and marked `status: "cancelled"` (it is not deleted; `DELETE /student/deleteorder/:order_id` is the separate, explicit removal). **409 once the order is paid, picked up or delivered, or already cancelled or rejected** |
 
 ## Launderer orders
 
 | Method | Path | Auth | Body / notes |
 |---|---|:---:|---|
-| GET | `/allorders` | 🧺 | Orders addressed to this launderer. Like every order the API returns, each carries a derived `status` (`pending` \| `accepted` \| `picked_up` \| `delivered`) computed on the server from the lifecycle flags; payment (`paid`) is separate |
+| GET | `/allorders` | 🧺 | Orders addressed to this launderer. Like every order the API returns, each carries a `status`: `pending` \| `accepted` \| `picked_up` \| `delivered` \| `rejected` \| `cancelled`. `rejected` and `cancelled` are terminal and stored; the others always follow the lifecycle flags. Payment (`paid`) is separate. Accept, pickup, delivery, reschedule, item tracking and payment all return **409** on a rejected or cancelled order |
 | GET | `/orders/:username` | 🧺 | A given student's orders |
 | PUT | `/acceptorder/:order_id` | 🧺 | |
-| PUT | `/rejectorder/:order_id` | 🧺 | |
+| PUT | `/rejectorder/:order_id` | 🧺 | Own order, before pickup. Marks it `status: "rejected"`, a terminal state (it no longer falls back to pending). 400 once picked up; **409 if the order is paid (no refund flow yet) or already rejected/cancelled** |
 | PUT | `/updatedeliveredstatus/:order_id` | 🧺 | |
 | PUT | `/updatedeliverydate/:order_id` | 🧺 | `{ deliveryDate }` |
 
@@ -124,7 +124,7 @@ All under `/admin` require an admin.
 | DELETE | `/admin/users/:id` | Delete a user (not self) |
 | PATCH | `/admin/users/:id/role` | `{ role }` (not self) |
 | PATCH | `/admin/users/:id/approval` | `{ approved: boolean }` — launderers only |
-| GET | `/admin/orders` | Paginated. `?page` `?limit` `?q` (customer or launderer) `?status` (`pending`/`accepted`/`pickedup`/`delivered`) `?paid` (`paid`/`unpaid`). Returns `{ orders, page, limit, total, totalPages }` |
+| GET | `/admin/orders` | Paginated. `?page` `?limit` `?q` (customer or launderer) `?status` (`pending`/`accepted`/`pickedup`/`delivered`/`rejected`/`cancelled`) `?paid` (`paid`/`unpaid`). Returns `{ orders, page, limit, total, totalPages }` |
 | GET | `/admin/catalog` | Paginated. `?page` `?limit` `?q` (item, wash type or launderer). Returns `{ items, page, limit, total, totalPages }` |
 | GET | `/admin/analytics` | `usersByRole`, `totalOrders`, `paidRevenue`, `totalCatalogItems`, `ordersPerLaunderer`, plus `pendingApprovals`, `outstanding`, `avgOrderValue`, `statusCounts` — the figures the console can no longer derive from a single page |
 

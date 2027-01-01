@@ -145,7 +145,7 @@ Before pickup you can also:
 
 - **Reschedule** — change pickup/delivery date or time. Only the time slots that
   launderer offers can be chosen.
-- **Cancel** — withdraw the order entirely.
+- **Cancel** — withdraw the order. It stays in your list, marked *Cancelled*, and can no longer be accepted or paid for. (The bin icon is the separate action that removes an unpaid order from your list.)
 
 Both are blocked once the order has been picked up. A paid order cannot be
 cancelled or deleted, because paid orders are financial records; ask the
@@ -222,7 +222,7 @@ and the full item breakdown.
 | Action | When it's available |
 |---|---|
 | **Accept** | while the order is still pending |
-| **Reject** | any time before the customer marks it picked up |
+| **Reject** | before the customer marks it picked up, and while it is unpaid. The order is marked *Rejected*, stays in your list, and cannot be reopened. You will be asked to confirm |
 | **Mark delivered** | after the customer has marked it picked up |
 
 Open an order to set the **stage of each item** — *not started*, *in the wash*,
